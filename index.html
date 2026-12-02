@@ -1,13 +1,19 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
-
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
     <title>UniFund – Tài chính giáo dục thông minh</title>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/trangchu.css">
-</head>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/trangchu.css" />
+    <link rel="stylesheet" href="css/chatbox.css" />
+  </head>
 
 <body>
     <header class="topbar">
@@ -125,13 +131,43 @@
                 </ul>
             </div>
         </div>
-        <div class="f-line">
-            <div class="section-wrap f-note"><b>Lưu ý:</b> UniFund không phải ngân hàng và không trực tiếp cho vay; việc xét duyệt, quyết định cho vay và giải ngân thuộc ngân hàng hoặc tổ chức tín dụng liên quan. Kết quả mô phỏng chỉ mang tính tham khảo, không phải tư vấn tín dụng hay
-                cam kết cấp vốn.</div>
+        <div class="f-col">
+          <h4>Công cụ</h4>
+          <ul>
+            <li><a href="#simulator" class="go-sim">Mô phỏng khoản vay</a></li>
+          </ul>
         </div>
-        <div class="f-line">
-            <div class="section-wrap f-bottom"><span>© 2026 UniFund. Bảo lưu mọi quyền.</span><button type="button" class="f-top" id="toTop">↑ Lên đầu trang</button></div>
+        <div class="f-col">
+          <h4>Tham khảo</h4>
+          <ul>
+            <li>
+              <a
+                href="https://vbsp.org.vn"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Ngân hàng Chính sách xã hội
+                <span aria-hidden="true">↗</span></a
+              >
+            </li>
+          </ul>
         </div>
+      </div>
+      <div class="f-line">
+        <div class="section-wrap f-note">
+          <b>Lưu ý:</b> UniFund không phải ngân hàng và không trực tiếp cho vay;
+          việc xét duyệt, quyết định cho vay và giải ngân thuộc ngân hàng hoặc
+          tổ chức tín dụng liên quan. Kết quả mô phỏng chỉ mang tính tham khảo,
+          không phải tư vấn tín dụng hay cam kết cấp vốn.
+        </div>
+      </div>
+      <div class="f-line">
+        <div class="section-wrap f-bottom">
+          <span>© 2026 UniFund. Bảo lưu mọi quyền.</span
+          ><button type="button" class="f-top" id="toTop">
+            ↑ Lên đầu trang
+          </button>
+        </div>
+      </div>
     </footer>
     <div class="modal" id="modal" hidden>
         <div class="card">
@@ -152,6 +188,6 @@
     <div class="toast" id="toast"></div>
 
     <script src="js/trangchu.js"></script>
-</body>
-
+    <script src="js/chatbox.js"></script>
+  </body>
 </html>
