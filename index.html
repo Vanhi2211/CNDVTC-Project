@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>UniFund – Tài chính giáo dục thông minh</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/trangchu.css">
+</head>
+
+<body id="top">
+    <header class="topbar">
+        <a class="brand" href="#top" aria-label="UniFund trang chủ"><span class="brand-mark">U</span><span>UniFund<span class="brand-dot">.</span><small>EDUCATION FINANCE</small></span></a>
+        <nav id="mainNav">
+            <a class="nav-link active" href="#top">Trang chủ</a>
+            <a class="nav-link go-sim" href="#simulator">Mô phỏng khoản vay</a>
+        </nav>
+        <div class="auth-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="btnLogin">Đăng nhập</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnRegister">Đăng ký</button>
+        </div>
+        <button class="menu-toggle" id="menuToggle" aria-label="Mở menu" aria-expanded="false">☰</button>
+    </header>
+
+    <main>
+        <section class="hero section-wrap">
+            <div>
+                <div class="eyebrow"><span class="pulse"></span> TÀI CHÍNH GIÁO DỤC THÔNG MINH</div>
+                <h1>Ước mơ học tập<br>không nên bị <span>giới hạn</span><br>bởi tài chính.</h1>
+                <p class="hero-text">Tìm hiểu phương án hỗ trợ học phí, mô phỏng khoản vay và chuẩn bị hồ sơ vay vốn phù hợp với dự định tương lai của bạn.</p>
+                <div class="hero-actions"><a class="btn btn-primary btn-large go-sim" href="#simulator">Mô phỏng khoản vay <span>↗</span></a></div>
+                <div class="trust-row">
+                    <div class="avatar-stack"><i>U</i><i>+</i><i>✓</i></div>
+                    <div><strong>Chủ động hơn với kế hoạch tài chính</strong><small>Công cụ mô phỏng dành cho sinh viên</small></div>
+                </div>
+            </div>
+            <div class="hero-art">
+                <div class="orbit"></div>
+                <div class="orbit two"></div>
+                <div class="floating-tag"><span class="tag-icon">↗</span>
+                    <div><small>Kế hoạch của bạn</small><strong>Rõ ràng hơn mỗi bước</strong></div>
+                </div>
+                <div class="main-card">
+                    <div class="card-top"><span class="mini-brand"><span class="brand-mark small">U</span> UniFund</span><span class="status-pill">● Tham khảo</span></div>
+                    <p class="muted">Lãi suất tham khảo</p>
+                    <h3>6,24%<small>/năm</small></h3>
+                    <p class="muted">≈ 0,52%/tháng · tối đa 4.000.000 ₫/tháng</p>
+                    <div class="bars"><b style="height:30%"></b><b style="height:45%"></b><b style="height:38%"></b><b style="height:62%"></b><b style="height:55%"></b><b style="height:80%"></b><b style="height:100%"></b></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="sim" id="simulator">
+            <div class="section-wrap sim-grid">
+                <div>
+                    <div class="eyebrow light"><span class="pulse"></span> MÔ PHỎNG KHOẢN VAY</div>
+                    <h2>Ước tính số tiền <span>phải trả</span></h2>
+                    <p>Nhập số tiền, thời hạn và chọn lãi suất giả định, sau đó bấm “Tính toán phương án” để xem kết quả. Kết quả dùng công thức trả góp đều, chỉ mang tính tham khảo, chưa tính các loại phí khác và không phải cam kết cấp vốn.</p>
+                </div>
+                <form class="card" id="calcForm" novalidate>
+                    <div class="form-grid">
+                        <div class="field wide"><label for="loanAmount">Số tiền vay (₫)</label><input id="loanAmount" type="number" min="1000000" max="100000000" step="500000" value="30000000"><input id="amountRange" type="range" min="1000000" max="100000000" step="500000" value="30000000"
+                                aria-label="Kéo để chọn số tiền vay"></div>
+                        <div class="field wide"><label for="loanTerm">Thời hạn vay</label><select id="loanTerm"><option value="12">12 tháng</option><option value="24">24 tháng</option><option value="36" selected>36 tháng</option><option value="48">48 tháng</option><option value="60">60 tháng</option></select></div>
+                        <div class="field wide"><label id="rateLbl">Lãi suất giả định</label>
+                            <div class="rate-row" role="group" aria-labelledby="rateLbl"><button type="button" class="rate-btn" data-m="year" aria-pressed="false">Theo năm<small>6,24%/năm</small></button><button type="button" class="rate-btn" data-m="month" aria-pressed="false">Theo tháng<small>0,52%/tháng</small></button></div>
+                            <p class="hint">Chọn một cách tính lãi, rồi bấm “Tính toán phương án” để xem kết quả.</p>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary btn-large full" type="submit">Tính toán phương án</button>
+                    <p class="hint err" id="calcErr" role="alert" hidden></p>
+                    <div class="results" id="results" hidden aria-live="polite">
+                        <div class="result-grid">
+                            <div><small id="lblPer">Trả mỗi kỳ</small><strong id="fixedPayment"></strong></div>
+                            <div><small>Tổng phải trả</small><strong id="totalPayment"></strong></div>
+                            <div><small>Chi phí lãi vay</small><strong id="totalInterest"></strong></div>
+                        </div>
+                        <p class="hint" id="rateNote"></p>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="section-wrap footer-grid">
+            <div class="f-col f-about">
+                <a class="brand" href="#top" aria-label="UniFund trang chủ"><span class="brand-mark">U</span><span>UniFund<span class="brand-dot">.</span><small>EDUCATION FINANCE</small></span></a>
+                <p class="f-slogan">Hiểu khoản vay, chủ động tương lai.</p>
+                <p>Nền tảng FinTech giúp học sinh, sinh viên tìm hiểu phương án vay vốn học tập, mô phỏng khoản vay và hỗ trợ lập hồ sơ.</p>
+            </div>
+            <div class="f-col">
+                <h4>Công cụ</h4>
+                <ul>
+                    <li><a href="#simulator" class="go-sim">Mô phỏng khoản vay</a></li>
+                </ul>
+            </div>
+            <div class="f-col">
+                <h4>Tham khảo</h4>
+                <ul>
+                    <li><a href="https://vbsp.org.vn" target="_blank" rel="noopener noreferrer">Ngân hàng Chính sách xã hội <span aria-hidden="true">↗</span></a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="f-line">
+            <div class="section-wrap f-note"><b>Lưu ý:</b> UniFund không phải ngân hàng và không trực tiếp cho vay; việc xét duyệt, quyết định cho vay và giải ngân thuộc ngân hàng hoặc tổ chức tín dụng liên quan. Kết quả mô phỏng chỉ mang tính tham khảo, không phải tư vấn tín dụng hay
+                cam kết cấp vốn.</div>
+        </div>
+        <div class="f-line">
+            <div class="section-wrap f-bottom"><span>© 2026 UniFund. Bảo lưu mọi quyền.</span><button type="button" class="f-top" id="toTop">↑ Lên đầu trang</button></div>
+        </div>
+    </footer>
+    <script src="js/trangchu.js"></script>
+</body>
+
+</html>
