@@ -1,31 +1,24 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="vi">
-  <head>
-    <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1, viewport-fit=cover"
-    />
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>UniFund – Tài chính giáo dục thông minh</title>
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="css/trangchu.css" />
-    <link rel="stylesheet" href="css/chatbox.css" />
-  </head>
+    <link rel="stylesheet" href="css/trangchu.css">
+</head>
 
 <body>
     <header class="topbar">
-        <a class="brand" href="#home" aria-label="UniFund trang chủ"><span class="brand-mark">U</span><span>UniFund<span class="brand-dot">.</span><small>EDUCATION FINANCE</small></span></a>
+        <a class="brand" href="index.html" aria-label="UniFund trang chủ"><span class="brand-mark">U</span><span>UniFund<span class="brand-dot">.</span><small>EDUCATION FINANCE</small></span></a>
         <nav id="mainNav">
-            <a class="nav-link" data-p="home" href="#home">Trang chủ</a>
-            <a class="nav-link" data-p="about" href="#about">Giới thiệu</a>
-            <a class="nav-link" data-p="apply" href="#apply">Đăng ký vay vốn</a>
-            <a class="nav-link" data-p="profile" href="#profile">Trang cá nhân</a>
+            <a class="nav-link" data-p="home" href="index.html">Trang chủ</a>
+            <a class="nav-link" data-p="about" href="html/gioithieu,html">Giới thiệu</a>
+            <a class="nav-link" data-p="apply" href="html/dangkyvayvon">Đăng ký vay vốn</a>
+            <a class="nav-link" data-p="profile" href="html/trangcanhan.html">Trang cá nhân</a>
             <a class="nav-link" data-p="admin" href="#admin" id="navAdmin" hidden>Quản trị</a>
-            <a class="nav-link" data-p="login" href="#login" id="navLogin">Đăng nhập</a>
-            <a class="nav-link" data-p="register" href="#register" id="navReg">Đăng ký</a>
+            <a class="nav-link" data-p="login" href="html/dangnhap.html" id="navLogin">Đăng nhập</a>
+            <a class="nav-link" data-p="register" href="html/dangky.html" id="navReg">Đăng ký</a>
         </nav>
         <div class="top-actions">
             <button class="bell" id="bellBtn" aria-label="Thông báo">🔔<span class="badge" id="badge" hidden>0</span></button>
@@ -100,17 +93,17 @@
     <footer class="footer">
         <div class="section-wrap footer-grid">
             <div class="f-col f-about">
-                <a class="brand" href="#home" aria-label="UniFund trang chủ"><span class="brand-mark">U</span><span>UniFund<span class="brand-dot">.</span><small>EDUCATION FINANCE</small></span></a>
+                <a class="brand" href="index.html" aria-label="UniFund trang chủ"><span class="brand-mark">U</span><span>UniFund<span class="brand-dot">.</span><small>EDUCATION FINANCE</small></span></a>
                 <p class="f-slogan">Hiểu khoản vay, chủ động tương lai.</p>
                 <p>Nền tảng FinTech giúp học sinh, sinh viên tìm hiểu phương án vay vốn học tập, mô phỏng khoản vay và hỗ trợ lập hồ sơ.</p>
             </div>
             <div class="f-col">
                 <h4>Khám phá</h4>
                 <ul>
-                    <li><a href="#home">Trang chủ</a></li>
-                    <li><a href="#about">Giới thiệu</a></li>
-                    <li><a href="#apply">Đăng ký vay vốn</a></li>
-                    <li><a href="#profile">Trang cá nhân</a></li>
+                    <li><a href="index.html">Trang chủ</a></li>
+                    <li><a href="html/gioithieu.html">Giới thiệu</a></li>
+                    <li><a href="html/dangkyvayvon.html">Đăng ký vay vốn</a></li>
+                    <li><a href="html/trangcanhan.html">Trang cá nhân</a></li>
                 </ul>
             </div>
             <div class="f-col">
@@ -125,55 +118,25 @@
             <div class="f-col">
                 <h4>Tài khoản và tham khảo</h4>
                 <ul>
-                    <li class="f-auth"><a href="#login">Đăng nhập</a></li>
-                    <li class="f-auth"><a href="#register">Đăng ký tài khoản</a></li>
+                    <li class="f-auth"><a href="html/dangnhap.html">Đăng nhập</a></li>
+                    <li class="f-auth"><a href="html/dangky.html">Đăng ký tài khoản</a></li>
                     <li><a href="https://vbsp.org.vn" target="_blank" rel="noopener noreferrer">Ngân hàng Chính sách xã hội <span aria-hidden="true">↗</span></a></li>
                 </ul>
             </div>
         </div>
-        <div class="f-col">
-          <h4>Công cụ</h4>
-          <ul>
-            <li><a href="#simulator" class="go-sim">Mô phỏng khoản vay</a></li>
-          </ul>
+        <div class="f-line">
+            <div class="section-wrap f-note"><b>Lưu ý:</b> UniFund không phải ngân hàng và không trực tiếp cho vay; việc xét duyệt, quyết định cho vay và giải ngân thuộc ngân hàng hoặc tổ chức tín dụng liên quan. Kết quả mô phỏng chỉ mang tính tham khảo, không phải tư vấn tín dụng hay
+                cam kết cấp vốn.</div>
         </div>
-        <div class="f-col">
-          <h4>Tham khảo</h4>
-          <ul>
-            <li>
-              <a
-                href="https://vbsp.org.vn"
-                target="_blank"
-                rel="noopener noreferrer"
-                >Ngân hàng Chính sách xã hội
-                <span aria-hidden="true">↗</span></a
-              >
-            </li>
-          </ul>
+        <div class="f-line">
+            <div class="section-wrap f-bottom"><span>© 2026 UniFund. Bảo lưu mọi quyền.</span><button type="button" class="f-top" id="toTop">↑ Lên đầu trang</button></div>
         </div>
-      </div>
-      <div class="f-line">
-        <div class="section-wrap f-note">
-          <b>Lưu ý:</b> UniFund không phải ngân hàng và không trực tiếp cho vay;
-          việc xét duyệt, quyết định cho vay và giải ngân thuộc ngân hàng hoặc
-          tổ chức tín dụng liên quan. Kết quả mô phỏng chỉ mang tính tham khảo,
-          không phải tư vấn tín dụng hay cam kết cấp vốn.
-        </div>
-      </div>
-      <div class="f-line">
-        <div class="section-wrap f-bottom">
-          <span>© 2026 UniFund. Bảo lưu mọi quyền.</span
-          ><button type="button" class="f-top" id="toTop">
-            ↑ Lên đầu trang
-          </button>
-        </div>
-      </div>
     </footer>
     <div class="modal" id="modal" hidden>
         <div class="card">
             <div class="big" id="mIcon">✓</div>
             <h3 id="mTitle"></h3>
-            <p id="mText"></p><a class="btn btn-primary" href="#profile" id="mOk">Xem trang cá nhân</a></div>
+            <p id="mText"></p><a class="btn btn-primary" href="html/trangcanhan.html" id="mOk">Xem trang cá nhân</a></div>
     </div>
     <button class="chat-launcher" id="chatBtn" aria-label="Trợ lý UniFund">💬</button>
     <div class="chat-panel" id="chatPanel">
@@ -188,6 +151,6 @@
     <div class="toast" id="toast"></div>
 
     <script src="js/trangchu.js"></script>
-    <script src="js/chatbox.js"></script>
-  </body>
+</body>
+
 </html>
