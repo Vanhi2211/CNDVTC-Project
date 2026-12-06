@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Đăng ký vay vốn – UniFund</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/dangkivayvon.css" />
+    <link rel="stylesheet" href="css/chatbox.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="index.html#home" aria-label="UniFund trang chủ"
+        ><span class="brand-mark">U</span
+        ><span
+          >UniFund<span class="brand-dot">.</span
+          ><small>EDUCATION FINANCE</small></span
+        ></a
+      >
+      <nav>
+        <a class="nav-link" href="index.html#home">Trang chủ</a>
+        <a class="nav-link" href="index.html#about">Giới thiệu</a>
+        <a class="nav-link active" href="dangkivayvon.html">Đăng ký vay vốn</a>
+        <a class="nav-link" href="trangcanhan.html">Trang cá nhân</a>
+      </nav>
+    </header>
+    <main>
+      <!-- Chưa đăng nhập -->
+      <div class="section-wrap narrow" id="applyGate" hidden>
+        <div class="card flat gate">
+          <h2>Bạn chưa đăng nhập</h2>
+          <p>Hãy đăng nhập hoặc tạo tài khoản để đăng ký vay vốn.</p>
+          <div class="gate-act">
+            <a class="btn btn-primary" href="dangnhap.html">Đăng nhập</a>
+            <a class="btn btn-outline" href="dangky.html">Đăng ký</a>
+          </div>
+        </div>
+      </div>
+      <!-- Đăng ký hồ sơ vay vốn -->
+      <div class="section-wrap wide" id="applyPage" hidden>
+        <div class="page-head">
+          <div class="eyebrow"><span class="pulse"></span> HỒ SƠ VAY VỐN</div>
+          <h2>Đăng ký hồ sơ vay vốn</h2>
+          <p>Tải đúng loại file theo yêu cầu ở từng ô: ảnh (JPG, PNG…) cho CCCD, thẻ sinh viên, ảnh
+            3×4 và file PDF cho minh chứng. Chọn trường để xem học phí theo dữ liệu năm học
+            2026–2027 và hạn mức vay tối đa. Hoàn tất thông tin, ký tên điện tử rồi xem lại hồ sơ
+            dưới dạng một bản hồ sơ tổng hợp có ảnh 3×4 trước khi nộp.</p>
+        </div>
+        <form class="card flat" id="applyForm" novalidate>
+          <div class="form-section" style="margin-top:0">
+            <h3>1. Tải giấy tờ</h3>
+            <div class="notice ocr-note"><b>Tự động đọc chữ tiếng Việt (OCR).</b> Sau khi tải ảnh
+              CCCD (hai mặt) và thẻ sinh viên, hệ thống đọc chữ trên ảnh rồi điền sẵn Họ và tên,
+              Ngày sinh, Số CCCD, Nơi thường trú, Ngày và nơi cấp, Trường, Mã sinh viên, Ngành học.
+              Ảnh được xử lý ngay trên máy của bạn, không gửi đi đâu. Khi bạn đổi ảnh, thông tin cũ
+              được xóa và đọc lại theo ảnh mới. Hãy đối chiếu với ảnh và sửa lại nếu có chữ đọc chưa
+              đúng.</div>
+            <div class="form-grid">
+              <div class="upload-box field">
+                <label for="idFile">Ảnh CCCD mặt trước</label>
+                <input
+                  id="idFile"
+                  type="file"
+                  accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                />
+                <p class="fmt">Chỉ nhận ảnh JPG, JPEG, PNG hoặc WEBP · tối đa 10 MB · chụp rõ nét,
+                  đủ 4 góc, không bị che.</p>
+                <img class="preview" id="idPrev" alt="Ảnh CCCD mặt trước đã tải lên" hidden />
+                <div class="ocr-status" id="idStatus" aria-live="polite">
+                </div>
+              </div>
+              <div class="upload-box field">
+                <label for="idBackFile">Ảnh CCCD mặt sau</label>
+                <input
+                  id="idBackFile"
+                  type="file"
+                  accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                />
+                <p class="fmt">Chỉ nhận ảnh JPG, JPEG, PNG hoặc WEBP · tối đa 10 MB · chụp rõ nét,
+                  đủ 4 góc, không bị che.</p>
+                <img class="preview" id="idBackPrev" alt="Ảnh CCCD mặt sau đã tải lên" hidden />
+                <div class="ocr-status" id="idBackStatus" aria-live="polite">
+                </div>
+              </div>
+              <div class="upload-box field">
+                <label for="cardFile">Ảnh thẻ sinh viên</label>
+                <input
+                  id="cardFile"
+                  type="file"
+                  accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                />
+                <p class="fmt">Chỉ nhận ảnh JPG, JPEG, PNG hoặc WEBP · tối đa 10 MB · chụp rõ nét,
+                  đủ 4 góc, không bị che.</p>
+                <img class="preview" id="cardPrev" alt="Ảnh thẻ sinh viên đã tải lên" hidden />
+                <div class="ocr-status" id="cardStatus" aria-live="polite">
+                </div>
+              </div>
+              <div class="upload-box field">
+                <label for="photoFile">Ảnh chân dung 3×4</label>
+                <input
+                  id="photoFile"
+                  type="file"
+                  accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                />
+                <p class="fmt">Chỉ nhận ảnh JPG, JPEG, PNG hoặc WEBP · ảnh thẻ chiều dọc, tỉ lệ 3×4,
+                  nền sáng · tối đa 10 MB. Ảnh này được đặt ở đầu bản hồ sơ tổng hợp.</p>
+                <img
+                  class="preview portrait"
+                  id="photoPrev"
+                  alt="Ảnh chân dung 3×4 đã tải lên"
+                  hidden
+                />
+                <div class="ocr-status" id="photoStatus" aria-live="polite">
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="form-section">
+            <h3>2. Thông tin cá nhân</h3>
+            <div class="form-grid">
+              <div class="field">
+                <label>Họ và tên</label>
+                <input
+                  id="fName"
+                  required
+                  maxlength="50"
+                  autocomplete="name"
+                  placeholder="Nguyễn Văn An"
+                />
+              </div>
+              <div class="field">
+                <label>Ngày sinh</label>
+                <input id="fDob" type="date" required />
+              </div>
+              <div class="field">
+                <label>Số CCCD</label>
+                <input
+                  id="fId"
+                  inputmode="numeric"
+                  pattern="\d{12}"
+                  maxlength="12"
+                  required
+                  placeholder="12 chữ số"
+                />
+              </div>
+              <div class="field">
+                <label>Số điện thoại</label>
+                <input
+                  id="fPhone"
+                  inputmode="tel"
+                  required
+                  maxlength="15"
+                  autocomplete="tel"
+                  placeholder="0912345678"
+                />
+              </div>
+              <div class="field">
+                <label>Email</label>
+                <input
+                  id="fEmail"
+                  type="email"
+                  required
+                  readonly
+                  maxlength="254"
+                  autocomplete="off"
+                  inputmode="email"
+                  placeholder="Email tài khoản đang đăng nhập"
+                />
+                <p class="fmt">Email của tài khoản đang đăng nhập, không thể thay đổi.</p>
+              </div>
+              <div class="field">
+                <label>Mã sinh viên</label>
+                <input
+                  id="fMssv"
+                  required
+                  maxlength="15"
+                  autocomplete="off"
+                  placeholder="Ví dụ: 20201234"
+                />
+              </div>
+              <div class="field">
+                <label for="fIssued">Ngày cấp CCCD</label>
+                <input id="fIssued" type="date" required />
+              </div>
+              <div class="field">
+                <label for="fIssuer">Nơi cấp CCCD</label>
+                <input
+                  id="fIssuer"
+                  required
+                  maxlength="80"
+                  placeholder="Cục Cảnh sát QLHC về TTXH"
+                />
+              </div>
+              <div class="field wide">
+                <label for="fAddr">Địa chỉ cư trú (thôn/xóm, xã/phường, huyện/quận, tỉnh/thành
+                  phố)</label>
+                <input
+                  id="fAddr"
+                  required
+                  maxlength="150"
+                  autocomplete="street-address"
+                  placeholder="Ví dụ: Số 12, ngõ 5, phường Dịch Vọng, quận Cầu Giấy, Hà Nội"
+                />
+              </div>
+              <div class="field wide">
+                <label>Ngành học</label>
+                <input
+                  id="fMajor"
+                  required
+                  maxlength="80"
+                  autocomplete="off"
+                  placeholder="Ví dụ: Công nghệ thông tin"
+                />
+              </div>
+            </div>
+          </div>
+          <div class="form-section">
+            <h3>3. Tra cứu học phí và hạn mức vay</h3>
+            <div class="tgrid">
+              <div class="tpanel">
+                <div class="ph">
+                  <i>01</i>
+                  <div>
+                    <h4>Thông tin học tập</h4>
+                    <small>Nhập hoặc chọn tên trường trong danh sách gợi ý</small>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="fSchool">Trường đại học</label>
+                  <input
+                    id="fSchool"
+                    list="schoolList"
+                    placeholder="Nhập tên trường đại học…"
+                    autocomplete="off"
+                    maxlength="100"
+                    required
+                  />
+                  <datalist id="schoolList"></datalist>
+                </div>
+                <div class="field" id="manualBox" hidden style="margin-top:12px">
+                  <label for="tManual">Học phí 1 năm theo thông báo của trường (₫)</label>
+                  <input id="tManual" type="number" min="0" step="100000" />
+                </div>
+                <div class="field" id="progBox" hidden style="margin-top:12px">
+                  <label for="tProg">Chương trình / hệ đào tạo (theo file học phí)</label>
+                  <select id="tProg">
+                  </select>
+                </div>
+                <div class="field" id="tierBox" hidden style="margin-top:12px">
+                  <label for="tTier">Mức học phí trong chương trình</label>
+                  <select id="tTier">
+                    <option value="0">Mức thấp nhất công bố</option>
+                    <option value="1">Mức trung bình</option>
+                    <option value="2">Mức cao nhất công bố</option>
+                  </select>
+                </div>
+                <div class="field" id="credBox" hidden style="margin-top:12px">
+                  <label for="tCred">Số tín chỉ dự kiến học mỗi năm</label>
+                  <input id="tCred" type="number" min="10" max="60" value="30" />
+                </div>
+                <div class="form-grid" style="margin-top:12px">
+                  <div class="field">
+                    <label>Năm học</label>
+                    <select disabled>
+                      <option>2026–2027</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="tYears">Năm học còn lại</label>
+                    <select id="tYears">
+                      <option value="1">1 năm</option>
+                      <option value="2">2 năm</option>
+                      <option value="3" selected>3 năm</option>
+                      <option value="4">4 năm</option>
+                      <option value="5">5 năm</option>
+                      <option value="6">6 năm</option>
+                    </select>
+                  </div>
+                </div>
+                <p class="hint" id="schoolNote"></p>
+              </div>
+              <div class="tpanel">
+                <div class="ph" style="justify-content:space-between">
+                  <div>
+                    <small class="cap">KẾT QUẢ TRA CỨU</small>
+                    <h4 id="rTitle" style="font-size:19px;margin-top:4px">Chưa tra cứu học phí</h4>
+                  </div>
+                  <span class="pill" id="rPill">Chưa có dữ liệu</span>
+                </div>
+                <div class="tiles">
+                  <div class="tile">
+                    <small>Học phí / năm</small>
+                    <b id="rTuition">—</b>
+                    <small>Theo chương trình</small>
+                  </div>
+                  <div class="tile">
+                    <small>Tổng chi phí dự kiến</small>
+                    <b id="rTotal">—</b>
+                    <small>Trong thời gian còn lại</small>
+                  </div>
+                  <div class="tile">
+                    <small>Mức trần theo quy định</small>
+                    <b id="rSource">—</b>
+                    <small>4.000.000 ₫ × 12 tháng × số năm</small>
+                  </div>
+                  <div class="tile g">
+                    <small>Nhu cầu vay ước tính</small>
+                    <b id="rNeed">—</b>
+                    <small>Bằng tổng học phí dự kiến</small>
+                  </div>
+                </div>
+                <div class="darkbox">
+                  <small class="cap" style="color:#9fd8c4">HẠN MỨC VAY TỐI ĐA</small>
+                  <b id="rMax">—</b>
+                  <div class="track">
+                    <span id="rBar"></span>
+                  </div>
+                  <small id="rMaxNote">Nhập tên trường để xem hạn mức vay tối đa.</small>
+                </div>
+                <div class="scns">
+                  <small class="cap">SO SÁNH KỊCH BẢN · bấm để chọn số tiền vay</small>
+                  <button type="button" class="scn" data-t="rScn0"><span>Thận trọng<small>Vay 60%
+                    nhu cầu</small></span><b id="rScn0">—</b></button>
+                  <button type="button" class="scn" data-t="rScn1"><span>Cân bằng<small>Theo nhu cầu
+                    và mức vay tối đa</small></span><b id="rScn1">—</b></button>
+                  <button type="button" class="scn" data-t="rScn2"><span>Nhu cầu tối đa<small>Chưa
+                    áp dụng giới hạn mức vay</small></span><b id="rScn2">—</b></button>
+                </div>
+                <div class="notice" style="margin-bottom:0"><b>Cách hiểu kết quả.</b> Học phí lấy từ
+                  file “Tổng hợp học phí đại học Việt Nam năm học 2026–2027” (tổng hợp 30/11/2026;
+                  số liệu dự kiến do các trường công bố, Bộ GD&ĐT đang yêu cầu các trường rà soát
+                  mức thu). Hạn mức = số nhỏ hơn giữa tổng học phí và 4.000.000 ₫ × 12 tháng × số
+                  năm còn lại. Hạn mức cuối cùng do ngân hàng quyết định.</div>
+              </div>
+            </div>
+          </div>
+          <div class="form-section">
+            <h3>4. Khoản vay đề nghị</h3>
+            <div class="form-grid">
+              <div class="field">
+                <label for="fAmount">Số tiền muốn vay (₫)</label>
+                <input id="fAmount" type="number" min="1000000" step="100000" required />
+                <p class="hint" id="amtHint" style="margin:0" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label for="fMode">Cách tính lãi suất</label>
+                <select id="fMode">
+                  <option value="month">0,52%/tháng</option>
+                  <option value="year">6,24%/năm</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="form-section">
+            <h3>5. Đối tượng vay vốn</h3>
+            <div id="groups">
+            </div>
+            <div id="proofBox" class="upload-box field" hidden>
+              <label for="proofFile">Tải minh chứng thuộc đối tượng đã chọn (file PDF)</label>
+              <input id="proofFile" type="file" accept=".pdf,application/pdf" multiple />
+              <p class="fmt">Chỉ nhận file PDF (.pdf) · tối đa 10 MB/file · tối đa 5 file · không
+                đặt mật khẩu. Ảnh hoặc file Word/Excel sẽ bị từ chối.</p>
+              <div class="thumbs" id="proofPrev">
+              </div>
+              <div class="ocr-status" id="proofStatus">
+              </div>
+            </div>
+            <div id="meritBox" hidden>
+              <div class="form-grid">
+                <div class="field">
+                  <label>GPA (thang 4)</label>
+                  <input id="fGpa" type="number" min="0" max="4" step="0.01" />
+                </div>
+                <div class="field">
+                  <label>Khen thưởng, giải thưởng, thành tích</label>
+                  <textarea id="fAward" maxlength="500"></textarea>
+                </div>
+              </div>
+              <div class="upload-box field" style="margin-top:12px">
+                <label for="hardFile">Tải minh chứng hoàn cảnh gia đình (file PDF)</label>
+                <input id="hardFile" type="file" accept=".pdf,application/pdf" multiple />
+                <p class="fmt">Chỉ nhận file PDF (.pdf) · tối đa 10 MB/file · tối đa 5 file · không
+                  đặt mật khẩu. Ảnh hoặc file Word/Excel sẽ bị từ chối.</p>
+                <div class="thumbs" id="hardPrev">
+                </div>
+                <div class="ocr-status" id="hardStatus">
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="form-section">
+            <label class="check"><input type="checkbox" id="fTerms" /><span>Tôi đồng ý với các điều
+              khoản về khoản vay và cam kết thông tin khai là đúng sự thật.</span></label>
+            <div class="terms" id="termsBox" hidden>
+              <div class="terms-head">
+                <b>Điều khoản về khoản vay</b>
+                <small>Vui lòng đọc kỹ trước khi nộp hồ sơ</small>
+              </div>
+              <section>
+                <i class="tn">1</i>
+                <div>
+                  <h4>Đối tượng được vay vốn</h4>
+                  <p>Học sinh, sinh viên có hoàn cảnh khó khăn đang theo học tại các trường đại học,
+                    cao đẳng, trung cấp hoặc cơ sở đào tạo nghề hợp pháp, thuộc một trong các đối
+                    tượng sau:</p>
+                  <ol>
+                    <li>Học sinh, sinh viên mồ côi cả cha lẫn mẹ hoặc chỉ mồ côi cha hoặc mẹ nhưng
+                      người còn lại không có khả năng lao động.</li>
+                    <li>Học sinh, sinh viên là thành viên của hộ gia đình thuộc một trong các đối
+                      tượng:<ul class="alpha"><li><b>a)</b> Hộ nghèo theo chuẩn quy định của pháp
+                      luật.</li><li><b>b)</b> Hộ cận nghèo theo chuẩn quy định của pháp
+                      luật.</li><li><b>c)</b> Hộ có mức sống trung bình theo chuẩn quy định của pháp
+                      luật.</li></ul></li>
+                    <li>Học sinh, sinh viên mà gia đình gặp khó khăn về tài chính do tai nạn, bệnh
+                      tật, thiên tai, hỏa hoạn, dịch bệnh trong thời gian theo học có xác nhận của
+                      Ủy ban nhân dân xã, phường, thị trấn nơi cư trú.</li>
+                  </ol>
+                </div>
+              </section>
+              <section>
+                <i class="tn">2</i>
+                <div>
+                  <h4>Mục đích sử dụng vốn vay</h4>
+                  <p>Vốn vay được sử dụng cho các mục đích sau:</p>
+                  <ul>
+                    <li><b>Học phí:</b> Chi trả tiền học phí định kỳ theo thông báo của nhà
+                      trường.</li>
+                    <li><b>Chi phí học tập:</b> Mua sắm sách vở, giáo trình, dụng cụ, máy tính hoặc
+                      phương tiện phục vụ cho việc học.</li>
+                    <li><b>Sinh hoạt phí:</b> Chi phí ăn, ở, đi lại, tiền thuê nhà trọ và các nhu
+                      cầu sinh hoạt thiết yếu khác hàng tháng trong thời gian học.</li>
+                    <li><b>Đặc thù ngành STEM:</b> Đối với các chương trình hỗ trợ riêng (như theo
+                      các chính sách mới), vốn vay còn dùng để đầu tư sâu hơn vào chi phí nghiên cứu
+                      và học tập chuyên ngành.</li>
+                  </ul>
+                </div>
+              </section>
+              <section>
+                <i class="tn">3</i>
+                <div>
+                  <h4>Điều kiện vay vốn</h4>
+                  <ul>
+                    <li>Sinh viên và gia đình phải đáp ứng điều kiện theo quy định của chương trình
+                      tín dụng.</li>
+                    <li>Sinh viên năm thứ nhất cần có giấy báo trúng tuyển hoặc giấy xác nhận nhập
+                      học.</li>
+                    <li>Sinh viên từ năm thứ hai trở đi cần có xác nhận đang theo học tại trường và
+                      đáp ứng các điều kiện liên quan theo quy định.</li>
+                  </ul>
+                </div>
+              </section>
+              <section>
+                <i class="tn">4</i>
+                <div>
+                  <h4>Hạn mức và lãi suất</h4>
+                  <ul>
+                    <li>Hạn mức vay tối đa: <b>4.000.000 đồng/tháng/sinh viên</b>.</li>
+                    <li>Lãi suất ưu đãi: <b>0,52%/tháng</b>, tương đương <b>6,24%/năm</b> nếu tính
+                      theo lãi suất danh nghĩa.</li>
+                    <li>Lãi suất nợ quá hạn: Bằng <b>130%</b> lãi suất cho vay thông thường.</li>
+                  </ul>
+                </div>
+              </section>
+              <section>
+                <i class="tn">5</i>
+                <div>
+                  <h4>Phương thức vay vốn</h4>
+                  <ul>
+                    <li><b>Vay thông qua hộ gia đình:</b> Đại diện hộ gia đình trực tiếp đứng tên
+                      vay và chịu trách nhiệm trả nợ.</li>
+                    <li><b>Vay trực tiếp:</b> Áp dụng đối với sinh viên mồ côi cả cha lẫn mẹ hoặc mồ
+                      côi cha/mẹ mà người còn lại không có khả năng lao động. Sinh viên làm thủ tục
+                      tại Ngân hàng Chính sách xã hội nơi trường đóng trụ sở.</li>
+                  </ul>
+                </div>
+              </section>
+              <section>
+                <i class="tn">6</i>
+                <div>
+                  <h4>Thời hạn vay và trả nợ</h4>
+                  <ul>
+                    <li>Thời hạn vay bao gồm thời gian giải ngân và thời gian trả nợ.</li>
+                    <li>Sinh viên bắt đầu thực hiện nghĩa vụ trả nợ gốc và lãi lần đầu sau <b>12
+                      tháng</b> kể từ ngày kết thúc khóa học theo quy định.</li>
+                    <li>Kỳ trả nợ tối đa <b>6 tháng/lần</b>.</li>
+                    <li>Người vay được phép trả nợ trước hạn mà không chịu lãi phạt trả nợ trước
+                      hạn.</li>
+                    <li>Trường hợp không trả được nợ đúng hạn, người vay có thể đề nghị gia hạn để
+                      ngân hàng xem xét theo quy định. Nếu không được gia hạn, khoản nợ có thể
+                      chuyển sang nợ quá hạn và chịu lãi suất tương ứng.</li>
+                  </ul>
+                </div>
+              </section>
+            </div>
+            <p class="gate-note" id="signHint">Khi bạn hoàn tất mọi thông tin ở trên, mục ký tên
+              điện tử sẽ hiện ra tại đây.</p>
+            <div class="sign form-section" id="signBox" hidden>
+              <h3>6. Chữ ký điện tử</h3>
+              <p>Bạn đã hoàn tất thông tin hồ sơ. Hãy <b>ký tên bằng tay</b> (chuột, bút cảm ứng
+                hoặc ngón tay) vào khung bên dưới. Chữ ký sẽ được chèn vào mục “Người vay” của Giấy
+                đề nghị vay vốn và hiển thị trong hồ sơ ở tài khoản của bạn. Không thể gõ chữ thay
+                cho chữ ký.</p>
+              <div class="sig-wrap">
+                <canvas id="sigPad" class="sig-pad" aria-label="Khung ký tên điện tử"></canvas>
+                <span>Ký tên tại đây</span>
+              </div>
+              <div class="sig-bar">
+                <span id="sigMsg" class="no" aria-live="polite">Chưa có chữ ký</span>
+                <button type="button" class="btn btn-outline" id="sigClear">Xóa, ký lại</button>
+              </div>
+            </div>
+            <button class="btn btn-primary btn-large" id="goReview" style="margin-top:18px">Tiếp tục
+              xem lại hồ sơ</button>
+          </div>
+        </form>
+        <div class="card flat" id="applyReview" hidden>
+          <h3 class="h3">Xem lại hồ sơ tổng hợp</h3>
+          <p class="hint" id="rvInfo" style="margin-top:0"></p>
+          <div id="rvView">
+          </div>
+          <div class="admin-act" style="margin-top:16px">
+            <button type="button" class="btn btn-outline" id="rvBack">Quay lại chỉnh sửa</button>
+            <button type="button" class="btn btn-primary" id="rvSubmit">Nộp hồ sơ</button>
+          </div>
+        </div>
+        <div style="height:70px">
+        </div>
+      </div>
+      <!-- Xem hồ sơ đã nộp (dangkivayvon.html?xem=UF123456) -->
+      <div class="section-wrap narrow" id="viewPage" hidden>
+        <div class="page-head">
+          <div class="eyebrow"><span class="pulse"></span> HỒ SƠ ĐÃ NỘP</div>
+          <h2 id="viewTitle">Hồ sơ</h2>
+          <p>Bản tổng hợp đúng như bạn đã nộp: Giấy đề nghị vay vốn (Mẫu 01/TD) có ảnh 3×4 và chữ ký
+            điện tử, kèm giấy tờ và minh chứng.</p>
+        </div>
+        <div id="viewBox">
+        </div>
+        <div class="gate-act" style="margin-top:20px">
+          <a class="btn btn-primary" href="trangcanhan.html">Về trang cá nhân</a>
+          <a class="btn btn-outline" href="dangkivayvon.html">Đăng ký hồ sơ mới</a>
+        </div>
+        <div style="height:70px">
+        </div>
+      </div>
+    </main>
+    <footer class="foot">© 2026 UniFund. Bảo lưu mọi quyền.</footer>
+    <div class="modal" id="modal" hidden>
+      <div class="card">
+        <div class="big" id="mIcon">✓</div>
+        <h3 id="mTitle"></h3>
+        <p id="mText"></p>
+        <div class="gate-act">
+          <a class="btn btn-primary" href="trangcanhan.html" id="mOk">Xem trang cá nhân</a>
+          <a class="btn btn-outline" href="dangkivayvon.html" id="mView">Xem hồ sơ đã nộp</a>
+        </div>
+      </div>
+    </div>
+    <div class="toast" id="toast" role="status">
+    </div>
+    <script src="js/dangkivayvon.js"></script>
+    <script src="js/chatbox.js"></script>
+  </body>
+</html>

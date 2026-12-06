@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Đăng ký tài khoản – UniFund</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus Jakarta Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/dangky.css" />
+</head>
+
+<body>
+    <header class="topbar">
+        <a class="brand" href="index.html#home" aria-label="UniFund trang chủ"><span class="brand-mark">U</span
+        ><span
+          >UniFund<span class="brand-dot">.</span
+          ><small>EDUCATION FINANCE</small></span
+        ></a
+      >
+      <nav>
+        <a class="nav-link" href="index.html#home">Trang chủ</a>
+        <a class="nav-link" href="index.html#about">Giới thiệu</a>
+        <a class="nav-link" href="index.html#apply">Đăng ký vay vốn</a>
+        <a class="nav-link" href="trangcanhan.html">Trang cá nhân</a>
+        <a class="nav-link" href="dangnhap.html">Đăng nhập</a>
+        <a class="nav-link active" href="dangky.html">Đăng ký</a>
+        </nav>
+    </header>
+
+    <main>
+        <form class="card flat auth" id="regForm" novalidate>
+            <h1>Đăng ký tài khoản</h1>
+            <p class="auth-sub">
+                Tạo tài khoản để mô phỏng và đăng ký vay vốn học phí.
+            </p>
+
+            <div class="field">
+                <label for="rName">Họ và tên</label
+          ><input
+            id="rName"
+            maxlength="50"
+            autocomplete="name"
+            placeholder="Nguyễn Văn An"
+          />
+        </div>
+        <div class="field">
+          <label for="rEmail">Email</label
+          ><input
+            id="rEmail"
+            type="email"
+            maxlength="254"
+            autocomplete="email"
+            inputmode="email"
+            placeholder="ten@gmail.com"
+          />
+        </div>
+        <div class="field">
+          <label for="rPass"
+            >Mật khẩu (8–32 ký tự, có chữ hoa, chữ thường, số và ký tự đặc
+            biệt)</label
+          ><input
+            id="rPass"
+            type="password"
+            maxlength="32"
+            autocomplete="new-password"
+            placeholder="Ví dụ: Abc@1234"
+          />
+        </div>
+        <div class="field">
+          <label for="rPass2">Nhập lại mật khẩu</label
+          ><input
+            id="rPass2"
+            type="password"
+            maxlength="32"
+            autocomplete="new-password"
+          />
+        </div>
+        <label class="showpw"
+          ><input type="checkbox" id="showPw" /> Hiện mật khẩu</label
+        >
+
+        <button class="btn btn-primary auth-btn">Tạo tài khoản</button>
+        <p class="auth-sw">
+          Đã có tài khoản? <a href="dangnhap.html">Đăng nhập</a>
+        </p>
+      </form>
+    </main>
+
+    <footer class="foot">© 2026 UniFund. Bảo lưu mọi quyền.</footer>
+    <div class="toast" id="toast" role="status"></div>
+
+    <script src="js/dangky.js"></script>
+  </body>
+</html>
