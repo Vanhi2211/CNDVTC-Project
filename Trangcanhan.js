@@ -129,7 +129,7 @@ function render() {
       ${r.avatar ? '<button type="button" class="pf-link" data-act="rmav">Xóa ảnh đại diện</button>' : ""}
     </div>
     <div class="pf-head-act">
-      <a class="btn btn-primary" href="index.html#apply">Đăng ký vay vốn</a>
+      <a class="btn btn-primary" href="dangkivayvon.html">Đăng ký vay vốn</a>
       <button type="button" class="btn btn-outline" data-act="logout">Đăng xuất</button>
     </div>`;
 
@@ -169,7 +169,7 @@ function render() {
     due = `<div class="pf-due none"><span class="ico" aria-hidden="true">🌱</span>
       <div><h3>Chưa có khoản vay nào đang trả nợ</h3>
       <p>${mine.length ? "Khi hồ sơ được quản trị viên chấp nhận, lịch trả nợ sẽ hiển thị ở đây." : "Hãy mô phỏng khoản vay và đăng ký hồ sơ đầu tiên của bạn."}</p></div>
-      <a class="btn btn-primary" href="${mine.length ? "index.html#home" : "index.html#apply"}">${mine.length ? "Mô phỏng khoản vay" : "Đăng ký vay vốn"}</a></div>`;
+      <a class="btn btn-primary" href="${mine.length ? "index.html#simulator" : "dangkivayvon.html"}">${mine.length ? "Mô phỏng khoản vay" : "Đăng ký vay vốn"}</a></div>`;
   }
   const notes = d.notes.filter((x) => x.u === user.email).slice(0, 6);
   $("over").innerHTML =
@@ -214,7 +214,7 @@ function render() {
     </div>`;
         })
         .join("")
-    : `<div class="info"><p>${mine.length ? "Không có hồ sơ nào khớp bộ lọc." : 'Bạn chưa có hồ sơ nào. <a href="index.html#apply">Đăng ký vay vốn</a>'}</p></div>`;
+    : `<div class="info"><p>${mine.length ? "Không có hồ sơ nào khớp bộ lọc." : 'Bạn chưa có hồ sơ nào. <a href="dangkivayvon.html">Đăng ký vay vốn</a>'}</p></div>`;
 
   fillForm();
 }

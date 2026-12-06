@@ -1,0 +1,21 @@
+<!-- ===== UniFund – HEADER dùng chung (header.html) =====
+     Chỉ sửa nội dung ở đây. Các {{...}} sẽ được layout.js thay bằng đường dẫn thật.
+     KHÔNG xóa/đổi các id: mainNav, navAdmin, navLogin, navReg, bellBtn, badge, notePanel, noteList, menuToggle.
+     Mục menu đang mở được layout.js tự tô sáng (không cần ghi class="active" ở đây). -->
+<header class="topbar">
+  <a class="brand" href="{{home}}" aria-label="UniFund trang chủ"><span class="brand-mark">U</span><span>UniFund<span class="brand-dot">.</span><small>EDUCATION FINANCE</small></span></a>
+  <nav id="mainNav">
+    <a class="nav-link" data-p="home" href="{{home}}">Trang chủ</a>
+    <a class="nav-link" data-p="about" href="{{about}}">Giới thiệu</a>
+    <a class="nav-link" data-p="apply" href="{{apply}}">Đăng ký vay vốn</a>
+    <a class="nav-link" data-p="profile" href="{{profile}}">Trang cá nhân</a>
+    <a class="nav-link" data-p="admin" href="{{home}}#admin" id="navAdmin" hidden>Quản trị</a>
+    <a class="nav-link" data-p="login" href="{{login}}" id="navLogin">Đăng nhập</a>
+    <a class="nav-link" data-p="register" href="{{register}}" id="navReg">Đăng ký</a>
+  </nav>
+  <div class="top-actions">
+    <button class="bell" id="bellBtn" aria-label="Thông báo" type="button">🔔<span class="badge" id="badge" hidden>0</span></button>
+    <div class="note-panel" id="notePanel"><h4>Thông báo</h4><ul id="noteList"></ul></div>
+    <button class="menu-toggle" id="menuToggle" aria-label="Mở menu" type="button">☰</button>
+  </div>
+</header>

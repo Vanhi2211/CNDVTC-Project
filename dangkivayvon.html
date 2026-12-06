@@ -8,25 +8,12 @@
       href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="css/dangkivayvon.css" />
-    <link rel="stylesheet" href="css/chatbox.css" />
+    <link rel="stylesheet" href="dangkivayvon.css" />
+    <link rel="stylesheet" href="chatbox.css" />
+    <link rel="stylesheet" href="hd_ft.css" />
   </head>
   <body>
-    <header class="topbar">
-      <a class="brand" href="index.html#home" aria-label="UniFund trang chủ"
-        ><span class="brand-mark">U</span
-        ><span
-          >UniFund<span class="brand-dot">.</span
-          ><small>EDUCATION FINANCE</small></span
-        ></a
-      >
-      <nav>
-        <a class="nav-link" href="index.html#home">Trang chủ</a>
-        <a class="nav-link" href="index.html#about">Giới thiệu</a>
-        <a class="nav-link active" href="dangkivayvon.html">Đăng ký vay vốn</a>
-        <a class="nav-link" href="trangcanhan.html">Trang cá nhân</a>
-      </nav>
-    </header>
+    <div id="site-header"></div>
     <main>
       <!-- Chưa đăng nhập -->
       <div class="section-wrap narrow" id="applyGate" hidden>
@@ -547,7 +534,7 @@
         </div>
       </div>
     </main>
-    <footer class="foot">© 2026 UniFund. Bảo lưu mọi quyền.</footer>
+    <div id="site-footer"></div>
     <div class="modal" id="modal" hidden>
       <div class="card">
         <div class="big" id="mIcon">✓</div>
@@ -561,7 +548,8 @@
     </div>
     <div class="toast" id="toast" role="status">
     </div>
-    <script src="js/dangkivayvon.js"></script>
-    <script src="js/chatbox.js"></script>
+    <script src="hd_ft.js"></script>
+    <script src="dangkivayvon.js"></script>
+    <script src="chatbox.js"></script>
   </body>
 </html>
