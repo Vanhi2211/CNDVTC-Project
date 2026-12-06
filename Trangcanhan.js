@@ -1,4 +1,4 @@
-/* ===== UniFund – Trang cá nhân (file JS độc lập) =====
+/* ===== UniFund – Trang cá nhân  =====
    Dùng chung dữ liệu với web UniFund (index.html):
    - localStorage["unifund"]        : { users, apps, notes }
    - sessionStorage["unifund_session"]: người đang đăng nhập {name,email,role}
@@ -334,6 +334,29 @@ const V = {
   school(v) {
     return SP(v).length > 100 ? "Tên trường tối đa 100 ký tự." : "";
   },
+  dob(v) {
+    if (!v) return "";
+    const t = new Date(v);
+    if (isNaN(t) || t > new Date() || t.getFullYear() < 1950)
+      return "Ngày sinh không hợp lệ.";
+    return "";
+  },
+  cccd(v) {
+    return !v || /^\d{12}$/.test(v) ? "" : "Số CCCD gồm đúng 12 chữ số.";
+  },
+  cccdDate(v) {
+    if (!v) return "";
+    const t = new Date(v);
+    return isNaN(t) || t > new Date() ? "Ngày cấp không hợp lệ." : "";
+  },
+  short(max, label) {
+    return (v) => (SP(v).length > max ? `${label} tối đa ${max} ký tự.` : "");
+  },
+  studentId(v) {
+    return !v || /^[A-Za-z0-9]{4,15}$/.test(v)
+      ? ""
+      : "Mã sinh viên gồm 4–15 chữ cái/chữ số, không dấu cách.";
+  },
   email(v) {
     v = v.trim();
     if (!v) return "Hãy nhập email.";
@@ -375,6 +398,12 @@ const RULES = {
   pSchool: V.school,
   pwOld: (v) => (v ? "" : "Hãy nhập mật khẩu hiện tại."),
   pwNew: V.passNew,
+  pDob: V.dob,
+  pCccd: V.cccd,
+  pCccdDate: V.cccdDate,
+  pCccdPlace: V.short(100, "Nơi cấp"),
+  pStudentId: V.studentId,
+  pAddress: V.short(200, "Địa chỉ"),
   pwNew2: (v) =>
     !v
       ? "Hãy nhập lại mật khẩu mới."
@@ -423,6 +452,7 @@ Object.keys(RULES).forEach((id) => {
   el.addEventListener("input", () => {
     if (id === "pPhone")
       el.value = el.value.replace(/[^\d+\s.\-]/g, "").slice(0, 15);
+    if (id === "pCccd") el.value = el.value.replace(/\D/g, "").slice(0, 12);
     if (el.dataset.seen || el.classList.contains("bad")) check(id);
     const dep = { pwNew: "pwNew2" }[id];
     if (dep && $(dep).dataset.seen) check(dep);
@@ -434,51 +464,109 @@ Object.keys(RULES).forEach((id) => {
     check(id);
   });
 });
+/* ===== Chế độ xem / chỉnh sửa ===== */
+let accEditing = null; // null = chưa xác định
+const hasProfile = (r) =>
+  !!(
+    r.phone ||
+    r.gender ||
+    r.dob ||
+    r.cccd ||
+    r.cccdDate ||
+    r.cccdPlace ||
+    r.studentId ||
+    r.school ||
+    r.address
+  );
 
+function setEdit(on) {
+  accEditing = on;
+  Q("#accForm input, #accForm select").forEach((i) => {
+    if (i.id !== "pEmail") i.disabled = !on;
+  });
+  $("accEdit").hidden = on;
+  $("accSave").hidden = !on;
+  $("accReset").hidden = !on;
+}
+$("accEdit").onclick = () => {
+  setEdit(true);
+  $("pName").focus();
+};
 /* ===== Form thông tin cá nhân ===== */
 function fillForm() {
-  if (Q("#accForm input").some((i) => i.dataset.dirty)) return; // đang gõ dở thì không ghi đè
+  if (Q("#accForm input, #accForm select").some((i) => i.dataset.dirty)) return;
   const r = me(read());
   $("pName").value = user.name;
   $("pEmail").value = user.email;
   $("pPhone").value = r.phone || "";
   $("pSchool").value = r.school || "";
+  $("pDob").value = r.dob || "";
+  $("pCccd").value = r.cccd || "";
+  $("pCccdDate").value = r.cccdDate || "";
+  $("pCccdPlace").value = r.cccdPlace || "";
+  $("pStudentId").value = r.studentId || "";
+  $("pAddress").value = r.address || "";
+  $("pGender").value = r.gender || "";
+  if (accEditing === null) setEdit(!hasProfile(r)); // đã có thông tin → khóa, chưa có → cho nhập
 }
-Q("#accForm input").forEach((i) =>
+Q("#accForm input, #accForm select").forEach((i) =>
   i.addEventListener("input", () => (i.dataset.dirty = "1")),
 );
 function accClean() {
-  Q("#accForm input").forEach((i) => delete i.dataset.dirty);
+  Q("#accForm input, #accForm select").forEach((i) => delete i.dataset.dirty);
   clearErrors("accForm");
 }
 $("accReset").onclick = () => {
   accClean();
   fillForm();
+  if (hasProfile(me(read()))) setEdit(false);
 };
 $("accForm").onsubmit = (e) => {
   e.preventDefault();
-  if (!checkAll(["pName", "pPhone", "pSchool"])) {
+  if (
+    !checkAll([
+      "pName",
+      "pPhone",
+      "pDob",
+      "pCccd",
+      "pCccdDate",
+      "pCccdPlace",
+      "pStudentId",
+      "pSchool",
+      "pAddress",
+    ])
+  ) {
     toast("Vui lòng sửa các ô được đánh dấu đỏ.");
     return;
   }
+
   const name = title($("pName").value),
     phone = normPhone($("pPhone").value.trim()),
     school = SP($("pSchool").value);
+
   update((d) => {
     const r = me(d);
     r.name = name;
     r.phone = phone;
     r.school = school;
+    r.gender = $("pGender").value;
+    r.dob = $("pDob").value;
+    r.cccd = $("pCccd").value.trim();
+    r.cccdDate = $("pCccdDate").value;
+    r.cccdPlace = SP($("pCccdPlace").value);
+    r.studentId = $("pStudentId").value.trim();
+    r.address = SP($("pAddress").value);
   });
+
   user.name = name;
   try {
     sessionStorage.setItem(SES, JSON.stringify(user));
   } catch (e) {}
   accClean();
+  setEdit(false);
   render();
   toast("Đã lưu thông tin cá nhân.");
 };
-
 /* ===== Form đổi mật khẩu ===== */
 Q("[data-show]").forEach(
   (c) =>

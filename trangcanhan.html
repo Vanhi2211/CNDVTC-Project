@@ -1,114 +1,206 @@
 <!doctype html>
 <html lang="vi">
-
-<head>
+  <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
     <title>Trang cá nhân – UniFund</title>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus Jakarta Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus Jakarta Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="trangcanhan.css" />
     <link rel="stylesheet" href="chatbox.css" />
     <link rel="stylesheet" href="hd_ft.css" />
-</head>
+  </head>
 
-<body>
+  <body>
     <div id="site-header"></div>
 
     <main>
-        <!-- Chưa đăng nhập -->
-        <div class="section-wrap pf" id="gate" hidden>
-            <div class="card flat gate">
-                <h2>Bạn chưa đăng nhập</h2>
-                <p>Hãy đăng nhập hoặc tạo tài khoản để xem trang cá nhân.</p>
-                <div class="gate-act">
-                    <a class="btn btn-primary" href="dangnhap.html">Đăng nhập</a>
-                    <a class="btn btn-outline" href="dangky.html">Đăng ký</a>
-                </div>
-            </div>
+      <!-- Chưa đăng nhập -->
+      <div class="section-wrap pf" id="gate" hidden>
+        <div class="card flat gate">
+          <h2>Bạn chưa đăng nhập</h2>
+          <p>Hãy đăng nhập hoặc tạo tài khoản để xem trang cá nhân.</p>
+          <div class="gate-act">
+            <a class="btn btn-primary" href="dangnhap.html">Đăng nhập</a>
+            <a class="btn btn-outline" href="dangky.html">Đăng ký</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trang cá nhân -->
+      <div class="section-wrap pf" id="pf" hidden>
+        <div class="page-head">
+          <div class="eyebrow"><span class="pulse"></span> TÀI KHOẢN</div>
+          <h1>Trang cá nhân</h1>
         </div>
 
-        <!-- Trang cá nhân -->
-        <div class="section-wrap pf" id="pf" hidden>
-            <div class="page-head">
-                <div class="eyebrow"><span class="pulse"></span> TÀI KHOẢN</div>
-                <h1>Trang cá nhân</h1>
-            </div>
+        <input type="file" id="avatarIn" accept="image/*" hidden />
+        <div class="card flat pf-head" id="head"></div>
+        <div class="pf-stats" id="stats"></div>
 
-            <input type="file" id="avatarIn" accept="image/*" hidden />
-            <div class="card flat pf-head" id="head"></div>
-            <div class="pf-stats" id="stats"></div>
-
-            <!-- 3 Tab chính (đã gộp Bảo mật vào Thông tin cá nhân) -->
-            <div class="pf-tabs" role="tablist" aria-label="Các mục trang cá nhân">
-                <button type="button" class="pf-tab" role="tab" data-tab="over" aria-selected="true">
+        <!-- 3 Tab chính (đã gộp Bảo mật vào Thông tin cá nhân) -->
+        <div class="pf-tabs" role="tablist" aria-label="Các mục trang cá nhân">
+          <button
+            type="button"
+            class="pf-tab"
+            role="tab"
+            data-tab="over"
+            aria-selected="true"
+          >
             Tổng quan
           </button>
-                <button type="button" class="pf-tab" role="tab" data-tab="apps" aria-selected="false">
+          <button
+            type="button"
+            class="pf-tab"
+            role="tab"
+            data-tab="apps"
+            aria-selected="false"
+          >
             Hồ sơ vay vốn
           </button>
-                <button type="button" class="pf-tab" role="tab" data-tab="acc" aria-selected="false">
+          <button
+            type="button"
+            class="pf-tab"
+            role="tab"
+            data-tab="acc"
+            aria-selected="false"
+          >
             Thông tin cá nhân
           </button>
-            </div>
+        </div>
 
-            <!-- Tab 1: Tổng quan -->
-            <section class="pf-panel" id="t-over" role="tabpanel">
-                <div id="over"></div>
-            </section>
+        <!-- Tab 1: Tổng quan -->
+        <section class="pf-panel" id="t-over" role="tabpanel">
+          <div id="over"></div>
+        </section>
 
-            <!-- Tab 2: Hồ sơ vay vốn -->
-            <section class="pf-panel" id="t-apps" role="tabpanel" hidden>
-                <div class="pf-bar-top">
-                    <h2 class="h3">Hồ sơ vay vốn của bạn</h2>
-                    <select id="filter" aria-label="Lọc hồ sơ theo trạng thái">
+        <!-- Tab 2: Hồ sơ vay vốn -->
+        <section class="pf-panel" id="t-apps" role="tabpanel" hidden>
+          <div class="pf-bar-top">
+            <h2 class="h3">Hồ sơ vay vốn của bạn</h2>
+            <select id="filter" aria-label="Lọc hồ sơ theo trạng thái">
               <option value="all">Tất cả trạng thái</option>
               <option value="wait">Chờ xét duyệt</option>
               <option value="yes">Được chấp nhận</option>
               <option value="done">Đã tất toán</option>
               <option value="no">Không được chấp nhận</option>
             </select>
-                </div>
-                <div id="appList"></div>
-            </section>
+          </div>
+          <div id="appList"></div>
+        </section>
 
-            <!-- Tab 3: Thông tin cá nhân + Đổi mật khẩu -->
-            <section class="pf-panel" id="t-acc" role="tabpanel" hidden>
-                <!-- Khối 1: Thông tin cá nhân -->
-                <form class="card flat pf-card" id="accForm" novalidate>
-                    <h2 class="h3">Thông tin cá nhân</h2>
-                    <p class="pf-sub">
-                        Email dùng để đăng nhập nên không thể thay đổi.
-                    </p>
-                    <div class="pf-form">
-                        <div class="field wide">
-                            <label for="pName">Họ và tên</label>
-                            <input id="pName" maxlength="50" autocomplete="name" placeholder="Nguyễn Văn An" />
-                        </div>
-                        <div class="field">
-                            <label for="pEmail">Email đăng nhập</label>
-                            <input id="pEmail" readonly tabindex="-1" />
-                        </div>
-                        <div class="field">
-                            <label for="pPhone">Số điện thoại (không bắt buộc)</label>
-                            <input id="pPhone" inputmode="tel" autocomplete="tel" maxlength="15" placeholder="0912 345 678" />
-                        </div>
-                        <div class="field wide">
-                            <label for="pSchool">Trường đang theo học (không bắt buộc)</label
-                >
+        <!-- Tab 3: Thông tin cá nhân + Đổi mật khẩu -->
+        <section class="pf-panel" id="t-acc" role="tabpanel" hidden>
+          <!-- Khối 1: Thông tin cá nhân -->
+          <form class="card flat pf-card" id="accForm" novalidate>
+            <h2 class="h3">Thông tin cá nhân</h2>
+            <p class="pf-sub">
+              Email dùng để đăng nhập nên không thể thay đổi.
+            </p>
+            <div class="pf-form">
+              <div class="field wide">
+                <label for="pName">Họ và tên</label>
+                <input
+                  id="pName"
+                  maxlength="50"
+                  autocomplete="name"
+                  placeholder="Nguyễn Văn An"
+                />
+              </div>
+              <div class="field">
+                <label for="pDob">Ngày sinh</label>
+                <input id="pDob" type="date" autocomplete="bday" />
+              </div>
+               <div class="field">
+  <label for="pGender">Giới tính</label>
+  <select id="pGender">
+    <option value="">Chọn giới tính</option>
+    <option value="Nam">Nam</option>
+    <option value="Nữ">Nữ</option>
+    <option value="Khác">Khác</option>
+  </select>
+</div>
+             
+              <div class="field">
+                <label for="pPhone">Số điện thoại</label>
+                <input
+                  id="pPhone"
+                  inputmode="tel"
+                  autocomplete="tel"
+                  maxlength="15"
+                  placeholder="0912 345 678"
+                />
+              </div>
+              <div class="field">
+                <label for="pCccd">Số CCCD</label>
+                <input
+                  id="pCccd"
+                  inputmode="numeric"
+                  maxlength="12"
+                  placeholder="12 chữ số"
+                />
+              </div>
+              <div class="field">
+                <label for="pEmail">Email đăng nhập</label>
+                <input id="pEmail" readonly tabindex="-1" />
+              </div>
+              <div class="field">
+                <label for="pCccdDate">Ngày cấp CCCD</label>
+                <input id="pCccdDate" type="date" />
+              </div>
+              <div class="field">
+                <label for="pCccdPlace">Nơi cấp CCCD</label>
+                <input
+                  id="pCccdPlace"
+                  maxlength="100"
+                  placeholder="Cục Cảnh sát QLHC về TTXH"
+                />
+              </div>
+              <div class="field">
+                <label for="pStudentId">Mã sinh viên</label>
+                <input
+                  id="pStudentId"
+                  maxlength="15"
+                  placeholder="Ví dụ: 20201234"
+                />
+              </div>
+              <div class="field">
+                <label for="pSchool">Trường đang theo học</label>
                 <input
                   id="pSchool"
                   maxlength="100"
                   placeholder="Ví dụ: Học viện Ngân hàng"
                 />
               </div>
+              <div class="field wide">
+                <label for="pAddress"
+                  >Địa chỉ cư trú (thôn/xóm, xã/phường, huyện/quận, tỉnh/thành
+                  phố)</label
+                >
+                <input
+                  id="pAddress"
+                  maxlength="200"
+                  placeholder="Ví dụ: Số 12, ngõ 5, phường Dịch Vọng, quận Cầu Giấy, Hà Nội"
+                />
+              </div>
             </div>
-            <div class="pf-actions">
-              <button type="submit" class="btn btn-primary">
-                Lưu thay đổi
-              </button>
-              <button type="button" class="btn btn-ghost" id="accReset">
-                Hoàn tác
-              </button>
+              <div class="pf-actions">
+  <button type="button" class="btn btn-primary" id="accEdit" hidden>
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 20h9"/>
+      <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+    </svg>
+    Chỉnh sửa
+  </button>
+  <button type="submit" class="btn btn-primary" id="accSave">Lưu thay đổi</button>
+  <button type="button" class="btn btn-ghost" id="accReset">Hoàn tác</button>
+</div>
             </div>
           </form>
 
@@ -134,34 +226,55 @@
                   "
                 >
                   <label for="pwOld">Mật khẩu hiện tại</label>
-                            <a href="#" id="forgotPw" style="
+                  <a
+                    href="#"
+                    id="forgotPw"
+                    style="
                       font-size: 13px;
                       color: #059669;
                       text-decoration: none;
                       font-weight: 600;
-                    ">
+                    "
+                  >
                     Quên mật khẩu?
                   </a>
-                        </div>
-                        <input type="password" id="pwOld" autocomplete="current-password" placeholder="Nhập mật khẩu hiện tại" />
-                    </div>
-                    <div class="field">
-                        <label for="pwNew">Mật khẩu mới</label>
-                        <input type="password" id="pwNew" autocomplete="new-password" placeholder="Ví dụ: Abc@1234" />
-                    </div>
-                    <div class="field">
-                        <label for="pwNew2">Nhập lại mật khẩu mới</label>
-                        <input type="password" id="pwNew2" autocomplete="new-password" placeholder="Nhập lại mật khẩu mới" />
-                    </div>
-                    <div class="field wide">
-                        <label style="
+                </div>
+                <input
+                  type="password"
+                  id="pwOld"
+                  autocomplete="current-password"
+                  placeholder="Nhập mật khẩu hiện tại"
+                />
+              </div>
+              <div class="field">
+                <label for="pwNew">Mật khẩu mới</label>
+                <input
+                  type="password"
+                  id="pwNew"
+                  autocomplete="new-password"
+                  placeholder="Ví dụ: Abc@1234"
+                />
+              </div>
+              <div class="field">
+                <label for="pwNew2">Nhập lại mật khẩu mới</label>
+                <input
+                  type="password"
+                  id="pwNew2"
+                  autocomplete="new-password"
+                  placeholder="Nhập lại mật khẩu mới"
+                />
+              </div>
+              <div class="field wide">
+                <label
+                  style="
                     display: inline-flex;
                     align-items: center;
                     gap: 8px;
                     cursor: pointer;
                     width: fit-content;
                     margin: 0;
-                  ">
+                  "
+                >
                   <input
                     type="checkbox"
                     data-show="pwOld,pwNew,pwNew2"
@@ -176,18 +289,18 @@
                   />
                   <span>Hiện mật khẩu</span>
                 </label>
-                    </div>
-        </div>
-        <div class="pf-actions">
-            <button type="submit" class="btn btn-primary">
+              </div>
+            </div>
+            <div class="pf-actions">
+              <button type="submit" class="btn btn-primary">
                 Cập nhật mật khẩu
               </button>
-        </div>
-        </form>
+            </div>
+          </form>
         </section>
 
         <div style="height: 70px"></div>
-        </div>
+      </div>
     </main>
 
     <div id="site-footer"></div>
@@ -196,6 +309,5 @@
     <script src="hd_ft.js"></script>
     <script src="Trangcanhan.js"></script>
     <script src="chatbox.js"></script>
-</body>
-
+  </body>
 </html>

@@ -4,21 +4,24 @@
    Phải đăng nhập mới dùng được; ô Email luôn là email đang đăng nhập. */
 const $ = (i) => document.getElementById(i);
 const Q = (s) => [...document.querySelectorAll(s)];
-const money = (v) => new Intl.NumberFormat(
-  "vi-VN",
-  { maximumFractionDigits: 0 }
-).format(Math.max(0, Math.round(v))) + " ₫";
-const esc = (s) => String(s).replace(
-  /[&<>"]/g,
-  (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]
-);
-const nz = (s) => String(s).normalize("NFD")
-  .replace(/[\u0300-\u036f]/g, "")
-  .replace(/đ/gi, "d")
-  .toLowerCase()
-  .replace(/[^a-z0-9 ]/g, " ")
-  .replace(/\s+/g, " ")
-  .trim();
+const money = (v) =>
+  new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 0 }).format(
+    Math.max(0, Math.round(v)),
+  ) + " ₫";
+const esc = (s) =>
+  String(s).replace(
+    /[&<>"]/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+  );
+const nz = (s) =>
+  String(s)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/gi, "d")
+    .toLowerCase()
+    .replace(/[^a-z0-9 ]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 const fm = (v) => String(v).replace(".", ",");
 /* ===== Lưu dữ liệu: localStorage → sessionStorage → window.name ===== */
 const KEY = "unifund";
@@ -27,22 +30,22 @@ function load() {
     try {
       const v = window[n].getItem(KEY);
       if (v) return JSON.parse(v);
-    } catch (e) {
-    }
+    } catch (e) {}
   }
   try {
-    if (window.name.indexOf(KEY + ":") === 0) return JSON.parse(window.name.slice(KEY.length + 1));
-  } catch (e) {
-  }
+    if (window.name.indexOf(KEY + ":") === 0)
+      return JSON.parse(window.name.slice(KEY.length + 1));
+  } catch (e) {}
   return {};
 }
 let S = Object.assign({ user: null, users: [], apps: [], notes: [] }, load());
 delete S.skip;
 /* Mọi hồ sơ đều phải được quản trị viên xét duyệt: hồ sơ cũ từng tự báo "Đã nộp thành công" (status
    'ok') được đưa về "Chờ xét duyệt" */
-const fixApps = (l) => (Array.isArray(l) ? l : []).map(
-  (a) => a && a.status === "ok" ? Object.assign(a, { status: "wait", due: 0 }) : a
-);
+const fixApps = (l) =>
+  (Array.isArray(l) ? l : []).map((a) =>
+    a && a.status === "ok" ? Object.assign(a, { status: "wait", due: 0 }) : a,
+  );
 S.apps = fixApps(S.apps);
 /* Tài khoản quản trị mặc định; phiên đăng nhập lưu riêng theo từng tab (sessionStorage) để quản trị
    viên và người dùng có thể dùng song song hai tab */
@@ -60,29 +63,33 @@ function save() {
   try {
     sessionStorage.setItem(SES, JSON.stringify(user));
     ses = true;
-  } catch (e) {
-  }
+  } catch (e) {}
   const v = JSON.stringify(ses ? rest : S);
   let ok = false;
   for (const n of ["localStorage", "sessionStorage"]) {
     try {
       window[n].setItem(KEY, v);
       ok = true;
-    } catch (e) {
-    }
+    } catch (e) {}
   }
   if (!ok) {
     try {
       window.name = KEY + ":" + v;
-    } catch (e) {
-    }
+    } catch (e) {}
   }
 }
 async function hash(s) {
   try {
     return [
-      ...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("uf:" + s)))
-    ].map((b) => b.toString(16).padStart(2, "0")).join("");
+      ...new Uint8Array(
+        await crypto.subtle.digest(
+          "SHA-256",
+          new TextEncoder().encode("uf:" + s),
+        ),
+      ),
+    ]
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
   } catch (e) {
     return "x" + btoa(unescape(encodeURIComponent(s)));
   }
@@ -102,7 +109,18 @@ const SCH = [
     "Đại học Luật – ĐHQGHN",
     "Công lập",
     "Hà Nội",
-    [["Toàn trường (chưa tách hệ)", "Toàn trường", 30.4, 30.8, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Toàn trường",
+        30.4,
+        30.8,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Giáo dục – ĐHQGHN",
@@ -117,15 +135,26 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Khoa học Tự nhiên – ĐHQGHN",
     "Công lập",
     "Hà Nội",
-    [["Toàn trường (chưa tách hệ)", "Toàn trường", 19.1, 40, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Toàn trường",
+        19.1,
+        40,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Y Dược – ĐHQGHN",
@@ -140,28 +169,59 @@ const SCH = [
         "y",
         "NLĐ 15/5/2026 công bố 5,32–7,0 triệu/SV/tháng.",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Việt Nhật – ĐHQGHN",
     "Công lập",
     "Hà Nội",
-    [["Toàn trường (chưa tách hệ)", "Toàn trường", 35, 58, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Toàn trường",
+        35,
+        58,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Công nghệ – ĐHQGHN",
     "Công lập",
     "Hà Nội",
-    [["Toàn trường (chưa tách hệ)", "Toàn trường", 38, 44, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Toàn trường",
+        38,
+        44,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Kinh tế – ĐHQGHN",
     "Công lập",
     "Hà Nội",
     [
-      ["Đại trà / Chuẩn", "Chương trình chính quy", 48, 48, "y", "", "B", "triệu/năm"],
+      [
+        "Đại trà / Chuẩn",
+        "Chương trình chính quy",
+        48,
+        48,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
       [
         "Tiếng Anh / Quốc tế / Liên kết / Song bằng",
         "Liên kết quốc tế (ĐH Troy, ĐH St. Francis – Mỹ): mức niêm yết, trung bình năm",
@@ -170,21 +230,43 @@ const SCH = [
         "y",
         "Sau học bổng dự kiến: Troy ~111, St. Francis ~93 (VnExpress 10/4/2026 ghi 93,3–111,2).",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học KHXH&NV – ĐHQGHN",
     "Công lập",
     "Hà Nội",
-    [["Toàn trường (chưa tách hệ)", "Toàn trường", 19.1, 35, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Toàn trường",
+        19.1,
+        35,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Ngoại ngữ – ĐHQGHN",
     "Công lập",
     "Hà Nội",
-    [["Toàn trường (chưa tách hệ)", "Toàn trường", 31, 67, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Toàn trường",
+        31,
+        67,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Trường Quản trị và Kinh doanh – ĐHQGHN",
@@ -199,9 +281,9 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Trường KH liên ngành & Nghệ thuật – ĐHQGHN",
@@ -216,9 +298,9 @@ const SCH = [
         "y",
         "VnExpress 10/4/2026 ghi 34,2–38,2.",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Trường Quốc tế – ĐHQGHN",
@@ -233,9 +315,9 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Bách khoa – ĐHQG TP.HCM",
@@ -250,7 +332,7 @@ const SCH = [
         "y",
         "Bảng 7/7 ghi 31,5 triệu/năm. Trường tạm thu theo học kỳ 1.",
         "B",
-        "triệu/học kỳ"
+        "triệu/học kỳ",
       ],
       [
         "Định hướng nghề nghiệp / Chứng chỉ quốc tế",
@@ -260,7 +342,7 @@ const SCH = [
         "y",
         "Bảng 7/7 ghi 63 triệu/năm.",
         "B",
-        "triệu/học kỳ"
+        "triệu/học kỳ",
       ],
       [
         "Chất lượng cao / Tiên tiến / Tài năng",
@@ -270,7 +352,7 @@ const SCH = [
         "y",
         "Bảng 7/7 ghi 88 triệu/năm; NLĐ 15/5 ghi khung 31,5–80.",
         "B",
-        "triệu/học kỳ"
+        "triệu/học kỳ",
       ],
       [
         "Chất lượng cao / Tiên tiến / Tài năng",
@@ -280,7 +362,7 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/học kỳ"
+        "triệu/học kỳ",
       ],
       [
         "Tiếng Anh / Quốc tế / Liên kết / Song bằng",
@@ -290,9 +372,9 @@ const SCH = [
         "x",
         "Nguồn ghi 'hơn 133 triệu cho học kỳ đầu tiên'; không nhân đôi vì học kỳ liên kết khác nhau.",
         "B",
-        "triệu/HK1 (không quy đổi)"
-      ]
-    ]
+        "triệu/HK1 (không quy đổi)",
+      ],
+    ],
   ],
   [
     "Đại học Khoa học Tự nhiên – ĐHQG TP.HCM",
@@ -307,7 +389,7 @@ const SCH = [
         "y",
         "Bảng 7/7 ghi 37–70; số liệu từ Dân trí (8/2026) chi tiết hơn.",
         "B",
-        "triệu/năm"
+        "triệu/năm",
       ],
       [
         "Chất lượng cao / Tiên tiến / Tài năng",
@@ -317,7 +399,7 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
+        "triệu/năm",
       ],
       [
         "Chất lượng cao / Tiên tiến / Tài năng",
@@ -327,16 +409,25 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Kinh tế – Luật – ĐHQG TP.HCM",
     "Công lập",
     "TP.HCM",
     [
-      ["Đại trà / Chuẩn", "Chương trình tiếng Việt", 35.8, 35.8, "y", "", "B", "triệu/năm"],
+      [
+        "Đại trà / Chuẩn",
+        "Chương trình tiếng Việt",
+        35.8,
+        35.8,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
       [
         "Tiếng Anh / Quốc tế / Liên kết / Song bằng",
         "Co-op, tiếng Anh bán phần",
@@ -345,7 +436,7 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
+        "triệu/năm",
       ],
       [
         "Tiếng Anh / Quốc tế / Liên kết / Song bằng",
@@ -355,15 +446,26 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học An Giang – ĐHQG TP.HCM",
     "Công lập",
     "Khác",
-    [["Toàn trường (chưa tách hệ)", "Toàn trường", 24.78, 30.85, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Toàn trường",
+        24.78,
+        30.85,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Công nghệ Thông tin – ĐHQG TP.HCM",
@@ -378,9 +480,9 @@ const SCH = [
         "y",
         "Bảng 7/7 ghi: 20,9 (chuẩn); 26 (thiết kế vi mạch); 30 (tiên tiến); 40–42,5 (tiếng Anh); 84–140 (liên kết). Các mức 20,9–30 có thể tính theo học kỳ – cần đối chiếu website UIT.",
         "C",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học KHXH&NV – ĐHQG TP.HCM",
@@ -395,7 +497,7 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
+        "triệu/năm",
       ],
       [
         "Tiếng Anh / Quốc tế / Liên kết / Song bằng",
@@ -405,9 +507,9 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Quốc tế – ĐHQG TP.HCM",
@@ -422,9 +524,9 @@ const SCH = [
         "y",
         "Quy đổi theo số học kỳ/năm ở ô giả định; chưa kiểm chứng tại website trường.",
         "C",
-        "triệu/học kỳ"
-      ]
-    ]
+        "triệu/học kỳ",
+      ],
+    ],
   ],
   [
     "Đại học Khoa học Sức khỏe – ĐHQG TP.HCM",
@@ -439,9 +541,9 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Tài chính – Marketing",
@@ -456,7 +558,7 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
+        "triệu/năm",
       ],
       [
         "Định hướng nghề nghiệp / Chứng chỉ quốc tế",
@@ -466,7 +568,7 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
+        "triệu/năm",
       ],
       [
         "Chất lượng cao / Tiên tiến / Tài năng",
@@ -476,7 +578,7 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
+        "triệu/năm",
       ],
       [
         "Tiếng Anh / Quốc tế / Liên kết / Song bằng",
@@ -486,9 +588,9 @@ const SCH = [
         "y",
         "Chỉ có trong bảng 7/7; bài Dân trí 8/2026 nêu khung 30–47.",
         "C",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Kinh tế TP.HCM (UEH)",
@@ -503,7 +605,7 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
+        "triệu/năm",
       ],
       [
         "Tiếng Anh / Quốc tế / Liên kết / Song bằng",
@@ -513,7 +615,7 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
+        "triệu/năm",
       ],
       [
         "Tiếng Anh / Quốc tế / Liên kết / Song bằng",
@@ -523,7 +625,7 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
+        "triệu/năm",
       ],
       [
         "Tiếng Anh / Quốc tế / Liên kết / Song bằng",
@@ -533,7 +635,7 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
+        "triệu/năm",
       ],
       [
         "Định hướng nghề nghiệp / Chứng chỉ quốc tế",
@@ -543,7 +645,7 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
+        "triệu/năm",
       ],
       [
         "Tiếng Anh / Quốc tế / Liên kết / Song bằng",
@@ -553,7 +655,7 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
+        "triệu/năm",
       ],
       [
         "Chất lượng cao / Tiên tiến / Tài năng",
@@ -563,7 +665,7 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
+        "triệu/năm",
       ],
       [
         "Tiếng Anh / Quốc tế / Liên kết / Song bằng",
@@ -573,9 +675,9 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Luật TP.HCM",
@@ -590,9 +692,18 @@ const SCH = [
         "c",
         "",
         "B",
-        "nghìn/tín chỉ"
+        "nghìn/tín chỉ",
       ],
-      ["Đại trà / Chuẩn", "Các ngành ngoài luật", 1000, 1200, "c", "", "B", "nghìn/tín chỉ"],
+      [
+        "Đại trà / Chuẩn",
+        "Các ngành ngoài luật",
+        1000,
+        1200,
+        "c",
+        "",
+        "B",
+        "nghìn/tín chỉ",
+      ],
       [
         "Tiếng Anh / Quốc tế / Liên kết / Song bằng",
         "Học bằng tiếng nước ngoài",
@@ -601,7 +712,7 @@ const SCH = [
         "c",
         "",
         "B",
-        "nghìn/tín chỉ"
+        "nghìn/tín chỉ",
       ],
       [
         "Tiếng Anh / Quốc tế / Liên kết / Song bằng",
@@ -611,7 +722,7 @@ const SCH = [
         "c",
         "",
         "B",
-        "nghìn/tín chỉ"
+        "nghìn/tín chỉ",
       ],
       [
         "Tiếng Anh / Quốc tế / Liên kết / Song bằng",
@@ -621,9 +732,9 @@ const SCH = [
         "x",
         "Nguồn không nói rõ đơn vị tính (tín chỉ/học phần/kỳ) nên không quy đổi.",
         "C",
-        "không quy đổi"
-      ]
-    ]
+        "không quy đổi",
+      ],
+    ],
   ],
   [
     "Đại học Y Dược TP.HCM",
@@ -638,9 +749,9 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Y khoa Phạm Ngọc Thạch",
@@ -655,23 +766,52 @@ const SCH = [
         "y",
         "Bảng 4–7/2026 ghi 47–81; Dân trí 8/2026 cập nhật tới 91.",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Sài Gòn",
     "Công lập",
     "TP.HCM",
-    [["Toàn trường (chưa tách hệ)", "Toàn trường", 21, 53, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Toàn trường",
+        21,
+        53,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Tôn Đức Thắng",
     "Công lập",
     "TP.HCM",
     [
-      ["Đại trà / Chuẩn", "Chương trình chuẩn", 31.26, 68.46, "y", "", "B", "triệu/năm"],
-      ["Chất lượng cao / Tiên tiến / Tài năng", "Tiên tiến", 55.6, 64, "y", "", "B", "triệu/năm"],
+      [
+        "Đại trà / Chuẩn",
+        "Chương trình chuẩn",
+        31.26,
+        68.46,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+      [
+        "Chất lượng cao / Tiên tiến / Tài năng",
+        "Tiên tiến",
+        55.6,
+        64,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
       [
         "Tiếng Anh / Quốc tế / Liên kết / Song bằng",
         "Học bằng tiếng Anh",
@@ -680,7 +820,7 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
+        "triệu/năm",
       ],
       [
         "Tiếng Anh / Quốc tế / Liên kết / Song bằng",
@@ -690,27 +830,60 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Tôn Đức Thắng – Phân hiệu Khánh Hòa",
     "Công lập",
     "Khác",
-    [["Đại trà / Chuẩn", "Phân hiệu Khánh Hòa", 20.5, 24, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Đại trà / Chuẩn",
+        "Phân hiệu Khánh Hòa",
+        20.5,
+        24,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Văn hóa TP.HCM",
     "Công lập",
     "TP.HCM",
-    [["Toàn trường (chưa tách hệ)", "Toàn trường", 19.91, 19.91, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Toàn trường",
+        19.91,
+        19.91,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Thể dục Thể thao TP.HCM",
     "Công lập",
     "TP.HCM",
-    [["Toàn trường (chưa tách hệ)", "Toàn trường", 19.1, 19.1, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Toàn trường",
+        19.1,
+        19.1,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Công Thương TP.HCM (HUIT)",
@@ -725,22 +898,42 @@ const SCH = [
         "x",
         "Không quy đổi sang năm vì số năm học khác nhau theo ngành.",
         "B",
-        "triệu/toàn khóa"
-      ]
-    ]
+        "triệu/toàn khóa",
+      ],
+    ],
   ],
   [
     "Đại học Thủ Dầu Một",
     "Công lập",
     "TP.HCM",
-    [["Toàn trường (chưa tách hệ)", "Toàn trường", 25.65, 31.35, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Toàn trường",
+        25.65,
+        31.35,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Ngân hàng TP.HCM",
     "Công lập",
     "TP.HCM",
     [
-      ["Đại trà / Chuẩn", "Chương trình chuẩn", 25.5, 25.5, "y", "", "B", "triệu/năm"],
+      [
+        "Đại trà / Chuẩn",
+        "Chương trình chuẩn",
+        25.5,
+        25.5,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
       [
         "Tiếng Anh / Quốc tế / Liên kết / Song bằng",
         "Đặc biệt (tiếng Anh bán phần)",
@@ -749,11 +942,29 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
+        "triệu/năm",
       ],
-      ["Chất lượng cao / Tiên tiến / Tài năng", "Tinh hoa", 106, 106, "y", "", "B", "triệu/năm"],
-      ["Tiếng Anh / Quốc tế / Liên kết / Song bằng", "Song bằng", 59, 59, "y", "", "B", "triệu/năm"]
-    ]
+      [
+        "Chất lượng cao / Tiên tiến / Tài năng",
+        "Tinh hoa",
+        106,
+        106,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+      [
+        "Tiếng Anh / Quốc tế / Liên kết / Song bằng",
+        "Song bằng",
+        59,
+        59,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Việt Đức (Bình Dương)",
@@ -768,9 +979,9 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Kinh tế – Tài chính TP.HCM (UEF)",
@@ -785,9 +996,9 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Ngoại ngữ – Tin học TP.HCM (HUFLIT)",
@@ -802,9 +1013,9 @@ const SCH = [
         "y",
         "VnExpress 10/4/2026 ghi 42; NLĐ 15/5 ghi 1,33 triệu/tín chỉ, ~190 triệu/khóa.",
         "C",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Công nghệ TP.HCM (Hutech)",
@@ -819,7 +1030,7 @@ const SCH = [
         "y",
         "Thanh Niên 4/11 ghi khối công nghệ kỹ thuật thấp nhất 61,75.",
         "B",
-        "triệu/năm"
+        "triệu/năm",
       ],
       [
         "Y - Dược - Sức khỏe",
@@ -829,16 +1040,25 @@ const SCH = [
         "y",
         "Mức niêm yết trước học bổng.",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Văn Lang",
     "Ngoài công lập",
     "TP.HCM",
     [
-      ["Đại trà / Chuẩn", "Tiêu chuẩn (trừ Y khoa, RHM)", 65, 72, "y", "", "B", "triệu/năm"],
+      [
+        "Đại trà / Chuẩn",
+        "Tiêu chuẩn (trừ Y khoa, RHM)",
+        65,
+        72,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
       [
         "Tiếng Anh / Quốc tế / Liên kết / Song bằng",
         "Global Standard",
@@ -847,9 +1067,18 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
+        "triệu/năm",
       ],
-      ["Chất lượng cao / Tiên tiến / Tài năng", "Tinh hoa", 110, 110, "y", "", "B", "triệu/năm"],
+      [
+        "Chất lượng cao / Tiên tiến / Tài năng",
+        "Tinh hoa",
+        110,
+        110,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
       [
         "Tiếng Anh / Quốc tế / Liên kết / Song bằng",
         "Global Partnership (học hoàn toàn bằng tiếng Anh, cấp bằng quốc tế)",
@@ -858,16 +1087,25 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Hoa Sen",
     "Ngoài công lập",
     "TP.HCM",
     [
-      ["Đại trà / Chuẩn", "Chương trình tiêu chuẩn", 45, 60, "y", "", "B", "triệu/năm"],
+      [
+        "Đại trà / Chuẩn",
+        "Chương trình tiêu chuẩn",
+        45,
+        60,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
       [
         "Chất lượng cao / Tiên tiến / Tài năng",
         "Chất lượng cao",
@@ -876,7 +1114,7 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
+        "triệu/năm",
       ],
       [
         "Tiếng Anh / Quốc tế / Liên kết / Song bằng",
@@ -886,9 +1124,9 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "VinUni",
@@ -903,9 +1141,9 @@ const SCH = [
         "y",
         "Mức niêm yết trước hỗ trợ: 349–815 triệu/năm (Báo Lâm Đồng 24/4/2026). Giữ nguyên so với 2025.",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "RMIT Việt Nam",
@@ -920,7 +1158,7 @@ const SCH = [
         "y",
         "Trang học phí RMIT hiện đã chuyển sang bảng 2027; chưa lấy được bảng 2026 để so sánh. Chưa gồm bảo hiểm y tế.",
         "A",
-        "triệu/năm"
+        "triệu/năm",
       ],
       [
         "Tiếng Anh / Quốc tế / Liên kết / Song bằng",
@@ -930,9 +1168,9 @@ const SCH = [
         "x",
         "Không quy đổi sang năm.",
         "A",
-        "triệu/toàn khóa"
-      ]
-    ]
+        "triệu/toàn khóa",
+      ],
+    ],
   ],
   [
     "Đại học Quốc tế Hồng Bàng",
@@ -947,7 +1185,7 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
+        "triệu/năm",
       ],
       [
         "Toàn trường (chưa tách hệ)",
@@ -957,27 +1195,63 @@ const SCH = [
         "y",
         "Thanh Niên 4/11 ghi ~55 triệu/năm; bảng 7/7 ghi toàn trường 55–180.",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Tân Tạo (Tây Ninh)",
     "Ngoài công lập",
     "Khác",
     [
-      ["Toàn trường (chưa tách hệ)", "Các ngành ngoài Y khoa", 25, 25, "y", "", "B", "triệu/năm"],
-      ["Y - Dược - Sức khỏe", "Y khoa (bác sĩ đa khoa)", 150, 150, "y", "", "B", "triệu/năm"]
-    ]
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Các ngành ngoài Y khoa",
+        25,
+        25,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+      [
+        "Y - Dược - Sức khỏe",
+        "Y khoa (bác sĩ đa khoa)",
+        150,
+        150,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Gia Định",
     "Ngoài công lập",
     "TP.HCM",
     [
-      ["Toàn trường (chưa tách hệ)", "Theo tín chỉ", 1000, 1400, "c", "", "B", "nghìn/tín chỉ"],
-      ["Y - Dược - Sức khỏe", "Răng–Hàm–Mặt", 170, 170, "y", "", "B", "triệu/năm"]
-    ]
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Theo tín chỉ",
+        1000,
+        1400,
+        "c",
+        "",
+        "B",
+        "nghìn/tín chỉ",
+      ],
+      [
+        "Y - Dược - Sức khỏe",
+        "Răng–Hàm–Mặt",
+        170,
+        170,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Công nghệ Miền Đông",
@@ -992,7 +1266,7 @@ const SCH = [
         "c",
         "",
         "B",
-        "nghìn/tín chỉ"
+        "nghìn/tín chỉ",
       ],
       [
         "Y - Dược - Sức khỏe",
@@ -1002,45 +1276,111 @@ const SCH = [
         "c",
         "",
         "B",
-        "nghìn/tín chỉ"
-      ]
-    ]
+        "nghìn/tín chỉ",
+      ],
+    ],
   ],
   [
     "Đại học Bình Dương",
     "Ngoài công lập",
     "Khác",
-    [["Toàn trường (chưa tách hệ)", "Theo tín chỉ", 1000, 1900, "c", "", "B", "nghìn/tín chỉ"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Theo tín chỉ",
+        1000,
+        1900,
+        "c",
+        "",
+        "B",
+        "nghìn/tín chỉ",
+      ],
+    ],
   ],
   [
     "Đại học Bà Rịa – Vũng Tàu",
     "Chưa xác minh",
     "Khác",
-    [["Toàn trường (chưa tách hệ)", "Toàn trường", 42.75, 66.9, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Toàn trường",
+        42.75,
+        66.9,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Kinh tế công nghiệp Long An",
     "Chưa xác minh",
     "Khác",
-    [["Toàn trường (chưa tách hệ)", "Toàn trường", 30, 30, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Toàn trường",
+        30,
+        30,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Phan Thiết",
     "Ngoài công lập",
     "Khác",
-    [["Toàn trường (chưa tách hệ)", "Toàn trường", 22, 26.8, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Toàn trường",
+        22,
+        26.8,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Công nghệ và Quản lý Hữu Nghị",
     "Ngoài công lập",
     "Hà Nội",
-    [["Toàn trường (chưa tách hệ)", "Toàn trường", 25.15, 27.375, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Toàn trường",
+        25.15,
+        27.375,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Công nghệ Sài Gòn",
     "Ngoài công lập",
     "TP.HCM",
-    [["Toàn trường (chưa tách hệ)", "Toàn trường", 21, 26.48, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Toàn trường",
+        21,
+        26.48,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học FPT – Hà Nội, TP.HCM",
@@ -1055,21 +1395,43 @@ const SCH = [
         "y",
         "Thanh Niên 4/11: FPT TP.HCM – SV khu vực 1: 30,96–44,24; khu vực khác: 44,24–63,2 → cần đối chiếu.",
         "C",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học FPT – Đà Nẵng, Cần Thơ",
     "Ngoài công lập",
     "Đà Nẵng",
-    [["Toàn trường (chưa tách hệ)", "Đà Nẵng, Cần Thơ", 32.52, 66.36, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Đà Nẵng, Cần Thơ",
+        32.52,
+        66.36,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học FPT – Quy Nhơn",
     "Ngoài công lập",
     "Khác",
-    [["Toàn trường (chưa tách hệ)", "Quy Nhơn", 23.22, 47.4, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Quy Nhơn",
+        23.22,
+        47.4,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Duy Tân (Đà Nẵng)",
@@ -1084,22 +1446,42 @@ const SCH = [
         "y",
         "Chỉ có số liệu ngành Y khoa; chưa có bảng các ngành khác.",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Nam Cần Thơ",
     "Ngoài công lập",
     "Cần Thơ",
-    [["Y - Dược - Sức khỏe", "Y khoa/RHM (~100)", 100, 100, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Y - Dược - Sức khỏe",
+        "Y khoa/RHM (~100)",
+        100,
+        100,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Cửu Long",
     "Ngoài công lập",
     "Khác",
     [
-      ["Y - Dược - Sức khỏe", "Y khoa 68; Răng–Hàm–Mặt 78", 68, 78, "y", "", "B", "triệu/năm"],
+      [
+        "Y - Dược - Sức khỏe",
+        "Y khoa 68; Răng–Hàm–Mặt 78",
+        68,
+        78,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
       [
         "Đại trà / Chuẩn",
         "Nhóm ngành Luật (thấp nhất trường)",
@@ -1108,16 +1490,25 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Võ Trường Toản",
     "Ngoài công lập",
     "Khác",
     [
-      ["Y - Dược - Sức khỏe", "Y khoa, Răng–Hàm–Mặt", 64.6, 64.6, "y", "", "B", "triệu/năm"],
+      [
+        "Y - Dược - Sức khỏe",
+        "Y khoa, Răng–Hàm–Mặt",
+        64.6,
+        64.6,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
       [
         "Đại trà / Chuẩn",
         "Khối ngành kinh tế (thấp nhất trường)",
@@ -1126,9 +1517,9 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Bách khoa Hà Nội (HUST)",
@@ -1143,7 +1534,7 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
+        "triệu/năm",
       ],
       [
         "Chất lượng cao / Tiên tiến / Tài năng",
@@ -1153,7 +1544,7 @@ const SCH = [
         "y",
         "Một số báo trước khi trường công bố ghi 35–50; số liệu 35–68 theo VnExpress 28/7/2026.",
         "B",
-        "triệu/năm"
+        "triệu/năm",
       ],
       [
         "Chất lượng cao / Tiên tiến / Tài năng",
@@ -1163,7 +1554,7 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/học kỳ"
+        "triệu/học kỳ",
       ],
       [
         "Tiếng Anh / Quốc tế / Liên kết / Song bằng",
@@ -1173,16 +1564,25 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/học kỳ"
-      ]
-    ]
+        "triệu/học kỳ",
+      ],
+    ],
   ],
   [
     "Đại học Kinh tế Quốc dân (NEU)",
     "Công lập",
     "Hà Nội",
     [
-      ["Đại trà / Chuẩn", "Chương trình chuẩn", 20, 28, "y", "", "B", "triệu/năm"],
+      [
+        "Đại trà / Chuẩn",
+        "Chương trình chuẩn",
+        20,
+        28,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
       [
         "Chất lượng cao / Tiên tiến / Tài năng",
         "Tiên tiến, chất lượng cao, định hướng ứng dụng POHE, chương trình tiếng Anh",
@@ -1191,17 +1591,35 @@ const SCH = [
         "y",
         "NLĐ 15/5/2026 ghi 41–68.",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Ngoại thương",
     "Công lập",
     "Hà Nội",
     [
-      ["Đại trà / Chuẩn", "Chương trình chuẩn", 28, 32, "y", "", "B", "triệu/năm"],
-      ["Đại trà / Chuẩn", "Chương trình tích hợp", 34, 39, "y", "", "B", "triệu/năm"],
+      [
+        "Đại trà / Chuẩn",
+        "Chương trình chuẩn",
+        28,
+        32,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+      [
+        "Đại trà / Chuẩn",
+        "Chương trình tích hợp",
+        34,
+        39,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
       [
         "Chất lượng cao / Tiên tiến / Tài năng",
         "Chất lượng cao",
@@ -1210,7 +1628,7 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
+        "triệu/năm",
       ],
       [
         "Định hướng nghề nghiệp / Chứng chỉ quốc tế",
@@ -1220,10 +1638,19 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
+        "triệu/năm",
       ],
-      ["Chất lượng cao / Tiên tiến / Tài năng", "Tiên tiến", 77, 88, "y", "", "B", "triệu/năm"]
-    ]
+      [
+        "Chất lượng cao / Tiên tiến / Tài năng",
+        "Tiên tiến",
+        77,
+        88,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Y Hà Nội",
@@ -1238,7 +1665,7 @@ const SCH = [
         "y",
         "",
         "C",
-        "triệu/năm"
+        "triệu/năm",
       ],
       [
         "Y - Dược - Sức khỏe",
@@ -1248,34 +1675,65 @@ const SCH = [
         "y",
         "Bảng 7/7 ghi toàn trường 19,1–70 → lệch với NLĐ 15/5 (Y khoa 74,8; RHM 80). Cần đối chiếu website trường.",
         "C",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Học viện Ngoại giao",
     "Công lập",
     "Hà Nội",
-    [["Toàn trường (chưa tách hệ)", "Toàn trường", 47.75, 52, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Toàn trường",
+        47.75,
+        52,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Luật Hà Nội",
     "Công lập",
     "Hà Nội",
-    [["Đại trà / Chuẩn", "Chương trình chuẩn", 29.4, 29.4, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Đại trà / Chuẩn",
+        "Chương trình chuẩn",
+        29.4,
+        29.4,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Y Dược Hải Phòng",
     "Công lập",
     "Hải Phòng",
-    [["Y - Dược - Sức khỏe", "Toàn trường", 48, 65, "y", "", "B", "triệu/năm"]]
+    [["Y - Dược - Sức khỏe", "Toàn trường", 48, 65, "y", "", "B", "triệu/năm"]],
   ],
   [
     "Học viện Ngân hàng",
     "Công lập",
     "Hà Nội",
     [
-      ["Đại trà / Chuẩn", "Chương trình chuẩn", 27.8, 29.4, "y", "", "B", "triệu/năm"],
+      [
+        "Đại trà / Chuẩn",
+        "Chương trình chuẩn",
+        27.8,
+        29.4,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
       [
         "Chất lượng cao / Tiên tiến / Tài năng",
         "Chất lượng cao",
@@ -1284,7 +1742,7 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
+        "triệu/năm",
       ],
       [
         "Tiếng Anh / Quốc tế / Liên kết / Song bằng",
@@ -1294,9 +1752,9 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Kinh doanh và Công nghệ Hà Nội",
@@ -1311,10 +1769,19 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
+        "triệu/năm",
       ],
-      ["Y - Dược - Sức khỏe", "Y khoa/RHM", 99.84, 99.84, "y", "", "B", "triệu/năm"]
-    ]
+      [
+        "Y - Dược - Sức khỏe",
+        "Y khoa/RHM",
+        99.84,
+        99.84,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Học viện Tài chính",
@@ -1329,7 +1796,7 @@ const SCH = [
         "y",
         "VnExpress 10/4/2026 ghi 25–35.",
         "B",
-        "triệu/năm"
+        "triệu/năm",
       ],
       [
         "Định hướng nghề nghiệp / Chứng chỉ quốc tế",
@@ -1339,7 +1806,7 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
+        "triệu/năm",
       ],
       [
         "Tiếng Anh / Quốc tế / Liên kết / Song bằng",
@@ -1349,15 +1816,26 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Phú Xuân (Huế)",
     "Ngoài công lập",
     "Huế",
-    [["Toàn trường (chưa tách hệ)", "Toàn trường", 19.1, 25.5, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Toàn trường",
+        19.1,
+        25.5,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Y khoa Tokyo Việt Nam",
@@ -1372,39 +1850,83 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Y Dược Thái Bình",
     "Công lập",
     "Khác",
-    [["Y - Dược - Sức khỏe", "Toàn trường", 46, 65, "y", "", "B", "triệu/năm"]]
+    [["Y - Dược - Sức khỏe", "Toàn trường", 46, 65, "y", "", "B", "triệu/năm"]],
   ],
   [
     "Đại học Y Dược Buôn Ma Thuột",
     "Ngoài công lập",
     "Khác",
-    [["Y - Dược - Sức khỏe", "Toàn trường (Y khoa 65)", 20, 65, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Y - Dược - Sức khỏe",
+        "Toàn trường (Y khoa 65)",
+        20,
+        65,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Y khoa Vinh",
     "Công lập",
     "Khác",
-    [["Y - Dược - Sức khỏe", "Toàn trường", 29, 43.5, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Y - Dược - Sức khỏe",
+        "Toàn trường",
+        29,
+        43.5,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Công nghệ Giao thông vận tải",
     "Công lập",
     "Hà Nội",
-    [["Đại trà / Chuẩn", "Chương trình chuẩn", 20, 25, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Đại trà / Chuẩn",
+        "Chương trình chuẩn",
+        20,
+        25,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Giao thông vận tải",
     "Công lập",
     "Hà Nội",
-    [["Toàn trường (chưa tách hệ)", "Toàn trường", 24, 25.6, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Toàn trường",
+        24,
+        25.6,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Xây dựng Hà Nội",
@@ -1419,7 +1941,7 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
+        "triệu/năm",
       ],
       [
         "Tiếng Anh / Quốc tế / Liên kết / Song bằng",
@@ -1429,9 +1951,9 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Học viện Báo chí và Tuyên truyền",
@@ -1446,7 +1968,7 @@ const SCH = [
         "y",
         "Giảm so với 2025 (571 nghìn/tín chỉ).",
         "B",
-        "triệu/năm"
+        "triệu/năm",
       ],
       [
         "Chất lượng cao / Tiên tiến / Tài năng",
@@ -1456,39 +1978,94 @@ const SCH = [
         "y",
         "Tăng 135,4 nghìn/tín chỉ so với 2025.",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Mở Hà Nội",
     "Công lập",
     "Hà Nội",
-    [["Toàn trường (chưa tách hệ)", "Toàn trường", 23.7, 25.3, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Toàn trường",
+        23.7,
+        25.3,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Học viện Phụ nữ Việt Nam",
     "Công lập",
     "Hà Nội",
-    [["Toàn trường (chưa tách hệ)", "Toàn trường", 20.7, 22.68, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Toàn trường",
+        20.7,
+        22.68,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Học viện Quản lý giáo dục",
     "Công lập",
     "Hà Nội",
-    [["Toàn trường (chưa tách hệ)", "Toàn trường", 17.9, 20.9, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Toàn trường",
+        17.9,
+        20.9,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Y tế công cộng",
     "Công lập",
     "Hà Nội",
-    [["Y - Dược - Sức khỏe", "Toàn trường", 21.01, 38.57, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Y - Dược - Sức khỏe",
+        "Toàn trường",
+        21.01,
+        38.57,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Thủ đô Hà Nội",
     "Công lập",
     "Hà Nội",
-    [["Toàn trường (chưa tách hệ)", "Toàn trường", 19, 22.2, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Toàn trường",
+        19,
+        22.2,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Công đoàn",
@@ -1504,16 +2081,25 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Học viện Chính sách và Phát triển",
     "Công lập",
     "Hà Nội",
     [
-      ["Đại trà / Chuẩn", "Chương trình chuẩn", 28, 28, "y", "", "B", "triệu/năm"],
+      [
+        "Đại trà / Chuẩn",
+        "Chương trình chuẩn",
+        28,
+        28,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
       [
         "Chất lượng cao / Tiên tiến / Tài năng",
         "Chất lượng cao",
@@ -1522,7 +2108,7 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
+        "triệu/năm",
       ],
       [
         "Định hướng nghề nghiệp / Chứng chỉ quốc tế",
@@ -1532,16 +2118,25 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Phenikaa",
     "Ngoài công lập",
     "Hà Nội",
     [
-      ["Toàn trường (chưa tách hệ)", "Các ngành ngoài Y – RHM", 28, 28, "y", "", "B", "triệu/năm"],
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Các ngành ngoài Y – RHM",
+        28,
+        28,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
       [
         "Y - Dược - Sức khỏe",
         "Y khoa 120; Răng–Hàm–Mặt 128 (đã trừ giảm 20% năm đầu)",
@@ -1550,21 +2145,43 @@ const SCH = [
         "y",
         "Niêm yết: Y khoa 150, RHM 160; giảm 20% năm đầu, 10% các năm sau.",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Thăng Long",
     "Ngoài công lập",
     "Hà Nội",
-    [["Toàn trường (chưa tách hệ)", "Toàn trường", 35.1, 54, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Toàn trường",
+        35.1,
+        54,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học CMC",
     "Ngoài công lập",
     "Hà Nội",
-    [["Toàn trường (chưa tách hệ)", "Toàn trường", 37.4, 44.23, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Toàn trường",
+        37.4,
+        44.23,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Đại Nam",
@@ -1579,10 +2196,10 @@ const SCH = [
         "y",
         "Chưa tính chương trình Y bằng tiếng Anh thu bằng USD.",
         "B",
-        "triệu/năm"
+        "triệu/năm",
       ],
-      ["Y - Dược - Sức khỏe", "Y khoa/RHM", 99, 99, "y", "", "B", "triệu/năm"]
-    ]
+      ["Y - Dược - Sức khỏe", "Y khoa/RHM", 99, 99, "y", "", "B", "triệu/năm"],
+    ],
   ],
   [
     "Đại học Thành Đô",
@@ -1597,9 +2214,9 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Đông Đô",
@@ -1614,22 +2231,42 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Kỹ thuật Y tế Hải Dương",
     "Công lập",
     "Hải Phòng",
-    [["Y - Dược - Sức khỏe", "Toàn trường", 29.26, 47.89, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Y - Dược - Sức khỏe",
+        "Toàn trường",
+        29.26,
+        47.89,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Tài chính – Ngân hàng Hà Nội",
     "Chưa xác minh",
     "Hà Nội",
     [
-      ["Đại trà / Chuẩn", "Chương trình chuẩn", 26, 34, "y", "", "B", "triệu/năm"],
+      [
+        "Đại trà / Chuẩn",
+        "Chương trình chuẩn",
+        26,
+        34,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
       [
         "Tiếng Anh / Quốc tế / Liên kết / Song bằng",
         "Dạy bằng tiếng Anh",
@@ -1638,10 +2275,19 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
+        "triệu/năm",
       ],
-      ["Tiếng Anh / Quốc tế / Liên kết / Song bằng", "Liên kết", 38, 48, "y", "", "B", "triệu/năm"]
-    ]
+      [
+        "Tiếng Anh / Quốc tế / Liên kết / Song bằng",
+        "Liên kết",
+        38,
+        48,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Dược Hà Nội",
@@ -1656,7 +2302,7 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
+        "triệu/năm",
       ],
       [
         "Tiếng Anh / Quốc tế / Liên kết / Song bằng",
@@ -1666,9 +2312,9 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Khoa học và Công nghệ Hà Nội (USTH)",
@@ -1683,16 +2329,25 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Thương mại",
     "Công lập",
     "Hà Nội",
     [
-      ["Đại trà / Chuẩn", "Chương trình chuẩn", 25.75, 30.69, "y", "", "B", "triệu/năm"],
+      [
+        "Đại trà / Chuẩn",
+        "Chương trình chuẩn",
+        25.75,
+        30.69,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
       [
         "Định hướng nghề nghiệp / Chứng chỉ quốc tế",
         "Định hướng chuyên sâu nghề nghiệp quốc tế",
@@ -1701,9 +2356,18 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
+        "triệu/năm",
       ],
-      ["Chất lượng cao / Tiên tiến / Tài năng", "Tiên tiến", 50, 50, "y", "", "B", "triệu/năm"],
+      [
+        "Chất lượng cao / Tiên tiến / Tài năng",
+        "Tiên tiến",
+        50,
+        50,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
       [
         "Tiếng Anh / Quốc tế / Liên kết / Song bằng",
         "Song bằng quốc tế (chia 4 năm)",
@@ -1712,16 +2376,25 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Công nghiệp Hà Nội",
     "Công lập",
     "Hà Nội",
     [
-      ["Đại trà / Chuẩn", "Chương trình chuẩn", 25, 31, "y", "", "B", "triệu/năm"],
+      [
+        "Đại trà / Chuẩn",
+        "Chương trình chuẩn",
+        25,
+        31,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
       [
         "Tiếng Anh / Quốc tế / Liên kết / Song bằng",
         "Đào tạo bằng tiếng Anh",
@@ -1730,45 +2403,111 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Học viện Công nghệ Bưu chính Viễn thông",
     "Công lập",
     "Hà Nội",
-    [["Toàn trường (chưa tách hệ)", "Toàn học viện", 35.9, 67.2, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Toàn học viện",
+        35.9,
+        67.2,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Hà Nội (HANU)",
     "Công lập",
     "Hà Nội",
-    [["Toàn trường (chưa tách hệ)", "Theo tín chỉ", 860, 1750, "c", "", "B", "nghìn/tín chỉ"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Theo tín chỉ",
+        860,
+        1750,
+        "c",
+        "",
+        "B",
+        "nghìn/tín chỉ",
+      ],
+    ],
   ],
   [
     "Đại học Công nghệ Đông Á",
     "Ngoài công lập",
     "Hà Nội",
-    [["Toàn trường (chưa tách hệ)", "Toàn trường", 11.5, 17.5, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Toàn trường",
+        11.5,
+        17.5,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Kiểm sát Hà Nội",
     "Công lập",
     "Hà Nội",
-    [["Toàn trường (chưa tách hệ)", "Toàn trường", 17.9, 24.1, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Toàn trường",
+        17.9,
+        24.1,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Học viện Tòa án",
     "Công lập",
     "Hà Nội",
-    [["Toàn trường (chưa tách hệ)", "Toàn học viện", 26.85, 26.85, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Toàn học viện",
+        26.85,
+        26.85,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Học viện Hành chính và Quản trị công",
     "Công lập",
     "Khác",
-    [["Toàn trường (chưa tách hệ)", "Theo tín chỉ", 546, 602, "c", "", "B", "nghìn/tín chỉ"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Theo tín chỉ",
+        546,
+        602,
+        "c",
+        "",
+        "B",
+        "nghìn/tín chỉ",
+      ],
+    ],
   ],
   [
     "Học viện Y – Dược học cổ truyền VN",
@@ -1783,9 +2522,9 @@ const SCH = [
         "y",
         "Y khoa tăng từ ~31 lên 58 triệu/năm so với năm trước.",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Học viện Nông nghiệp Việt Nam",
@@ -1801,27 +2540,60 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Sư phạm Hà Nội 2",
     "Công lập",
     "Hà Nội",
-    [["Toàn trường (chưa tách hệ)", "Toàn trường", 17.9, 20.9, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Toàn trường",
+        17.9,
+        20.9,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Quản lý và Công nghệ Hải Phòng",
     "Ngoài công lập",
     "Hải Phòng",
-    [["Toàn trường (chưa tách hệ)", "Theo tín chỉ", 618, 618, "c", "", "B", "nghìn/tín chỉ"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Theo tín chỉ",
+        618,
+        618,
+        "c",
+        "",
+        "B",
+        "nghìn/tín chỉ",
+      ],
+    ],
   ],
   [
     "Đại học Lương Thế Vinh",
     "Ngoài công lập",
     "Khác",
-    [["Toàn trường (chưa tách hệ)", "Theo tín chỉ", 400, 400, "c", "", "B", "nghìn/tín chỉ"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Theo tín chỉ",
+        400,
+        400,
+        "c",
+        "",
+        "B",
+        "nghìn/tín chỉ",
+      ],
+    ],
   ],
   [
     "Đại học Bách khoa – ĐH Đà Nẵng",
@@ -1836,7 +2608,7 @@ const SCH = [
         "y",
         "VnExpress 10/4/2026 ghi 27,7–38.",
         "B",
-        "triệu/năm"
+        "triệu/năm",
       ],
       [
         "Chất lượng cao / Tiên tiến / Tài năng",
@@ -1846,7 +2618,7 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
+        "triệu/năm",
       ],
       [
         "Chất lượng cao / Tiên tiến / Tài năng",
@@ -1856,16 +2628,25 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Kinh tế – ĐH Đà Nẵng",
     "Công lập",
     "Đà Nẵng",
     [
-      ["Đại trà / Chuẩn", "Chương trình chuẩn", 29.5, 29.5, "y", "", "B", "triệu/năm"],
+      [
+        "Đại trà / Chuẩn",
+        "Chương trình chuẩn",
+        29.5,
+        29.5,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
       [
         "Tiếng Anh / Quốc tế / Liên kết / Song bằng",
         "Dạy bán phần tiếng Anh",
@@ -1874,7 +2655,7 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
+        "triệu/năm",
       ],
       [
         "Tiếng Anh / Quốc tế / Liên kết / Song bằng",
@@ -1884,7 +2665,7 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
+        "triệu/năm",
       ],
       [
         "Chất lượng cao / Tiên tiến / Tài năng",
@@ -1894,21 +2675,43 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Ngoại ngữ – ĐH Đà Nẵng",
     "Công lập",
     "Đà Nẵng",
-    [["Toàn trường (chưa tách hệ)", "Toàn trường", 24.8, 26.7, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Toàn trường",
+        24.8,
+        26.7,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học CNTT & Truyền thông Việt–Hàn – ĐH Đà Nẵng",
     "Công lập",
     "Đà Nẵng",
-    [["Toàn trường (chưa tách hệ)", "Toàn trường", 17.9, 20.9, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Toàn trường",
+        17.9,
+        20.9,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Sư phạm kỹ thuật – ĐH Đà Nẵng",
@@ -1923,39 +2726,83 @@ const SCH = [
         "c",
         "",
         "B",
-        "nghìn/tín chỉ"
-      ]
-    ]
+        "nghìn/tín chỉ",
+      ],
+    ],
   ],
   [
     "Đại học Kỹ thuật Y – Dược Đà Nẵng",
     "Công lập",
     "Đà Nẵng",
-    [["Y - Dược - Sức khỏe", "Toàn trường", 40, 50, "y", "", "B", "triệu/năm"]]
+    [["Y - Dược - Sức khỏe", "Toàn trường", 40, 50, "y", "", "B", "triệu/năm"]],
   ],
   [
     "Phân hiệu ĐH Đà Nẵng tại Kon Tum",
     "Công lập",
     "Khác",
-    [["Toàn trường (chưa tách hệ)", "Theo tín chỉ", 479, 577, "c", "", "B", "nghìn/tín chỉ"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Theo tín chỉ",
+        479,
+        577,
+        "c",
+        "",
+        "B",
+        "nghìn/tín chỉ",
+      ],
+    ],
   ],
   [
     "Đại học Luật – ĐH Huế",
     "Công lập",
     "Huế",
-    [["Toàn trường (chưa tách hệ)", "Toàn trường", 18, 18, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Toàn trường",
+        18,
+        18,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Ngoại ngữ – ĐH Huế",
     "Công lập",
     "Huế",
-    [["Toàn trường (chưa tách hệ)", "Toàn trường", 17.9, 26.03, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Toàn trường",
+        17.9,
+        26.03,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Sư phạm – ĐH Huế",
     "Công lập",
     "Huế",
-    [["Toàn trường (chưa tách hệ)", "Toàn trường", 17.9, 20.9, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Toàn trường",
+        17.9,
+        20.9,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Cần Thơ",
@@ -1970,7 +2817,7 @@ const SCH = [
         "x",
         "Khóa 51 trở về trước vẫn thu theo tín chỉ (695–832 nghìn/tín chỉ).",
         "A",
-        "triệu/toàn khóa"
+        "triệu/toàn khóa",
       ],
       [
         "Chất lượng cao / Tiên tiến / Tài năng",
@@ -1980,36 +2827,87 @@ const SCH = [
         "y",
         "",
         "A",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Y Dược Cần Thơ",
     "Công lập",
     "Cần Thơ",
-    [["Y - Dược - Sức khỏe", "Toàn trường", 50.1, 71, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Y - Dược - Sức khỏe",
+        "Toàn trường",
+        50.1,
+        71,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Quy Nhơn (Gia Lai)",
     "Công lập",
     "Khác",
-    [["Đại trà / Chuẩn", "Chương trình đại trà", 20.75, 25, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Đại trà / Chuẩn",
+        "Chương trình đại trà",
+        20.75,
+        25,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Phan Châu Trinh (Đà Nẵng)",
     "Ngoài công lập",
     "Đà Nẵng",
     [
-      ["Toàn trường (chưa tách hệ)", "Các ngành ngoài Y khoa", 24, 24, "y", "", "B", "triệu/năm"],
-      ["Y - Dược - Sức khỏe", "Y khoa/RHM", 93.5, 93.5, "y", "", "B", "triệu/năm"]
-    ]
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Các ngành ngoài Y khoa",
+        24,
+        24,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+      [
+        "Y - Dược - Sức khỏe",
+        "Y khoa/RHM",
+        93.5,
+        93.5,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Xây dựng Miền Trung",
     "Công lập",
     "Khác",
-    [["Toàn trường (chưa tách hệ)", "Toàn trường", 17.9, 20, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Toàn trường",
+        17.9,
+        20,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Nghệ An",
@@ -2024,45 +2922,111 @@ const SCH = [
         "y",
         "Ngành ngoài sư phạm: 325 nghìn/tín chỉ.",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Công nghiệp Vinh",
     "Công lập",
     "Khác",
-    [["Toàn trường (chưa tách hệ)", "Theo tín chỉ", 330, 380, "c", "", "B", "nghìn/tín chỉ"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Theo tín chỉ",
+        330,
+        380,
+        "c",
+        "",
+        "B",
+        "nghìn/tín chỉ",
+      ],
+    ],
   ],
   [
     "Đại học Khánh Hòa",
     "Công lập",
     "Khác",
-    [["Toàn trường (chưa tách hệ)", "Toàn trường", 13.86, 16.896, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Toàn trường",
+        13.86,
+        16.896,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Phạm Văn Đồng",
     "Công lập",
     "Khác",
-    [["Toàn trường (chưa tách hệ)", "Theo tín chỉ", 607, 709, "c", "", "B", "nghìn/tín chỉ"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Theo tín chỉ",
+        607,
+        709,
+        "c",
+        "",
+        "B",
+        "nghìn/tín chỉ",
+      ],
+    ],
   ],
   [
     "Đại học Bạc Liêu",
     "Công lập",
     "Khác",
-    [["Toàn trường (chưa tách hệ)", "Toàn trường", 15, 19.8, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Toàn trường",
+        15,
+        19.8,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Sư phạm kỹ thuật Vĩnh Long",
     "Công lập",
     "Khác",
-    [["Toàn trường (chưa tách hệ)", "Toàn trường", 11, 12.8, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Toàn trường",
+        11,
+        12.8,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Trà Vinh",
     "Công lập",
     "Khác",
-    [["Toàn trường (chưa tách hệ)", "Toàn trường", 17.7, 63.8, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Toàn trường",
+        17.7,
+        63.8,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Tiền Giang",
@@ -2077,9 +3041,9 @@ const SCH = [
         "y",
         "Số liệu TRÙNG HOÀN TOÀN với ĐH Nông lâm Thái Nguyên trong bảng nguồn → nghi sao chép nhầm, cần xác minh.",
         "C",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Nông Lâm – ĐH Thái Nguyên",
@@ -2095,29 +3059,41 @@ const SCH = [
         "y",
         "",
         "B",
-        "triệu/năm"
-      ]
-    ]
+        "triệu/năm",
+      ],
+    ],
   ],
   [
     "Đại học Sư phạm – ĐH Thái Nguyên",
     "Công lập",
     "Thái Nguyên",
-    [["Toàn trường (chưa tách hệ)", "Toàn trường", 17.9, 17.9, "y", "", "B", "triệu/năm"]]
+    [
+      [
+        "Toàn trường (chưa tách hệ)",
+        "Toàn trường",
+        17.9,
+        17.9,
+        "y",
+        "",
+        "B",
+        "triệu/năm",
+      ],
+    ],
   ],
 ];
 /* ===== Kiểm tra cú pháp các ô nhập (v9): báo lỗi ngay dưới ô, chặn gửi khi còn sai ===== */
 const SP = (s) => String(s).normalize("NFC").trim().replace(/\s+/g, " ");
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-const title = (s) => SP(s).toLowerCase().replace(
-  /(^|\s)(\p{L})/gu,
-  (m, a, b) => a + b.toUpperCase()
-);
+const title = (s) =>
+  SP(s)
+    .toLowerCase()
+    .replace(/(^|\s)(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
 /* một "từ" hợp lệ: không quá 12 ký tự, không lặp 3 ký tự giống nhau liền nhau, phải có nguyên âm
    (trừ từ viết tắt viết hoa như CNTT khi acr=1) */
-const badWord = (w, acr) => w.length > 12 || /(.)\1\1/i.test(w) || !(
-  /[aeiouy]/.test(nz(w)) || acr && /^\p{Lu}{2,6}$/u.test(w)
-);
+const badWord = (w, acr) =>
+  w.length > 12 ||
+  /(.)\1\1/i.test(w) ||
+  !(/[aeiouy]/.test(nz(w)) || (acr && /^\p{Lu}{2,6}$/u.test(w)));
 const normPhone = (v) => {
   const t = v.replace(/[\s.\-]/g, "");
   return /^(\+84|84)\d{9}$/.test(t) ? t.replace(/^(\+84|84)/, "0") : t;
@@ -2127,13 +3103,17 @@ const V = {
     v = SP(v);
     lab = lab || "Họ và tên";
     if (!v) return "Hãy nhập " + lab.toLowerCase() + ".";
-    if (
-      !/^\p{L}+(?: \p{L}+)*$/u.test(v)
-    ) return lab + " chỉ gồm chữ cái và dấu cách, không có chữ số hay ký tự đặc biệt.";
+    if (!/^\p{L}+(?: \p{L}+)*$/u.test(v))
+      return (
+        lab +
+        " chỉ gồm chữ cái và dấu cách, không có chữ số hay ký tự đặc biệt."
+      );
     const w = v.split(" ");
     if (w.length < 2) return "Hãy nhập đầy đủ họ và tên (ít nhất 2 từ).";
-    if (v.length > 50 || w.length > 7) return lab + " quá dài (tối đa 50 ký tự và 7 từ).";
-    if (w.some((x) => badWord(x))) return lab + " có từ không hợp lệ, hãy nhập đúng họ tên thật.";
+    if (v.length > 50 || w.length > 7)
+      return lab + " quá dài (tối đa 50 ký tự và 7 từ).";
+    if (w.some((x) => badWord(x)))
+      return lab + " có từ không hợp lệ, hãy nhập đúng họ tên thật.";
     return "";
   },
   email(v) {
@@ -2142,22 +3122,29 @@ const V = {
     if (/\s/.test(v)) return "Email không được chứa dấu cách.";
     if (v.length > 254) return "Email quá dài (tối đa 254 ký tự).";
     if (
-      !/^[A-Za-z0-9]+(?:[._-][A-Za-z0-9]+)*@[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*(?:\.[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)*\.[A-Za-z]{2,10}$/.test(v)
-    ) return "Email không đúng cú pháp (ví dụ: ten.ban@gmail.com).";
+      !/^[A-Za-z0-9]+(?:[._-][A-Za-z0-9]+)*@[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*(?:\.[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)*\.[A-Za-z]{2,10}$/.test(
+        v,
+      )
+    )
+      return "Email không đúng cú pháp (ví dụ: ten.ban@gmail.com).";
     const l = v.split("@")[0];
-    if (l.length < 3 || l.length > 64) return "Phần trước dấu @ cần từ 3 đến 64 ký tự.";
+    if (l.length < 3 || l.length > 64)
+      return "Phần trước dấu @ cần từ 3 đến 64 ký tự.";
     return "";
   },
   passNew(v) {
     if (!v) return "Hãy nhập mật khẩu.";
     if (/\s/.test(v)) return "Mật khẩu không được chứa dấu cách.";
-    if (
-      !/^[\x21-\x7E]+$/.test(v)
-    ) return "Mật khẩu chỉ dùng chữ cái không dấu, chữ số và ký tự đặc biệt thông thường.";
+    if (!/^[\x21-\x7E]+$/.test(v))
+      return "Mật khẩu chỉ dùng chữ cái không dấu, chữ số và ký tự đặc biệt thông thường.";
     if (v.length < 8 || v.length > 32) return "Mật khẩu cần từ 8 đến 32 ký tự.";
     if (
-      !/[a-z]/.test(v) || !/[A-Z]/.test(v) || !/\d/.test(v) || !/[^A-Za-z0-9]/.test(v)
-    ) return "Mật khẩu cần có chữ hoa, chữ thường, chữ số và ký tự đặc biệt (ví dụ: Abc@1234).";
+      !/[a-z]/.test(v) ||
+      !/[A-Z]/.test(v) ||
+      !/\d/.test(v) ||
+      !/[^A-Za-z0-9]/.test(v)
+    )
+      return "Mật khẩu cần có chữ hoa, chữ thường, chữ số và ký tự đặc biệt (ví dụ: Abc@1234).";
     return "";
   },
   passIn(v) {
@@ -2170,17 +3157,17 @@ const V = {
     return !v
       ? "Hãy nhập lại mật khẩu."
       : v !== $("rPass").value
-      ? "Mật khẩu nhập lại chưa khớp."
-      : "";
+        ? "Mật khẩu nhập lại chưa khớp."
+        : "";
   },
   phone(v) {
     const t = String(v).replace(/[\s.\-]/g, "");
     if (!t) return "Hãy nhập số điện thoại.";
-    if (!/^\+?\d+$/.test(t)) return "Số điện thoại chỉ gồm chữ số (có thể bắt đầu bằng +84).";
+    if (!/^\+?\d+$/.test(t))
+      return "Số điện thoại chỉ gồm chữ số (có thể bắt đầu bằng +84).";
     const n = normPhone(t);
-    if (
-      !/^0[35789]\d{8}$/.test(n)
-    ) return "Số điện thoại di động Việt Nam gồm 10 số và bắt đầu bằng 03, 05, 07, 08 hoặc 09 (ví dụ: 0912345678).";
+    if (!/^0[35789]\d{8}$/.test(n))
+      return "Số điện thoại di động Việt Nam gồm 10 số và bắt đầu bằng 03, 05, 07, 08 hoặc 09 (ví dụ: 0912345678).";
     if (/^(\d)\1+$/.test(n.slice(1))) return "Số điện thoại không hợp lệ.";
     return "";
   },
@@ -2193,50 +3180,55 @@ const V = {
     const d = +m[3];
     const dt = new Date(y, mo - 1, d);
     if (
-      dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d
-    ) return "Ngày sinh không tồn tại.";
+      dt.getFullYear() !== y ||
+      dt.getMonth() !== mo - 1 ||
+      dt.getDate() !== d
+    )
+      return "Ngày sinh không tồn tại.";
     const n = new Date();
     if (dt > n) return "Ngày sinh không được ở tương lai.";
     let a = n.getFullYear() - y;
     if (n < new Date(n.getFullYear(), mo - 1, d)) a--;
-    if (a < 15 || a > 60) return "Tuổi phải từ 15 đến 60 (hiện là " + a + " tuổi).";
+    if (a < 15 || a > 60)
+      return "Tuổi phải từ 15 đến 60 (hiện là " + a + " tuổi).";
     return "";
   },
   cccd(v) {
     v = String(v).trim();
     if (!v) return "Hãy nhập số CCCD.";
-    if (!/^\d{12}$/.test(v)) return "Số CCCD gồm đúng 12 chữ số, không có chữ hay dấu cách.";
+    if (!/^\d{12}$/.test(v))
+      return "Số CCCD gồm đúng 12 chữ số, không có chữ hay dấu cách.";
     const pr = +v.slice(0, 3);
-    if (pr < 1 || pr > 96) return "Ba số đầu của CCCD (mã tỉnh/thành) phải từ 001 đến 096.";
+    if (pr < 1 || pr > 96)
+      return "Ba số đầu của CCCD (mã tỉnh/thành) phải từ 001 đến 096.";
     /* Số CCCD KHÔNG còn bị đối chiếu với ngày sinh hay ảnh đã tải: hai ô độc lập với nhau */
     return "";
   },
   mssv(v) {
     v = String(v).trim();
     if (!v) return "Hãy nhập mã sinh viên.";
-    if (
-      !/^[A-Za-z0-9]{6,15}$/.test(v)
-    ) return "Mã sinh viên gồm 6–15 chữ cái không dấu hoặc chữ số, không có dấu cách và ký tự đặc biệt.";
-    if (
-      !/\d/.test(v) || /^(.)\1+$/.test(v)
-    ) return "Mã sinh viên không hợp lệ (cần có chữ số, không lặp một ký tự).";
+    if (!/^[A-Za-z0-9]{6,15}$/.test(v))
+      return "Mã sinh viên gồm 6–15 chữ cái không dấu hoặc chữ số, không có dấu cách và ký tự đặc biệt.";
+    if (!/\d/.test(v) || /^(.)\1+$/.test(v))
+      return "Mã sinh viên không hợp lệ (cần có chữ số, không lặp một ký tự).";
     return "";
   },
   text(v, lab, min, max) {
     v = SP(v);
     if (!v) return "Hãy nhập " + lab + ".";
-    if (v.length < min || v.length > max) return cap(lab)
-      + " cần từ "
-      + min
-      + " đến "
-      + max
-      + " ký tự.";
+    if (v.length < min || v.length > max)
+      return cap(lab) + " cần từ " + min + " đến " + max + " ký tự.";
+    if (!/^\p{L}[\p{L}\d \-–,.()&]*$/u.test(v))
+      return cap(lab) + " chỉ gồm chữ cái, chữ số và các dấu - , . ( ) &.";
     if (
-      !/^\p{L}[\p{L}\d \-–,.()&]*$/u.test(v)
-    ) return cap(lab) + " chỉ gồm chữ cái, chữ số và các dấu - , . ( ) &.";
-    if (
-      v.split(/[ \-–,.()&]+/).filter(Boolean).some((x) => !/\d/.test(x) && badWord(x, 1))
-    ) return cap(lab) + " có từ không hợp lệ (từ viết tắt cần viết hoa, ví dụ CNTT).";
+      v
+        .split(/[ \-–,.()&]+/)
+        .filter(Boolean)
+        .some((x) => !/\d/.test(x) && badWord(x, 1))
+    )
+      return (
+        cap(lab) + " có từ không hợp lệ (từ viết tắt cần viết hoa, ví dụ CNTT)."
+      );
     return "";
   },
   school(v) {
@@ -2246,18 +3238,23 @@ const V = {
     if (q.length >= 2) {
       const m = SCH.filter((x) => x.k.includes(q));
       if (SCH.some((x) => x.k === q) || m.length === 1) return "";
-      if (m.length > 1) return "Có "
-        + m.length
-        + " trường phù hợp, hãy chọn tên đầy đủ trong danh sách gợi ý.";
+      if (m.length > 1)
+        return (
+          "Có " +
+          m.length +
+          " trường phù hợp, hãy chọn tên đầy đủ trong danh sách gợi ý."
+        );
     }
     return V.text(v, "tên trường", 5, 100);
   },
   int(v, lab, min, max) {
     v = String(v).trim();
     if (v === "") return "Hãy nhập " + lab + " (nhập 0 nếu không có).";
-    if (
-      !/^\d{1,12}$/.test(v)
-    ) return cap(lab) + " phải là số nguyên không âm, không có chữ, dấu chấm hay dấu phẩy.";
+    if (!/^\d{1,12}$/.test(v))
+      return (
+        cap(lab) +
+        " phải là số nguyên không âm, không có chữ, dấu chấm hay dấu phẩy."
+      );
     if (+v < min) return cap(lab) + " tối thiểu " + money(min) + ".";
     if (+v > max) return cap(lab) + " tối đa " + money(max) + ".";
     return "";
@@ -2265,32 +3262,31 @@ const V = {
   amount(v) {
     v = String(v).trim();
     const c = cur.calc;
-    if (c && c.max < 1e6) return "Nguồn tài chính hiện đủ trang trải chi phí, chưa có nhu cầu vay.";
+    if (c && c.max < 1e6)
+      return "Nguồn tài chính hiện đủ trang trải chi phí, chưa có nhu cầu vay.";
     if (v === "") return "Hãy nhập số tiền muốn vay.";
-    if (
-      !/^\d{1,12}$/.test(v)
-    ) return "Số tiền vay phải là số nguyên, không có chữ, dấu chấm hay dấu phẩy.";
+    if (!/^\d{1,12}$/.test(v))
+      return "Số tiền vay phải là số nguyên, không có chữ, dấu chấm hay dấu phẩy.";
     if (+v < 1e6) return "Số tiền vay tối thiểu 1.000.000 ₫.";
-    if (c && +v > c.max) return "Số tiền vay vượt hạn mức tối đa " + money(c.max) + ".";
+    if (c && +v > c.max)
+      return "Số tiền vay vượt hạn mức tối đa " + money(c.max) + ".";
     return "";
   },
   gpa(v) {
     v = String(v).trim();
     if (v === "") return "Hãy nhập GPA (thang 4).";
-    if (
-      !/^\d(?:\.\d{1,2})?$/.test(v) || +v > 4
-    ) return "GPA phải từ 0 đến 4, tối đa 2 chữ số thập phân (ví dụ: 3.25).";
+    if (!/^\d(?:\.\d{1,2})?$/.test(v) || +v > 4)
+      return "GPA phải từ 0 đến 4, tối đa 2 chữ số thập phân (ví dụ: 3.25).";
     return "";
   },
   award(v) {
     v = SP(v);
     if (!v) return "";
     if (v.length > 500) return "Phần thành tích tối đa 500 ký tự.";
-    if (
-      !/\p{L}{2}/u.test(v) || /(.)\1{4}/u.test(v)
-    ) return "Hãy mô tả thành tích bằng chữ (ví dụ: Giải nhì Olympic Toán cấp tỉnh).";
+    if (!/\p{L}{2}/u.test(v) || /(.)\1{4}/u.test(v))
+      return "Hãy mô tả thành tích bằng chữ (ví dụ: Giải nhì Olympic Toán cấp tỉnh).";
     return "";
-  }
+  },
 };
 const FV = {};
 function errEl(id) {
@@ -2373,60 +3369,70 @@ const lower = (v) => v.trim().toLowerCase();
 const G = [
   {
     s: "Học sinh, sinh viên mồ côi cả cha lẫn mẹ hoặc chỉ mồ côi cha hoặc mẹ nhưng người còn lại không có khả năng lao động",
-    d: "1. Học sinh, sinh viên mồ côi cả cha lẫn mẹ hoặc chỉ mồ côi cha hoặc mẹ nhưng người còn lại không có khả năng lao động."
+    d: "1. Học sinh, sinh viên mồ côi cả cha lẫn mẹ hoặc chỉ mồ côi cha hoặc mẹ nhưng người còn lại không có khả năng lao động.",
   },
   {
     s: "Học sinh, sinh viên là thành viên của hộ nghèo theo chuẩn quy định của pháp luật",
     d: "a) Hộ nghèo theo chuẩn quy định của pháp luật.",
     h: "2. Học sinh, sinh viên là thành viên của hộ gia đình thuộc một trong các đối tượng:",
-    sub: 1
+    sub: 1,
   },
   {
     s: "Học sinh, sinh viên là thành viên của hộ cận nghèo theo chuẩn quy định của pháp luật",
     d: "b) Hộ cận nghèo theo chuẩn quy định của pháp luật.",
-    sub: 1
+    sub: 1,
   },
   {
     s: "Học sinh, sinh viên là thành viên của hộ có mức sống trung bình theo chuẩn quy định của pháp luật",
     d: "c) Hộ có mức sống trung bình theo chuẩn quy định của pháp luật.",
     sub: 1,
-    end: 1
+    end: 1,
   },
   {
     s: "Học sinh, sinh viên mà gia đình gặp khó khăn về tài chính do tai nạn, bệnh tật, thiên tai, hỏa hoạn, dịch bệnh trong thời gian theo học, có xác nhận của Ủy ban nhân dân xã, phường, thị trấn nơi cư trú",
-    d: "3. Học sinh, sinh viên mà gia đình gặp khó khăn về tài chính do tai nạn, bệnh tật, thiên tai, hỏa hoạn, dịch bệnh trong thời gian theo học có xác nhận của Ủy ban nhân dân xã, phường, thị trấn nơi cư trú."
+    d: "3. Học sinh, sinh viên mà gia đình gặp khó khăn về tài chính do tai nạn, bệnh tật, thiên tai, hỏa hoạn, dịch bệnh trong thời gian theo học có xác nhận của Ủy ban nhân dân xã, phường, thị trấn nơi cư trú.",
   },
-  { s: "Tôi không thuộc các đối tượng trên", d: "Tôi không thuộc các đối tượng trên" }
+  {
+    s: "Tôi không thuộc các đối tượng trên",
+    d: "Tôi không thuộc các đối tượng trên",
+  },
 ];
 const NONE = G.length - 1;
 $("groups").innerHTML = G.map(
-  (
-    g,
-    i
-  ) => (g.h
-    ? `<div class="grp-title">${g.h}</div><div class="grp-sub">`
-    : "") + `<label class="check${g.sub ? " sub" : ""}"><input type="checkbox" class="grp" data-i="${i}"><span>${g.d}</span></label>` + (g.end
-    ? "</div>"
-    : "")
+  (g, i) =>
+    (g.h ? `<div class="grp-title">${g.h}</div><div class="grp-sub">` : "") +
+    `<label class="check${g.sub ? " sub" : ""}"><input type="checkbox" class="grp" data-i="${i}"><span>${g.d}</span></label>` +
+    (g.end ? "</div>" : ""),
 ).join("");
-const eligible = () => Q(".grp").some((c) => c.checked && +c.dataset.i !== NONE);
+const eligible = () =>
+  Q(".grp").some((c) => c.checked && +c.dataset.i !== NONE);
 const none = () => $("groups").querySelector('[data-i="' + NONE + '"]').checked;
-Q(".grp").forEach((c) => c.onchange = () => {
-  const n = +c.dataset.i === NONE;
-  if (c.checked) Q(".grp").forEach((o) => {
-    if (
-      o !== c && (n || +o.dataset.i === NONE || G[+c.dataset.i].sub && G[+o.dataset.i].sub)
-    ) o.checked = false;
-  });
-  $("proofBox").hidden = !eligible();
-  $("meritBox").hidden = !none();
-});
+Q(".grp").forEach(
+  (c) =>
+    (c.onchange = () => {
+      const n = +c.dataset.i === NONE;
+      if (c.checked)
+        Q(".grp").forEach((o) => {
+          if (
+            o !== c &&
+            (n ||
+              +o.dataset.i === NONE ||
+              (G[+c.dataset.i].sub && G[+o.dataset.i].sub))
+          )
+            o.checked = false;
+        });
+      $("proofBox").hidden = !eligible();
+      $("meritBox").hidden = !none();
+    }),
+);
 $("fTerms").onchange = () => {
   $("termsBox").hidden = !$("fTerms").checked;
-  if ($("fTerms").checked) setTimeout(
-    () => $("termsBox").scrollIntoView({ behavior: "smooth", block: "nearest" }),
-    60
-  );
+  if ($("fTerms").checked)
+    setTimeout(
+      () =>
+        $("termsBox").scrollIntoView({ behavior: "smooth", block: "nearest" }),
+      60,
+    );
 };
 /* =====================================================================
    TRANG ĐĂNG KÝ HỒ SƠ (bản riêng) – phần mã mới
@@ -2445,7 +3451,7 @@ const refresh = () => {
     refreshSign();
   }, 200);
 };
-const fd = (d) => d ? d.split("-").reverse().join("/") : "";
+const fd = (d) => (d ? d.split("-").reverse().join("/") : "");
 function sync() {
   const n = load();
   S.users = n.users || S.users;
@@ -2454,9 +3460,12 @@ function sync() {
 }
 function note(t, u) {
   sync();
-  S.notes.unshift(
-    { t, u: u || S.user && S.user.email || "", d: (new Date()).toLocaleString("vi-VN"), r: 0 }
-  );
+  S.notes.unshift({
+    t,
+    u: u || (S.user && S.user.email) || "",
+    d: new Date().toLocaleString("vi-VN"),
+    r: 0,
+  });
   S.notes = S.notes.slice(0, 60);
   save();
 }
@@ -2464,31 +3473,35 @@ function plan(P, m, months) {
   const y = m === "year";
   const n = y ? Math.max(1, Math.ceil(months / 12)) : months;
   const r = y ? 0.0624 : 52e-4;
-  const per = P * r / (1 - Math.pow(1 + r, -n));
+  const per = (P * r) / (1 - Math.pow(1 + r, -n));
   return { n, per, step: y ? 365 : 30 };
 }
-const idb = (m, k, v) => new Promise((ok, no) => {
-  const r = indexedDB.open("unifund_pdf", 1);
-  r.onupgradeneeded = () => r.result.createObjectStore("f");
-  r.onerror = () => no(r.error);
-  r.onsuccess = () => {
-    const s = r.result.transaction("f", m === "get" ? "readonly" : "readwrite").objectStore("f");
-    const q = m === "get" ? s.get(k) : s.put(v, k);
-    q.onsuccess = () => ok(q.result);
-    q.onerror = () => no(q.error);
-  };
-});
+const idb = (m, k, v) =>
+  new Promise((ok, no) => {
+    const r = indexedDB.open("unifund_pdf", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("f");
+    r.onerror = () => no(r.error);
+    r.onsuccess = () => {
+      const s = r.result
+        .transaction("f", m === "get" ? "readonly" : "readwrite")
+        .objectStore("f");
+      const q = m === "get" ? s.get(k) : s.put(v, k);
+      q.onsuccess = () => ok(q.result);
+      q.onerror = () => no(q.error);
+    };
+  });
 /* ----- Thư viện tạo PDF (nạp từ CDN lần đầu cần tạo/kiểm tra PDF) ----- */
-const ld = (u) => new Promise((ok, no) => {
-  const s = document.createElement("script");
-  s.src = u;
-  s.onload = ok;
-  s.onerror = () => {
-    s.remove();
-    no();
-  };
-  document.head.appendChild(s);
-});
+const ld = (u) =>
+  new Promise((ok, no) => {
+    const s = document.createElement("script");
+    s.src = u;
+    s.onload = ok;
+    s.onerror = () => {
+      s.remove();
+      no();
+    };
+    document.head.appendChild(s);
+  });
 /* ----- Kiểm tra file tải lên: đuôi file + dung lượng + NỘI DUNG thật (chữ ký đầu file) ----- */
 const EXT = /\.(jpe?g|png|webp)$/i;
 const MB = 10 * 1048576;
@@ -2496,27 +3509,30 @@ const MAXF = 5;
 const kind = async (f) => {
   const b = new Uint8Array(await f.slice(0, 12).arrayBuffer());
   const s = String.fromCharCode(...b);
-  return b[0] === 255 && b[1] === 216 && b[2] === 255 ? "jpg" : b[0] === 137 && s.slice(
-    1,
-    4
-  ) === "PNG" ? "png" : s
-    .slice(0, 4) === "RIFF" && s
-    .slice(8, 12) === "WEBP" ? "webp" : s
-    .slice(0, 5) === "%PDF-" ? "pdf" : "";
+  return b[0] === 255 && b[1] === 216 && b[2] === 255
+    ? "jpg"
+    : b[0] === 137 && s.slice(1, 4) === "PNG"
+      ? "png"
+      : s.slice(0, 4) === "RIFF" && s.slice(8, 12) === "WEBP"
+        ? "webp"
+        : s.slice(0, 5) === "%PDF-"
+          ? "pdf"
+          : "";
 };
-const dim = (f) => new Promise((ok, no) => {
-  const u = URL.createObjectURL(f);
-  const im = new Image();
-  im.onload = () => {
-    URL.revokeObjectURL(u);
-    ok([im.naturalWidth, im.naturalHeight]);
-  };
-  im.onerror = () => {
-    URL.revokeObjectURL(u);
-    no();
-  };
-  im.src = u;
-});
+const dim = (f) =>
+  new Promise((ok, no) => {
+    const u = URL.createObjectURL(f);
+    const im = new Image();
+    im.onload = () => {
+      URL.revokeObjectURL(u);
+      ok([im.naturalWidth, im.naturalHeight]);
+    };
+    im.onerror = () => {
+      URL.revokeObjectURL(u);
+      no();
+    };
+    im.src = u;
+  });
 function setSt(id, m, bad) {
   const st = $(id.replace("File", "Status"));
   st.textContent = m;
@@ -2528,56 +3544,77 @@ const SL = [
   ["idFile", "CCCD mặt trước"],
   ["idBackFile", "CCCD mặt sau"],
   ["cardFile", "thẻ sinh viên"],
-  ["photoFile", "ảnh 3×4", 0.75]
+  ["photoFile", "ảnh 3×4", 0.75],
 ];
-SL.forEach(([id, n, ra]) => $(id).onchange = async (e) => {
-  const inp = e.target;
-  const f = inp.files[0];
-  const pv = id.replace("File", "Prev");
-  IMG[id] = null;
-  showPrev(null, pv);
-  ocrClear(id);
-  if (!f) {
-    setSt(id, "");
-    refresh();
-    return;
-  }
-  const rej = (m) => {
-    inp.value = "";
-    setSt(id, "✗ " + m, 1);
-    refresh();
-  };
-  if (
-    !EXT.test(f.name)
-  ) return rej("Sai định dạng: “" + f.name + "”. Ô này chỉ nhận ảnh JPG, JPEG, PNG hoặc WEBP.");
-  const k = await kind(f);
-  if (!k || k === "pdf") return rej("“" + f.name + "” không phải ảnh JPG/PNG/WEBP thật (nội dung file không đúng định dạng).");
-  if (
-    k === "jpg" && !/\.jpe?g$/i.test(f.name) || k === "png" && !/\.png$/i
-      .test(f.name) || k === "webp" && !/\.webp$/i
-      .test(f.name)
-  ) return rej(
-    "Đuôi file không khớp nội dung ảnh (" + k.toUpperCase() + "). Hãy chọn đúng file ảnh gốc."
-  );
-  if (f.size > MB) return rej("Ảnh lớn hơn 10 MB.");
-  let d;
-  try {
-    d = await dim(f);
-  } catch (x) {
-    return rej("Không đọc được ảnh, file có thể bị hỏng.");
-  }
-  if (Math.min(...d) < (ra ? 200 : 300)) return rej(
-    "Ảnh quá nhỏ (" + d.join("×") + " px), hãy dùng ảnh rõ nét hơn."
-  );
-  if (ra && (d[0] / d[1] < 0.6 || d[0] / d[1] > 0.9)) return rej(
-    "Ảnh 3×4 phải là ảnh dọc, tỉ lệ khoảng 3:4 (ảnh hiện tại " + d.join("×") + " px)."
-  );
-  IMG[id] = { f, k, d };
-  showPrev(f, pv);
-  setSt(id, "✓ Đã tải " + n + " (" + k.toUpperCase() + ", " + d.join("×") + " px).");
-  refresh();
-  ocrRun(id);
-});
+SL.forEach(
+  ([id, n, ra]) =>
+    ($(id).onchange = async (e) => {
+      const inp = e.target;
+      const f = inp.files[0];
+      const pv = id.replace("File", "Prev");
+      IMG[id] = null;
+      showPrev(null, pv);
+      ocrClear(id);
+      if (!f) {
+        setSt(id, "");
+        refresh();
+        return;
+      }
+      const rej = (m) => {
+        inp.value = "";
+        setSt(id, "✗ " + m, 1);
+        refresh();
+      };
+      if (!EXT.test(f.name))
+        return rej(
+          "Sai định dạng: “" +
+            f.name +
+            "”. Ô này chỉ nhận ảnh JPG, JPEG, PNG hoặc WEBP.",
+        );
+      const k = await kind(f);
+      if (!k || k === "pdf")
+        return rej(
+          "“" +
+            f.name +
+            "” không phải ảnh JPG/PNG/WEBP thật (nội dung file không đúng định dạng).",
+        );
+      if (
+        (k === "jpg" && !/\.jpe?g$/i.test(f.name)) ||
+        (k === "png" && !/\.png$/i.test(f.name)) ||
+        (k === "webp" && !/\.webp$/i.test(f.name))
+      )
+        return rej(
+          "Đuôi file không khớp nội dung ảnh (" +
+            k.toUpperCase() +
+            "). Hãy chọn đúng file ảnh gốc.",
+        );
+      if (f.size > MB) return rej("Ảnh lớn hơn 10 MB.");
+      let d;
+      try {
+        d = await dim(f);
+      } catch (x) {
+        return rej("Không đọc được ảnh, file có thể bị hỏng.");
+      }
+      if (Math.min(...d) < (ra ? 200 : 300))
+        return rej(
+          "Ảnh quá nhỏ (" + d.join("×") + " px), hãy dùng ảnh rõ nét hơn.",
+        );
+      if (ra && (d[0] / d[1] < 0.6 || d[0] / d[1] > 0.9))
+        return rej(
+          "Ảnh 3×4 phải là ảnh dọc, tỉ lệ khoảng 3:4 (ảnh hiện tại " +
+            d.join("×") +
+            " px).",
+        );
+      IMG[id] = { f, k, d };
+      showPrev(f, pv);
+      setSt(
+        id,
+        "✓ Đã tải " + n + " (" + k.toUpperCase() + ", " + d.join("×") + " px).",
+      );
+      refresh();
+      ocrRun(id);
+    }),
+);
 function showPrev(file, id) {
   const im = $(id);
   if (im._u) {
@@ -2594,47 +3631,61 @@ function showPrev(file, id) {
   im.hidden = false;
 }
 const PRF = { proofFile: [], hardFile: [] };
-const prfMsg = (k) => PRF[k].length ? "✓ Đã nhận " + PRF[k].length + "/" + MAXF + " file PDF." : "";
+const prfMsg = (k) =>
+  PRF[k].length ? "✓ Đã nhận " + PRF[k].length + "/" + MAXF + " file PDF." : "";
 function drawPrf(k) {
-  $(k.replace("File", "Prev")).innerHTML = PRF[k].map(
-    (
-      x,
-      i
-    ) => `<div class="pf">📄 <b>${esc(x.f.name)}</b><small>${(x.f.size / 1048576).toFixed(2)} MB</small><button type="button" data-rm="${k}:${i}" aria-label="Bỏ file ${esc(x.f.name)}">✕</button></div>`
-  ).join("");
+  $(k.replace("File", "Prev")).innerHTML = PRF[k]
+    .map(
+      (x, i) =>
+        `<div class="pf">📄 <b>${esc(x.f.name)}</b><small>${(x.f.size / 1048576).toFixed(2)} MB</small><button type="button" data-rm="${k}:${i}" aria-label="Bỏ file ${esc(x.f.name)}">✕</button></div>`,
+    )
+    .join("");
 }
-["proofFile", "hardFile"].forEach((k) => $(k).onchange = async (e) => {
-  const inp = e.target;
-  const fs = [...inp.files];
-  const bad = [];
-  inp.value = "";
-  if (!fs.length) return;
-  PEND++;
-  for (const f of fs) {
-    let m = "";
-    if (
-      !/\.pdf$/i.test(f.name)
-    ) m = "Sai định dạng: “" + f.name + "”. Minh chứng chỉ nhận file PDF (.pdf).";
-    else if (f.size > MB) m = "“" + f.name + "” lớn hơn 10 MB.";
-    else if (PRF[k].length >= MAXF) m = "Chỉ nhận tối đa " + MAXF + " file PDF.";
-    else if (
-      PRF[k].some((x) => x.f.name === f.name && x.f.size === f.size)
-    ) m = "“" + f.name + "” đã được chọn.";
-    else if (await kind(f) !== "pdf") m = "“" + f.name + "” không phải file PDF thật.";
-    else try {
-      const s = new TextDecoder("latin1").decode(new Uint8Array(await f.arrayBuffer()));
-      if (!/^\s*%PDF-/.test(s.slice(0, 1024)) || /\/Encrypt\b/.test(s)) throw 0;
-      PRF[k].push({ f });
-    } catch (x) {
-      m = "“" + f.name + "” bị hỏng hoặc có mật khẩu, hãy bỏ mật khẩu rồi tải lại.";
-    }
-    if (m) bad.push(m);
-  }
-  PEND--;
-  drawPrf(k);
-  setSt(k, bad.length ? "✗ " + bad.join(" ") : prfMsg(k), !!bad.length);
-  refresh();
-});
+["proofFile", "hardFile"].forEach(
+  (k) =>
+    ($(k).onchange = async (e) => {
+      const inp = e.target;
+      const fs = [...inp.files];
+      const bad = [];
+      inp.value = "";
+      if (!fs.length) return;
+      PEND++;
+      for (const f of fs) {
+        let m = "";
+        if (!/\.pdf$/i.test(f.name))
+          m =
+            "Sai định dạng: “" +
+            f.name +
+            "”. Minh chứng chỉ nhận file PDF (.pdf).";
+        else if (f.size > MB) m = "“" + f.name + "” lớn hơn 10 MB.";
+        else if (PRF[k].length >= MAXF)
+          m = "Chỉ nhận tối đa " + MAXF + " file PDF.";
+        else if (PRF[k].some((x) => x.f.name === f.name && x.f.size === f.size))
+          m = "“" + f.name + "” đã được chọn.";
+        else if ((await kind(f)) !== "pdf")
+          m = "“" + f.name + "” không phải file PDF thật.";
+        else
+          try {
+            const s = new TextDecoder("latin1").decode(
+              new Uint8Array(await f.arrayBuffer()),
+            );
+            if (!/^\s*%PDF-/.test(s.slice(0, 1024)) || /\/Encrypt\b/.test(s))
+              throw 0;
+            PRF[k].push({ f });
+          } catch (x) {
+            m =
+              "“" +
+              f.name +
+              "” bị hỏng hoặc có mật khẩu, hãy bỏ mật khẩu rồi tải lại.";
+          }
+        if (m) bad.push(m);
+      }
+      PEND--;
+      drawPrf(k);
+      setSt(k, bad.length ? "✗ " + bad.join(" ") : prfMsg(k), !!bad.length);
+      refresh();
+    }),
+);
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-rm]");
   if (!b) return;
@@ -2645,23 +3696,31 @@ document.addEventListener("click", (e) => {
   refresh();
 });
 /* ----- Tra cứu học phí & hạn mức vay (dữ liệu từ file Excel; không còn mục nguồn tài chính) -----
-   */
-$("schoolList").innerHTML = SCH.map((s) => `<option value="${esc(s[0])}">`).join("");
+ */
+$("schoolList").innerHTML = SCH.map(
+  (s) => `<option value="${esc(s[0])}">`,
+).join("");
 const sk = SCH.map((s) => nz(s[0]));
 function findS(v) {
   const q = nz(v).replace(/^dh /, "dai hoc ");
   if (q.length < 2) return { s: null, all: [] };
   const all = SCH.filter((s, i) => sk[i].includes(q));
-  return { s: SCH.find((x, i) => sk[i] === q) || (all.length === 1 ? all[0] : null), all };
+  return {
+    s: SCH.find((x, i) => sk[i] === q) || (all.length === 1 ? all[0] : null),
+    all,
+  };
 }
 V.school = (v) => {
   v = SP(v);
   if (!v) return "Hãy nhập tên trường.";
   const { s, all } = findS(v);
   if (s) return "";
-  if (all.length > 1) return "Có "
-    + all.length
-    + " trường phù hợp, hãy chọn tên đầy đủ trong danh sách gợi ý.";
+  if (all.length > 1)
+    return (
+      "Có " +
+      all.length +
+      " trường phù hợp, hãy chọn tên đầy đủ trong danh sách gợi ý."
+    );
   return V.text(v, "tên trường", 5, 100);
 };
 V.addr = (v) => {
@@ -2669,10 +3728,10 @@ V.addr = (v) => {
   return !v
     ? "Hãy nhập địa chỉ cư trú."
     : v.length < 10 || v.length > 150
-    ? "Địa chỉ cần từ 10 đến 150 ký tự."
-    : !/^[\p{L}\d][\p{L}\d \-–,.;/()]*$/u.test(v) || v.split(" ").length < 3
-    ? "Địa chỉ chỉ gồm chữ, số và các dấu - , . ; / ( ), ghi rõ thôn/xã (phường)/huyện (quận)/tỉnh."
-    : "";
+      ? "Địa chỉ cần từ 10 đến 150 ký tự."
+      : !/^[\p{L}\d][\p{L}\d \-–,.;/()]*$/u.test(v) || v.split(" ").length < 3
+        ? "Địa chỉ chỉ gồm chữ, số và các dấu - , . ; / ( ), ghi rõ thôn/xã (phường)/huyện (quận)/tỉnh."
+        : "";
 };
 V.issued = (v) => {
   const e = V.dob(v.length ? "2000-01-01" : "");
@@ -2681,27 +3740,37 @@ V.issued = (v) => {
   return isNaN(d) || d > new Date()
     ? "Ngày cấp không hợp lệ."
     : d < new Date("2016-01-01")
-    ? "Ngày cấp CCCD phải từ 01/01/2016."
-    : $("fDob").value && d < new Date(
-    new Date($("fDob").value).setFullYear(new Date($("fDob").value).getFullYear() + 14)
-  ) ? "Ngày cấp phải sau sinh nhật 14 tuổi." : "";
+      ? "Ngày cấp CCCD phải từ 01/01/2016."
+      : $("fDob").value &&
+          d <
+            new Date(
+              new Date($("fDob").value).setFullYear(
+                new Date($("fDob").value).getFullYear() + 14,
+              ),
+            )
+        ? "Ngày cấp phải sau sinh nhật 14 tuổi."
+        : "";
 };
 V.issuer = (v) => V.text(v, "nơi cấp", 3, 80);
-const rg = (p, t) => t === 0 ? p[2] : t === 2 ? p[3] : (p[2] + p[3]) / 2;
+const rg = (p, t) => (t === 0 ? p[2] : t === 2 ? p[3] : (p[2] + p[3]) / 2);
 function lookup() {
   const v = $("fSchool").value.trim();
   const { s, all } = findS(v);
   cur.school = s;
   if (s !== lastS) {
     lastS = s;
-    $("tProg").innerHTML = s ? s[3].map((p2, i) => {
-      const d = p2[1] === "Toàn trường" ? p2[0] : p2[1];
-      return `<option value="${i}">${esc(d.length > 62 ? d.slice(0, 60) + "…" : d)} · ${p2[4] === "x" ? "chưa quy đổi" : fm(p2[2]) + (p2[3] !== p2[2] ? "–" + fm(p2[3]) : "") + (p2[4] === "c" ? " nghìn/tín chỉ" : " triệu/năm")}</option>`;
-    }).join("") : "";
+    $("tProg").innerHTML = s
+      ? s[3]
+          .map((p2, i) => {
+            const d = p2[1] === "Toàn trường" ? p2[0] : p2[1];
+            return `<option value="${i}">${esc(d.length > 62 ? d.slice(0, 60) + "…" : d)} · ${p2[4] === "x" ? "chưa quy đổi" : fm(p2[2]) + (p2[3] !== p2[2] ? "–" + fm(p2[3]) : "") + (p2[4] === "c" ? " nghìn/tín chỉ" : " triệu/năm")}</option>`;
+          })
+          .join("")
+      : "";
   }
   const p = s && s[3][+$("tProg").value || 0];
   const noData = !s && v.length >= 2 && !all.length;
-  const man = noData || p && p[4] === "x";
+  const man = noData || (p && p[4] === "x");
   const cr = p && p[4] === "c";
   $("progBox").hidden = !s;
   $("tierBox").hidden = !p || p[2] === p[3] || p[4] === "x";
@@ -2710,15 +3779,15 @@ function lookup() {
   const CF = {
     A: "nguồn chính thức của trường",
     B: "tổng hợp từ báo chí/đề án tuyển sinh",
-    C: "cần xác minh trên website của trường"
+    C: "cần xác minh trên website của trường",
   };
   $("schoolNote").textContent = p
     ? `${s[1]} · ${s[2]} · ${p[0]}. ${p[1]}. ${p[5] ? p[5] + " " : ""}${p[4] === "x" ? "Mức này (" + p[7] + ") chưa quy đổi được sang năm, hãy nhập học phí 1 năm. " : ""}${cr ? "Trường thu theo tín chỉ: học phí năm = đơn giá × số tín chỉ/năm. " : ""}Độ tin cậy: ${CF[p[6]]}. Số liệu dự kiến, hãy đối chiếu thông báo của trường.`
     : all.length > 1
-    ? `Có ${all.length} trường phù hợp. Hãy chọn tên đầy đủ trong danh sách gợi ý.`
-    : noData
-    ? "Trường chưa có trong dữ liệu. Hãy nhập học phí 1 năm theo thông báo của trường."
-    : "";
+      ? `Có ${all.length} trường phù hợp. Hãy chọn tên đầy đủ trong danh sách gợi ý.`
+      : noData
+        ? "Trường chưa có trong dữ liệu. Hãy nhập học phí 1 năm theo thông báo của trường."
+        : "";
   const num2 = (id) => {
     const x = +$(id).value;
     return isFinite(x) && x > 0 ? Math.round(x) : 0;
@@ -2726,10 +3795,13 @@ function lookup() {
   const t = +$("tTier").value;
   const Y = +$("tYears").value;
   const T = Math.round(
-    man ? num2("tManual") : cr ? rg(p, t) * 1e3 * Math.min(
-      60,
-      Math.max(10, num2("tCred") || 30)
-    ) : p ? rg(p, t) * 1e6 : 0
+    man
+      ? num2("tManual")
+      : cr
+        ? rg(p, t) * 1e3 * Math.min(60, Math.max(10, num2("tCred") || 30))
+        : p
+          ? rg(p, t) * 1e6
+          : 0,
   );
   if (!T) {
     cur.calc = null;
@@ -2743,8 +3815,8 @@ function lookup() {
       "rMax",
       "rScn0",
       "rScn1",
-      "rScn2"
-    ].forEach((i) => $(i).textContent = "—");
+      "rScn2",
+    ].forEach((i) => ($(i).textContent = "—"));
     $("rBar").style.width = "0";
     $("rMaxNote").textContent = "Nhập tên trường để xem hạn mức vay tối đa.";
     $("amtHint").textContent = "";
@@ -2763,10 +3835,15 @@ function lookup() {
   $("rSource").textContent = money(cap2);
   $("rNeed").textContent = money(total);
   $("rMax").textContent = money(max);
-  $("rBar").style.width = Math.min(100, max / total * 100) + "%";
-  $("rMaxNote").textContent = gap > 0
-    ? "Tổng học phí vượt mức trần 4.000.000 ₫/tháng nên hạn mức giữ ở mức trần " + money(cap2) + ". Phần còn thiếu " + money(gap) + " bạn cần tự trang trải."
-    : "Hạn mức bằng tổng học phí dự kiến trong " + Y + " năm còn lại.";
+  $("rBar").style.width = Math.min(100, (max / total) * 100) + "%";
+  $("rMaxNote").textContent =
+    gap > 0
+      ? "Tổng học phí vượt mức trần 4.000.000 ₫/tháng nên hạn mức giữ ở mức trần " +
+        money(cap2) +
+        ". Phần còn thiếu " +
+        money(gap) +
+        " bạn cần tự trang trải."
+      : "Hạn mức bằng tổng học phí dự kiến trong " + Y + " năm còn lại.";
   [Math.min(Math.round(total * 0.6), cap2), max, total].forEach((x, i) => {
     $("rScn" + i).textContent = money(x);
     $("rScn" + i).dataset.v = x;
@@ -2781,15 +3858,17 @@ function syncAmount(max) {
   h.textContent = "";
   if (max < 1e6) {
     fa.value = "";
-    h.textContent = "Học phí quá thấp để tạo khoản vay (tối thiểu 1.000.000 ₫).";
+    h.textContent =
+      "Học phí quá thấp để tạo khoản vay (tối thiểu 1.000.000 ₫).";
   } else if (!touched) fa.value = top;
   else if (+fa.value > max) {
     fa.value = top;
-    h.textContent = "Số tiền vay đã được hạ xuống "
-      + money(top)
-      + " vì hạn mức mới là "
-      + money(max)
-      + ".";
+    h.textContent =
+      "Số tiền vay đã được hạ xuống " +
+      money(top) +
+      " vì hạn mức mới là " +
+      money(max) +
+      ".";
   }
   if (fa.classList.contains("bad")) chk("fAmount");
 }
@@ -2802,14 +3881,17 @@ $("fAmount").oninput = () => {
   $("amtHint").textContent = "";
   refresh();
 };
-Q(".scn").forEach((b) => b.onclick = () => {
-  const v = +$(b.dataset.t).dataset.v;
-  if (!v) return;
-  $("fAmount").value = Math.floor(v / 1e5) * 1e5;
-  touched = true;
-  Q(".scn").forEach((x) => x.classList.toggle("on", x === b));
-  refresh();
-});
+Q(".scn").forEach(
+  (b) =>
+    (b.onclick = () => {
+      const v = +$(b.dataset.t).dataset.v;
+      if (!v) return;
+      $("fAmount").value = Math.floor(v / 1e5) * 1e5;
+      touched = true;
+      Q(".scn").forEach((x) => x.classList.toggle("on", x === b));
+      refresh();
+    }),
+);
 [
   ["fName", (v) => V.name(v), { fmt: title }],
   ["fDob", V.dob],
@@ -2817,7 +3899,14 @@ Q(".scn").forEach((b) => b.onclick = () => {
   ["fIssued", V.issued, { dep: ["fDob"] }],
   ["fIssuer", V.issuer, { fmt: SP }],
   ["fAddr", V.addr, { fmt: SP }],
-  ["fPhone", V.phone, { clean: (v) => v.replace(/[^\d+\s.\-]/g, "").slice(0, 15), fmt: normPhone }],
+  [
+    "fPhone",
+    V.phone,
+    {
+      clean: (v) => v.replace(/[^\d+\s.\-]/g, "").slice(0, 15),
+      fmt: normPhone,
+    },
+  ],
   ["fEmail", V.email, { fmt: lower }],
   ["fMssv", V.mssv, { fmt: (v) => v.trim().toUpperCase() }],
   ["fMajor", (v) => V.text(v, "ngành học", 3, 80), { fmt: SP }],
@@ -2826,11 +3915,14 @@ Q(".scn").forEach((b) => b.onclick = () => {
   ["tCred", (v) => V.int(v || "30", "số tín chỉ/năm", 10, 60)],
   ["fAmount", V.amount],
   ["fGpa", V.gpa],
-  ["fAward", V.award, { fmt: SP }]
+  ["fAward", V.award, { fmt: SP }],
 ].forEach((a) => bindV(a[0], a[1], a[2]));
 (() => {
   const t = new Date();
-  const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  const iso = (d) =>
+    new Date(d.getTime() - d.getTimezoneOffset() * 6e4)
+      .toISOString()
+      .slice(0, 10);
   $("fDob").max = $("fIssued").max = iso(t);
   $("fDob").min = iso(new Date(t.getFullYear() - 60, 0, 1));
 })();
@@ -2852,14 +3944,18 @@ const IDS = [
   "tCred",
   "fAmount",
   "fGpa",
-  "fAward"
+  "fAward",
 ];
 function complete() {
   if (PEND || !cur.calc || cur.calc.max < 1e6) return false;
-  if (!IDS.every((id) => $(id).closest("[hidden]") || !FV[id]($(id).value))) return false;
-  return SL.every(([id]) => IMG[id]) && (eligible() || none()) && (
-    eligible() ? PRF.proofFile : PRF.hardFile
-  ).length > 0 && $("fTerms").checked;
+  if (!IDS.every((id) => $(id).closest("[hidden]") || !FV[id]($(id).value)))
+    return false;
+  return (
+    SL.every(([id]) => IMG[id]) &&
+    (eligible() || none()) &&
+    (eligible() ? PRF.proofFile : PRF.hardFile).length > 0 &&
+    $("fTerms").checked
+  );
 }
 const SG = { st: [], cur: null, len: 0, has: false, shown: false };
 const cv = $("sigPad");
@@ -2875,7 +3971,10 @@ cx.scale(2, 2);
 ink(cx);
 const pt = (e) => {
   const r = cv.getBoundingClientRect();
-  return [(e.clientX - r.left) * 600 / r.width, (e.clientY - r.top) * 200 / r.height];
+  return [
+    ((e.clientX - r.left) * 600) / r.width,
+    ((e.clientY - r.top) * 200) / r.height,
+  ];
 };
 function sigState() {
   const P = SG.st.flat();
@@ -2883,22 +3982,23 @@ function sigState() {
   if (P.length > 10) {
     const xs = P.map((p) => p[0]);
     const ys = P.map((p) => p[1]);
-    ok = Math.max(...xs) - Math
-      .min(...xs) >= 70 && Math
-      .max(...ys) - Math
-      .min(...ys) >= 18 && SG.len >= 150;
+    ok =
+      Math.max(...xs) - Math.min(...xs) >= 70 &&
+      Math.max(...ys) - Math.min(...ys) >= 18 &&
+      SG.len >= 150;
   }
   SG.has = ok;
   $("sigMsg").className = ok ? "ok" : "no";
   $("sigMsg").textContent = ok
     ? "✓ Đã nhận chữ ký điện tử"
     : P.length
-    ? "Chữ ký quá ngắn hoặc quá nhỏ, hãy ký đầy đủ hơn."
-    : "Chưa có chữ ký";
+      ? "Chữ ký quá ngắn hoặc quá nhỏ, hãy ký đầy đủ hơn."
+      : "Chưa có chữ ký";
 }
 cv.onpointerdown = (e) => {
   e.preventDefault();
-  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  if (document.activeElement && document.activeElement.blur)
+    document.activeElement.blur();
   cv.setPointerCapture(e.pointerId);
   const p = pt(e);
   SG.cur = [p];
@@ -2924,8 +4024,8 @@ cv.onpointerup = cv.onpointercancel = () => {
   sigState();
   SG.fp = fp();
 };
-const fp = () => JSON.stringify(
-  [
+const fp = () =>
+  JSON.stringify([
     IDS.map((id) => $(id).value),
     $("fMode").value,
     $("tProg").value,
@@ -2934,9 +4034,8 @@ const fp = () => JSON.stringify(
     Q(".grp").map((c) => c.checked),
     SL.map(([id]) => IMG[id] && IMG[id].f.name + IMG[id].f.size),
     PRF.proofFile.map((x) => x.f.name + x.f.size),
-    PRF.hardFile.map((x) => x.f.name + x.f.size)
-  ]
-);
+    PRF.hardFile.map((x) => x.f.name + x.f.size),
+  ]);
 function sigCheck() {
   if (SG.has && fp() !== SG.fp) {
     clearSig();
@@ -2992,10 +4091,21 @@ const dirty = (e) => {
 $("applyForm").addEventListener("input", dirty);
 $("applyForm").addEventListener("change", dirty);
 /* ----- Số tiền bằng chữ ----- */
-const W9 = ["không", "một", "hai", "ba", "bốn", "năm", "sáu", "bảy", "tám", "chín"];
+const W9 = [
+  "không",
+  "một",
+  "hai",
+  "ba",
+  "bốn",
+  "năm",
+  "sáu",
+  "bảy",
+  "tám",
+  "chín",
+];
 function w3(n, f) {
-  const h = n / 100 | 0;
-  const t = n % 100 / 10 | 0;
+  const h = (n / 100) | 0;
+  const t = ((n % 100) / 10) | 0;
   const u = n % 10;
   const s = [];
   if (h || f) s.push(W9[h] + " trăm");
@@ -3020,7 +4130,8 @@ function words(n) {
     g.push(n % 1e3);
     n = Math.floor(n / 1e3);
   }
-  return g.map((x, i) => x ? w3(x, i < g.length - 1) + " " + U[i] : "")
+  return g
+    .map((x, i) => (x ? w3(x, i < g.length - 1) + " " + U[i] : ""))
     .reverse()
     .join(" ")
     .replace(/\s+/g, " ")
@@ -3028,43 +4139,48 @@ function words(n) {
 }
 /* ----- Tạo file PDF thống nhất: Giấy đề nghị (Mẫu 01/TD) + phiếu thông tin + giấy tờ + minh chứng
    PDF ----- */
-const jpg = (f, mx, q, ra) => new Promise((ok, no) => {
-  const u = URL.createObjectURL(f);
-  const im = new Image();
-  im.onload = () => {
-    let sx = 0;
-    let sy = 0;
-    let sw = im.naturalWidth;
-    let sh = im.naturalHeight;
-    if (ra) {
-      if (sw / sh > ra) {
-        const w = sh * ra;
-        sx = (sw - w) / 2;
-        sw = w;
-      } else {
-        const h = sw / ra;
-        sy = (sh - h) / 4;
-        sh = h;
+const jpg = (f, mx, q, ra) =>
+  new Promise((ok, no) => {
+    const u = URL.createObjectURL(f);
+    const im = new Image();
+    im.onload = () => {
+      let sx = 0;
+      let sy = 0;
+      let sw = im.naturalWidth;
+      let sh = im.naturalHeight;
+      if (ra) {
+        if (sw / sh > ra) {
+          const w = sh * ra;
+          sx = (sw - w) / 2;
+          sw = w;
+        } else {
+          const h = sw / ra;
+          sy = (sh - h) / 4;
+          sh = h;
+        }
       }
-    }
-    const k = Math.min(1, mx / Math.max(sw, sh));
-    const c = document.createElement("canvas");
-    c.width = Math.round(sw * k);
-    c.height = Math.round(sh * k);
-    const x = c.getContext("2d");
-    x.fillStyle = "#fff";
-    x.fillRect(0, 0, c.width, c.height);
-    x.drawImage(im, sx, sy, sw, sh, 0, 0, c.width, c.height);
-    URL.revokeObjectURL(u);
-    c.toBlob(async (b) => ok(new Uint8Array(await b.arrayBuffer())), "image/jpeg", q);
-  };
-  im.onerror = () => no(new Error("Không đọc được ảnh"));
-  im.src = u;
-});
-const num = (n) => new Intl.NumberFormat(
-  "vi-VN",
-  { maximumFractionDigits: 0 }
-).format(Math.round(n));
+      const k = Math.min(1, mx / Math.max(sw, sh));
+      const c = document.createElement("canvas");
+      c.width = Math.round(sw * k);
+      c.height = Math.round(sh * k);
+      const x = c.getContext("2d");
+      x.fillStyle = "#fff";
+      x.fillRect(0, 0, c.width, c.height);
+      x.drawImage(im, sx, sy, sw, sh, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u);
+      c.toBlob(
+        async (b) => ok(new Uint8Array(await b.arrayBuffer())),
+        "image/jpeg",
+        q,
+      );
+    };
+    im.onerror = () => no(new Error("Không đọc được ảnh"));
+    im.src = u;
+  });
+const num = (n) =>
+  new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 0 }).format(
+    Math.round(n),
+  );
 /* ----- Cổng đăng nhập: điền sẵn tài khoản đang dùng ----- */
 function gate() {
   if (!S.user) return;
@@ -3079,6 +4195,31 @@ function fillAccount() {
   email.readOnly = true;
   email.setAttribute("autocomplete", "off");
   setV("fName", S.user.name, 1);
+  fillProfile();
+}
+/* Điền sẵn từ Trang cá nhân (chỉ điền ô còn trống) */
+function fillProfile() {
+  sync();
+  const u = S.users.find((x) => x.email === S.user.email);
+  if (!u) return;
+  const map = {
+    fDob: u.dob,
+    fId: u.cccd,
+    fIssued: u.cccdDate,
+    fIssuer: u.cccdPlace,
+    fAddr: u.address,
+    fPhone: u.phone,
+    fMssv: u.studentId,
+    fMajor: u.major,
+    fSchool: u.school,
+  };
+  Object.entries(map).forEach(([id, v]) => {
+    const el = $(id);
+    if (!v || el.value) return;
+    el.value = v;
+    el.classList.add("auto");
+    el.dispatchEvent(new Event("input", { bubbles: true })); // để tra cứu học phí (fSchool) và các kiểm tra khác chạy
+  });
 }
 function setV(id, v) {
   const el = $(id);
@@ -3094,18 +4235,20 @@ function setV(id, v) {
 const du = async (...a) => {
   const u = await jpg(...a);
   let s = "";
-  for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(
-    null,
-    u.subarray(i, i + 32768)
-  );
+  for (let i = 0; i < u.length; i += 32768)
+    s += String.fromCharCode.apply(null, u.subarray(i, i + 32768));
   return "data:image/jpeg;base64," + btoa(s);
 };
 /* Một mục của hồ sơ: chữ cái + tiêu đề + bảng "nhãn – giá trị" */
 function dvSection(letter, title2, rows) {
-  const trs = rows.map(([label, value]) => {
-    const text = Array.isArray(value) ? value.map(esc).join("<br>") : esc(value || "—");
-    return `<tr><th>${label}</th><td>${text}</td></tr>`;
-  }).join("");
+  const trs = rows
+    .map(([label, value]) => {
+      const text = Array.isArray(value)
+        ? value.map(esc).join("<br>")
+        : esc(value || "—");
+      return `<tr><th>${label}</th><td>${text}</td></tr>`;
+    })
+    .join("");
   return `
     <section class="dv-sec">
       <h4><i>${letter}</i>${title2}</h4>
@@ -3129,9 +4272,15 @@ function dvFile(p) {
 function dossier(d) {
   const date = new Date(d.date);
   const pad = (n) => String(n).padStart(2, "0");
-  const dmy = (x) => pad(x.getDate()) + "/" + pad(x.getMonth() + 1) + "/" + x.getFullYear();
-  const when = pad(date.getHours()) + ":" + pad(date.getMinutes()) + " " + dmy(date);
-  const due = new Date(date.getFullYear(), date.getMonth() + d.maxTerm, date.getDate());
+  const dmy = (x) =>
+    pad(x.getDate()) + "/" + pad(x.getMonth() + 1) + "/" + x.getFullYear();
+  const when =
+    pad(date.getHours()) + ":" + pad(date.getMinutes()) + " " + dmy(date);
+  const due = new Date(
+    date.getFullYear(),
+    date.getMonth() + d.maxTerm,
+    date.getDate(),
+  );
   const own = Math.max(0, d.total - d.amount);
   const perYear = d.mode === "year";
   const rate = perYear ? "6,24%/năm" : "0,52%/tháng (tương đương 6,24%/năm)";
@@ -3140,7 +4289,7 @@ function dossier(d) {
   const kpi = [
     ["Số tiền vay", num(d.amount) + " đ"],
     ["Thời hạn vay", d.maxTerm + " tháng"],
-    ["Lãi suất", perYear ? "6,24%/năm" : "0,52%/tháng"]
+    ["Lãi suất", perYear ? "6,24%/năm" : "0,52%/tháng"],
   ];
   const personal = [
     ["Họ và tên", d.name],
@@ -3150,7 +4299,7 @@ function dossier(d) {
     ["Nơi cấp", d.issuer],
     ["Địa chỉ cư trú", d.addr],
     ["Số điện thoại", d.phone],
-    ["Email", d.email]
+    ["Email", d.email],
   ];
   const study = [
     ["Trường", d.school],
@@ -3159,28 +4308,34 @@ function dossier(d) {
     ["Chương trình tra cứu", d.prog],
     ["Học phí 1 năm", num(d.tuition) + " đồng"],
     ["Số năm còn lại", d.years + " năm"],
-    ["Tổng học phí dự kiến", num(d.total) + " đồng"]
+    ["Tổng học phí dự kiến", num(d.total) + " đồng"],
   ];
   const loan = [
     ["Hạn mức vay tối đa", num(d.max) + " đồng"],
     ["Số tiền muốn vay", num(d.amount) + " đồng (" + amountWords + " đồng)"],
     ["Lãi suất", rate],
-    ["Thời hạn vay tối đa", d.maxTerm + " tháng (= số tháng còn học + 12 tháng)"],
+    [
+      "Thời hạn vay tối đa",
+      d.maxTerm + " tháng (= số tháng còn học + 12 tháng)",
+    ],
     ["Kỳ hạn trả nợ", per],
-    ["Hạn trả nợ cuối cùng (dự kiến)", dmy(due)]
+    ["Hạn trả nợ cuối cùng (dự kiến)", dmy(due)],
   ];
-  const target = d.elig ? [
-    ["Nhóm hồ sơ", "Thuộc đối tượng vay vốn"],
-    ["Đối tượng", d.grp]
-  ] : [
-    ["Nhóm hồ sơ", "Không thuộc các đối tượng vay vốn"],
-    ["GPA (thang 4)", d.gpa],
-    ["Thành tích, giải thưởng", d.award || "Không có"]
-  ];
+  const target = d.elig
+    ? [
+        ["Nhóm hồ sơ", "Thuộc đối tượng vay vốn"],
+        ["Đối tượng", d.grp],
+      ]
+    : [
+        ["Nhóm hồ sơ", "Không thuộc các đối tượng vay vốn"],
+        ["GPA (thang 4)", d.gpa],
+        ["Thành tích, giải thưởng", d.award || "Không có"],
+      ];
   const proofTitle = d.elig
     ? "Minh chứng thuộc đối tượng vay vốn"
     : "Minh chứng hoàn cảnh gia đình";
-  const proofs = (d.proofs || []).map(dvFile).join("") || "<li><span>Không có</span></li>";
+  const proofs =
+    (d.proofs || []).map(dvFile).join("") || "<li><span>Không có</span></li>";
   return `
   <article class="dv">
 
@@ -3311,7 +4466,8 @@ $("applyForm").onsubmit = async (e) => {
   }
   const p = cur.school && cur.school[3][+$("tProg").value || 0];
   DID = DID || "UF" + String(Date.now()).slice(-6);
-  const btn = e.submitter || $("applyForm").querySelector("button:last-of-type");
+  const btn =
+    e.submitter || $("applyForm").querySelector("button:last-of-type");
   $("goReview").disabled = true;
   $("goReview").textContent = "Đang lập hồ sơ…";
   try {
@@ -3329,7 +4485,7 @@ $("applyForm").onsubmit = async (e) => {
       school: cur.school ? cur.school[0] : $("fSchool").value.trim(),
       mssv: $("fMssv").value,
       major: $("fMajor").value,
-      prog: p ? p[1] === "Toàn trường" ? p[0] : p[1] : "Nhập tay",
+      prog: p ? (p[1] === "Toàn trường" ? p[0] : p[1]) : "Nhập tay",
       tuition: c.T,
       years: c.Y,
       total: c.total,
@@ -3340,19 +4496,24 @@ $("applyForm").onsubmit = async (e) => {
       elig: yes,
       gpa: $("fGpa").value,
       award: $("fAward").value,
-      grp: Q(".grp").filter((x) => x.checked).map((x) => G[+x.dataset.i].s),
+      grp: Q(".grp")
+        .filter((x) => x.checked)
+        .map((x) => G[+x.dataset.i].s),
       sig: sigPng(),
       photo: await du(IMG.photoFile.f, 900, 0.9, 0.75),
       idF: await du(IMG.idFile.f, 1400, 0.82),
       idB: await du(IMG.idBackFile.f, 1400, 0.82),
       card: await du(IMG.cardFile.f, 1400, 0.82),
-      proofs: (yes ? PRF.proofFile : PRF.hardFile).map(
-        (x) => ({ name: x.f.name, size: x.f.size, blob: x.f })
-      )
+      proofs: (yes ? PRF.proofFile : PRF.hardFile).map((x) => ({
+        name: x.f.name,
+        size: x.f.size,
+        blob: x.f,
+      })),
     };
-    $("rvInfo").textContent = "Hồ sơ "
-      + draft.id
-      + " · bản tổng hợp gồm Giấy đề nghị vay vốn (Mẫu 01/TD) có ảnh 3×4 và chữ ký, thông tin đã khai, giấy tờ và minh chứng đính kèm. Kiểm tra lại rồi bấm “Nộp hồ sơ”.";
+    $("rvInfo").textContent =
+      "Hồ sơ " +
+      draft.id +
+      " · bản tổng hợp gồm Giấy đề nghị vay vốn (Mẫu 01/TD) có ảnh 3×4 và chữ ký, thông tin đã khai, giấy tờ và minh chứng đính kèm. Kiểm tra lại rồi bấm “Nộp hồ sơ”.";
     $("rvView").innerHTML = '<div class="dv-wrap">' + dossier(draft) + "</div>";
     $("applyForm").hidden = true;
     $("applyReview").hidden = false;
@@ -3385,7 +4546,7 @@ $("rvSubmit").onclick = async () => {
     id: d.id,
     email: S.user.email,
     school: d.school,
-    date: (new Date()).toLocaleString("vi-VN"),
+    date: new Date().toLocaleString("vi-VN"),
     amount: d.amount,
     mode: d.mode,
     maxTerm: d.maxTerm,
@@ -3408,19 +4569,25 @@ $("rvSubmit").onclick = async () => {
     grp: d.grp,
     prog: d.prog,
     sig: d.sig,
-    hasDoc: 1
+    hasDoc: 1,
   };
   S.apps.unshift(a);
   save();
-  note("Hồ sơ " + a.id + " đã được chuyển tới quản trị viên UniFund để xét duyệt.");
-  note("Hồ sơ " + a.id + " của " + a.name + " đang chờ bạn xét duyệt.", ADMIN_EMAIL);
+  note(
+    "Hồ sơ " + a.id + " đã được chuyển tới quản trị viên UniFund để xét duyệt.",
+  );
+  note(
+    "Hồ sơ " + a.id + " của " + a.name + " đang chờ bạn xét duyệt.",
+    ADMIN_EMAIL,
+  );
   resetAll();
   $("rvSubmit").disabled = false;
   $("mIcon").textContent = "⏳";
   $("mTitle").textContent = "Hồ sơ đang chờ xét duyệt";
-  $("mText").textContent = "Hồ sơ "
-    + a.id
-    + " (bản tổng hợp có ảnh 3×4 và chữ ký điện tử) đã được chuyển tới quản trị viên UniFund. Bạn có thể xem lại hồ sơ đã nộp hoặc theo dõi trạng thái trong Trang cá nhân.";
+  $("mText").textContent =
+    "Hồ sơ " +
+    a.id +
+    " (bản tổng hợp có ảnh 3×4 và chữ ký điện tử) đã được chuyển tới quản trị viên UniFund. Bạn có thể xem lại hồ sơ đã nộp hoặc theo dõi trạng thái trong Trang cá nhân.";
   $("mView").href = "dangkivayvon.html?xem=" + a.id;
   $("modal").hidden = false;
 };
@@ -3450,7 +4617,7 @@ function resetAll() {
   lookup();
   gate();
 }
-$("mOk").onclick = () => $("modal").hidden = true;
+$("mOk").onclick = () => ($("modal").hidden = true);
 $("modal").onclick = (e) => {
   if (e.target === $("modal")) $("modal").hidden = true;
 };
@@ -3464,11 +4631,11 @@ $("modal").onclick = (e) => {
    ===================================================================== */
 const OCR_JS = [
   "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js",
-  "https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js"
+  "https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js",
 ];
 const OCR_LANG = [
   "https://cdn.jsdelivr.net/npm/@tesseract.js-data/vie@1.0.0/4.0.0_best_int",
-  "https://unpkg.com/@tesseract.js-data/vie/4.0.0_best_int"
+  "https://unpkg.com/@tesseract.js-data/vie/4.0.0_best_int",
 ];
 let OW = null;
 let OJ = null;
@@ -3483,22 +4650,23 @@ async function ocrWorker() {
         await ld(u);
         ok = 1;
         break;
-      } catch (e) {
-      }
+      } catch (e) {}
     }
-    if (!ok) throw new Error("Không tải được thư viện OCR (cần kết nối Internet).");
+    if (!ok)
+      throw new Error("Không tải được thư viện OCR (cần kết nối Internet).");
   }
   for (const lp of OCR_LANG) {
     try {
-      const w = await Tesseract.createWorker(
-        "vie",
-        1,
-        { langPath: lp, logger: (m) => OJ && OJ(m) }
-      );
-      await w.setParameters({ preserve_interword_spaces: "1", user_defined_dpi: "300" });
-      return OW = w;
-    } catch (e) {
-    }
+      const w = await Tesseract.createWorker("vie", 1, {
+        langPath: lp,
+        logger: (m) => OJ && OJ(m),
+      });
+      await w.setParameters({
+        preserve_interword_spaces: "1",
+        user_defined_dpi: "300",
+      });
+      return (OW = w);
+    } catch (e) {}
   }
   throw new Error("Không tải được dữ liệu nhận dạng tiếng Việt.");
 }
@@ -3522,7 +4690,7 @@ async function ocrPrep(f, right) {
   const h = new Uint32Array(256);
   const n = p.length / 4;
   for (let i = 0; i < p.length; i += 4) {
-    const v = p[i] * 0.299 + p[i + 1] * 0.587 + p[i + 2] * 0.114 | 0;
+    const v = (p[i] * 0.299 + p[i + 1] * 0.587 + p[i + 2] * 0.114) | 0;
     p[i] = v;
     h[v]++;
   }
@@ -3534,7 +4702,7 @@ async function ocrPrep(f, right) {
   while (hi > 0 && (a += h[hi]) < n * 0.02) hi--;
   const r = Math.max(40, hi - lo);
   for (let i = 0; i < p.length; i += 4) {
-    const v = Math.max(0, Math.min(255, (p[i] - lo) * 255 / r));
+    const v = Math.max(0, Math.min(255, ((p[i] - lo) * 255) / r));
     p[i] = p[i + 1] = p[i + 2] = v;
     p[i + 3] = 255;
   }
@@ -3542,15 +4710,19 @@ async function ocrPrep(f, right) {
   return c;
 }
 /* ----- Tách trường từ văn bản OCR ----- */
-const OL = (t) => String(t).split(/\r?\n/)
-  .map((l) => l.replace(/\s+/g, " ").trim())
-  .filter(Boolean);
-const dfix = (s) => s.replace(/[Oo]/g, "0")
-  .replace(/[Il|]/g, "1")
-  .replace(/S/g, "5")
-  .replace(/B/g, "8");
-const today = () => (new Date()).toISOString().slice(0, 10);
-const sent = (s) => s === s.toUpperCase() ? cap(s.toLowerCase()) : s;
+const OL = (t) =>
+  String(t)
+    .split(/\r?\n/)
+    .map((l) => l.replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+const dfix = (s) =>
+  s
+    .replace(/[Oo]/g, "0")
+    .replace(/[Il|]/g, "1")
+    .replace(/S/g, "5")
+    .replace(/B/g, "8");
+const today = () => new Date().toISOString().slice(0, 10);
+const sent = (s) => (s === s.toUpperCase() ? cap(s.toLowerCase()) : s);
 /* Từ viết tắt thường gặp trên CCCD / thẻ sinh viên → viết đầy đủ như in trong giấy tờ (không phân
    biệt hoa/thường; riêng P. Q. H. X. một chữ cái phải viết hoa và có dấu chấm). Thêm từ mới bằng
    cách thêm 1 dòng vào AB. */
@@ -3558,7 +4730,10 @@ const NB = "(?<![\\p{L}\\d])";
 const NE = "(?![\\p{L}\\d])";
 const SPC = "(?:\\.\\s?|\\s)";
 const AB = [
-  [NB + "ĐHQG[-\\s]?(?:TP\\.?\\s?)?HCM" + NE, "Đại học Quốc gia Thành phố Hồ Chí Minh"],
+  [
+    NB + "ĐHQG[-\\s]?(?:TP\\.?\\s?)?HCM" + NE,
+    "Đại học Quốc gia Thành phố Hồ Chí Minh",
+  ],
   [NB + "ĐHQG[-\\s]?HN" + NE, "Đại học Quốc gia Hà Nội"],
   [NB + "ĐHQG" + NE, "Đại học Quốc gia"],
   [NB + "(?:TP\\.?\\s?HCM|TPHCM|HCM)" + NE, "Thành phố Hồ Chí Minh"],
@@ -3583,8 +4758,8 @@ const AB = [
     ["KHDL", "Khoa học dữ liệu"],
     ["TMĐT", "Thương mại điện tử"],
     ["ĐTVT", "Điện tử viễn thông"],
-    ["NNA", "Ngôn ngữ Anh"]
-  ].map(([a, v]) => [NB + a + NE, v])
+    ["NNA", "Ngôn ngữ Anh"],
+  ].map(([a, v]) => [NB + a + NE, v]),
 ].map(([r, v]) => [new RegExp(r, "giu"), v]);
 const AC = [
   [/(?<![\p{L}\d])P\.\s?(?=[\p{L}\d])/gu, "Phường "],
@@ -3592,14 +4767,15 @@ const AC = [
   [/(?<![\p{L}\d])H\.\s?(?=[\p{L}\d])/gu, "Huyện "],
   [/(?<![\p{L}\d])X\.\s?(?=[\p{L}\d])/gu, "Xã "],
   [/(?<![\p{L}\d])P(?=\d{1,2}(?![\p{L}\d]))/gu, "Phường "],
-  [/(?<![\p{L}\d])Q(?=\d{1,2}(?![\p{L}\d]))/gu, "Quận "]
+  [/(?<![\p{L}\d])Q(?=\d{1,2}(?![\p{L}\d]))/gu, "Quận "],
 ];
-const abbr = (s) => AC.reduce(
-  (t, [r, v]) => t.replace(r, v),
-  AB.reduce((t, [r, v]) => t.replace(r, v), String(s))
-)
-  .replace(/\s+/g, " ")
-  .trim();
+const abbr = (s) =>
+  AC.reduce(
+    (t, [r, v]) => t.replace(r, v),
+    AB.reduce((t, [r, v]) => t.replace(r, v), String(s)),
+  )
+    .replace(/\s+/g, " ")
+    .trim();
 /* sửa dấu cho họ phổ biến và đệm "Văn/Thị" – chữ hoa có dấu hay bị đọc sai (NGUYÊN → Nguyễn) */
 const SURN = {
   nguyen: "Nguyễn",
@@ -3633,21 +4809,21 @@ const SURN = {
   thai: "Thái",
   phung: "Phùng",
   vuong: "Vương",
-  diep: "Diệp"
+  diep: "Diệp",
 };
-const fixName = (s) => title(s).split(" ")
-  .map(
-    (
-      w,
-      i,
-      a
-    ) => i === 0 && SURN[
-      nz(w)
-    ] ? SURN[
-      nz(w)
-    ] : i > 0 && i < a.length - 1 && nz(w) === "van" ? "Văn" : i > 0 && i < a.length - 1 && nz(w) === "thi" ? "Thị" : w
-  )
-  .join(" ");
+const fixName = (s) =>
+  title(s)
+    .split(" ")
+    .map((w, i, a) =>
+      i === 0 && SURN[nz(w)]
+        ? SURN[nz(w)]
+        : i > 0 && i < a.length - 1 && nz(w) === "van"
+          ? "Văn"
+          : i > 0 && i < a.length - 1 && nz(w) === "thi"
+            ? "Thị"
+            : w,
+    )
+    .join(" ");
 const after = (l) => {
   const k = l.lastIndexOf(":");
   if (k >= 0) return l.slice(k + 1);
@@ -3658,31 +4834,36 @@ const after = (l) => {
   });
   return j >= 0 ? t.slice(j + 1).join(" ") : "";
 };
-const NOTNAME = /\b(cong hoa|viet nam|can cuoc|doc lap|socialist|republic|citizen|identity|card|quoc tich|gioi tinh|ngay sinh|que quan|thuong tru|truong|dai hoc|hoc vien|sinh vien|student|university|khoa|nganh)\b/;
+const NOTNAME =
+  /\b(cong hoa|viet nam|can cuoc|doc lap|socialist|republic|citizen|identity|card|quoc tich|gioi tinh|ngay sinh|que quan|thuong tru|truong|dai hoc|hoc vien|sinh vien|student|university|khoa|nganh)\b/;
 function pickName(L, lab, fb) {
   const ok = (s) => {
-    s = s.replace(/[^\p{L} ]/gu, " ")
+    s = s
+      .replace(/[^\p{L} ]/gu, " ")
       .replace(/\s+/g, " ")
       .trim()
       .split(" ")
-      .filter((w, i, a) => w.length > 1 || i > 0 && i < a.length - 1)
+      .filter((w, i, a) => w.length > 1 || (i > 0 && i < a.length - 1))
       .join(" ");
     const n = s.split(" ").length;
     return n >= 2 && n <= 7 && s.length >= 5 ? s : "";
   };
-  const up = (s) => s.replace(/[^\p{Lu}]/gu, "").length >= s.replace(/\s/g, "").length * 0.7;
-  const good = (s, u) => s && !NOTNAME.test(nz(s)) && (!u || up(s)) && !V.name(fixName(s));
+  const up = (s) =>
+    s.replace(/[^\p{Lu}]/gu, "").length >= s.replace(/\s/g, "").length * 0.7;
+  const good = (s, u) =>
+    s && !NOTNAME.test(nz(s)) && (!u || up(s)) && !V.name(fixName(s));
   let r = "";
-  for (let i = 0; i < L.length; i++) if (lab.test(nz(L[i]))) [
-    after(L[i]),
-    L[i + 1] || ""
-  ].forEach((c, j) => {
-    const s = c && ok(c);
-    if (!r && good(s, j)) r = fixName(s);
-  });
+  for (let i = 0; i < L.length; i++)
+    if (lab.test(nz(L[i])))
+      [after(L[i]), L[i + 1] || ""].forEach((c, j) => {
+        const s = c && ok(c);
+        if (!r && good(s, j)) r = fixName(s);
+      });
   if (r) return r;
   if (fb) {
-    const c = L.map(ok).filter((s) => good(s, 1)).sort((a, b) => b.length - a.length)[0];
+    const c = L.map(ok)
+      .filter((s) => good(s, 1))
+      .sort((a, b) => b.length - a.length)[0];
     if (c) return fixName(c);
   }
   return "";
@@ -3691,10 +4872,15 @@ function pickName(L, lab, fb) {
    001–096 */
 function pickId(L) {
   const c = [];
-  L.forEach((l) => (l.match(/[\dOoIl|SB][\dOoIl|SB .]{10,17}[\dOoIl|SB]/g) || []).forEach((m) => {
-    const d = dfix(m).replace(/\D/g, "");
-    if (d.length === 12) c.push([d, /\b(so|no|dinh danh)\b/.test(nz(l)) ? 1 : 0]);
-  }));
+  L.forEach((l) =>
+    (l.match(/[\dOoIl|SB][\dOoIl|SB .]{10,17}[\dOoIl|SB]/g) || []).forEach(
+      (m) => {
+        const d = dfix(m).replace(/\D/g, "");
+        if (d.length === 12)
+          c.push([d, /\b(so|no|dinh danh)\b/.test(nz(l)) ? 1 : 0]);
+      },
+    ),
+  );
   c.sort((a, b) => b[1] - a[1]);
   for (const [d] of c) if (!V.cccd(d)) return d;
   return "";
@@ -3702,20 +4888,29 @@ function pickId(L) {
 /* ngày dd/mm/yyyy → yyyy-mm-dd (chỉ nhận ngày có thật) */
 const dts = (t) => {
   const o = [];
-  String(t).replace(/([0-3OIl]?[\dOIl])\s*[\/\-.]\s*([01OIl]?[\dOIl])\s*[\/\-.]\s*([12][\dOIl]{3})/g, (
-    m,
-    d,
-    mo,
-    y
-  ) => {
-    const D = +dfix(d);
-    const M = +dfix(mo);
-    const Y = +dfix(y);
-    const z = new Date(Y, M - 1, D);
-    if (
-      Y >= 1900 && Y <= 2100 && z.getFullYear() === Y && z.getMonth() === M - 1 && z.getDate() === D
-    ) o.push(Y + "-" + String(M).padStart(2, "0") + "-" + String(D).padStart(2, "0"));
-  });
+  String(t).replace(
+    /([0-3OIl]?[\dOIl])\s*[\/\-.]\s*([01OIl]?[\dOIl])\s*[\/\-.]\s*([12][\dOIl]{3})/g,
+    (m, d, mo, y) => {
+      const D = +dfix(d);
+      const M = +dfix(mo);
+      const Y = +dfix(y);
+      const z = new Date(Y, M - 1, D);
+      if (
+        Y >= 1900 &&
+        Y <= 2100 &&
+        z.getFullYear() === Y &&
+        z.getMonth() === M - 1 &&
+        z.getDate() === D
+      )
+        o.push(
+          Y +
+            "-" +
+            String(M).padStart(2, "0") +
+            "-" +
+            String(D).padStart(2, "0"),
+        );
+    },
+  );
   return o;
 };
 const near = (L, re, n) => {
@@ -3723,22 +4918,27 @@ const near = (L, re, n) => {
   return i < 0 ? "" : L.slice(i, i + (n || 3)).join(" ");
 };
 function pickAddr(L) {
-  const i = L.findIndex(
-    (l) => /\b(noi thuong tru|place of residence|noi cu tru|thuong tru|residence)\b/.test(nz(l))
+  const i = L.findIndex((l) =>
+    /\b(noi thuong tru|place of residence|noi cu tru|thuong tru|residence)\b/.test(
+      nz(l),
+    ),
   );
   if (i < 0) return "";
   const p = [];
-  const a = L[i].lastIndexOf(":") >= 0 ? L[i].slice(L[i].lastIndexOf(":") + 1) : "";
+  const a =
+    L[i].lastIndexOf(":") >= 0 ? L[i].slice(L[i].lastIndexOf(":") + 1) : "";
   if (a.trim().length > 4) p.push(a);
   for (let j = i + 1; j < L.length && p.length < 3; j++) {
     if (
       /\b(co gia tri|date of expiry|expiry|valid|que quan|place of origin|ngay sinh|gioi tinh)\b/.test(
-        nz(L[j])
+        nz(L[j]),
       )
-    ) break;
+    )
+      break;
     p.push(L[j]);
   }
-  const s = abbr(p.join(" ")).replace(/[^\p{L}\d \-–,.;/()]/gu, " ")
+  const s = abbr(p.join(" "))
+    .replace(/[^\p{L}\d \-–,.;/()]/gu, " ")
     .replace(/\s+/g, " ")
     .replace(/(^[ ,.;]+|[ ,;]+$)/g, "")
     .trim();
@@ -3750,8 +4950,11 @@ function pF(t) {
   return {
     name: pickName(L, /\b(ho va ten|ho ten|full name)\b/, 1),
     id: pickId(L),
-    dob: dts(near(L, /\b(ngay sinh|date of birth)\b/)).concat(dts(t)).find((x) => !V.dob(x)) || "",
-    addr: pickAddr(L)
+    dob:
+      dts(near(L, /\b(ngay sinh|date of birth)\b/))
+        .concat(dts(t))
+        .find((x) => !V.dob(x)) || "",
+    addr: pickAddr(L),
   };
 }
 /* CCCD mặt sau: ngày cấp + cơ quan cấp (suy ra từ dòng "Cục trưởng Cục ..." in trên thẻ) */
@@ -3759,95 +4962,125 @@ function pB(t) {
   const L = OL(t);
   const q = nz(t);
   return {
-    issued: dts(
-      near(L, /\b(ngay thang nam|date month year|ngay cap|date of issue)\b/)
-    ).concat(dts(t)).find((x) => x >= "2016-01-01" && x <= today()) || "",
+    issued:
+      dts(
+        near(L, /\b(ngay thang nam|date month year|ngay cap|date of issue)\b/),
+      )
+        .concat(dts(t))
+        .find((x) => x >= "2016-01-01" && x <= today()) || "",
     issuer: /hanh chinh|qlhc|trat tu xa hoi/.test(q)
       ? "Cục Cảnh sát quản lý hành chính về trật tự xã hội"
       : /dang ky quan ly cu tru|du lieu quoc gia|dlqg/.test(q)
-      ? "Cục Cảnh sát đăng ký, quản lý cư trú và dữ liệu quốc gia về dân cư"
-      : ""
+        ? "Cục Cảnh sát đăng ký, quản lý cư trú và dữ liệu quốc gia về dân cư"
+        : "",
   };
 }
 /* Thẻ sinh viên: trường (đối chiếu danh sách SCH), MSSV, ngành; họ tên/ngày sinh chỉ để đối chiếu
-   */
+ */
 function pC(t) {
   const L = OL(t);
   const q = nz(abbr(t));
   const o = {};
-  const keys = SCH.map((s) => [nz(s[0]), nz(s[0].replace(/\(.*?\)/g, "").split("–")[0])]);
+  const keys = SCH.map((s) => [
+    nz(s[0]),
+    nz(s[0].replace(/\(.*?\)/g, "").split("–")[0]),
+  ]);
   let bl = 0;
   let bs = [];
-  keys.forEach((k, i) => k.forEach((x) => {
-    if (x.length > 6 && q.includes(x)) {
-      if (x.length > bl) {
-        bl = x.length;
-        bs = [i];
-      } else if (x.length === bl && !bs.includes(i)) bs.push(i);
-    }
-  }));
+  keys.forEach((k, i) =>
+    k.forEach((x) => {
+      if (x.length > 6 && q.includes(x)) {
+        if (x.length > bl) {
+          bl = x.length;
+          bs = [i];
+        } else if (x.length === bl && !bs.includes(i)) bs.push(i);
+      }
+    }),
+  );
   if (bs.length === 1) o.school = SCH[bs[0]][0];
   else {
-    const l = L.slice(0, 8)
-      .find((x) => /\btruong\b/.test(nz(x))) || L
-      .slice(0, 8)
-      .find((x) => /\b(dai hoc|hoc vien|cao dang)\b/.test(nz(x)));
+    const l =
+      L.slice(0, 8).find((x) => /\btruong\b/.test(nz(x))) ||
+      L.slice(0, 8).find((x) => /\b(dai hoc|hoc vien|cao dang)\b/.test(nz(x)));
     if (l) {
       const c = SP(abbr(l).replace(/[^\p{L}\d \-–,.()&]/gu, " "));
       const f = findS(nz(c).replace(/^truong /, "")).s;
       o.school = f ? f[0] : V.school(c) ? "" : c;
     }
   }
-  const ml = /\b(ma so sinh vien|ma sinh vien|ma sv|mssv|msv|student id|student no|student code)\b/;
-  for (let i = 0; i < L.length && !o.mssv; i++) if (ml.test(nz(L[i]))) {
-    const m = (
-      nz(L[i]) + " " + nz(L[i + 1] || "")
-    ).match(/(?:ma so sinh vien|ma sinh vien|ma sv|mssv|msv|student id|student no|student code)\s+([a-z0-9]{6,15})\b/);
-    if (m) {
-      let v = m[1].toUpperCase();
-      if (/^[\dOIlSB]+$/.test(v) && /\d/.test(v)) v = dfix(v);
-      if (!V.mssv(v)) o.mssv = v;
+  const ml =
+    /\b(ma so sinh vien|ma sinh vien|ma sv|mssv|msv|student id|student no|student code)\b/;
+  for (let i = 0; i < L.length && !o.mssv; i++)
+    if (ml.test(nz(L[i]))) {
+      const m = (nz(L[i]) + " " + nz(L[i + 1] || "")).match(
+        /(?:ma so sinh vien|ma sinh vien|ma sv|mssv|msv|student id|student no|student code)\s+([a-z0-9]{6,15})\b/,
+      );
+      if (m) {
+        let v = m[1].toUpperCase();
+        if (/^[\dOIlSB]+$/.test(v) && /\d/.test(v)) v = dfix(v);
+        if (!V.mssv(v)) o.mssv = v;
+      }
     }
-  }
-  if (!o.mssv) o.mssv = (t.match(/\b\d{8,10}\b/g) || []).find((x) => !V.mssv(x)) || "";
-  for (
-    const [re, n] of [
-      [/\b(chuyen nganh)\b/, 2],
-      [/\b(nganh|major)\b/, 1],
-      [/\b(khoa|faculty)\b/, 1]
-    ]
-  ) {
+  if (!o.mssv)
+    o.mssv = (t.match(/\b\d{8,10}\b/g) || []).find((x) => !V.mssv(x)) || "";
+  for (const [re, n] of [
+    [/\b(chuyen nganh)\b/, 2],
+    [/\b(nganh|major)\b/, 1],
+    [/\b(khoa|faculty)\b/, 1],
+  ]) {
     if (o.major) break;
     L.forEach((l, i) => {
       if (o.major || !re.test(nz(l))) return;
-      let v = l.indexOf(":") >= 0 ? l.slice(l.indexOf(":") + 1) : l.split(" ").slice(n).join(" ");
-      if (v.trim().length < 3 && L[i + 1] && L[i + 1].indexOf(":") < 0) v = L[i + 1];
+      let v =
+        l.indexOf(":") >= 0
+          ? l.slice(l.indexOf(":") + 1)
+          : l.split(" ").slice(n).join(" ");
+      if (v.trim().length < 3 && L[i + 1] && L[i + 1].indexOf(":") < 0)
+        v = L[i + 1];
       v = sent(SP(abbr(v).replace(/[^\p{L}\d \-–,.()&]/gu, " ")));
-      if (!V.text(v, "ngành học", 3, 80) && /\p{L}{2}/u.test(v) && !/\d{3}/.test(v)) o.major = v;
+      if (
+        !V.text(v, "ngành học", 3, 80) &&
+        /\p{L}{2}/u.test(v) &&
+        !/\d{3}/.test(v)
+      )
+        o.major = v;
     });
   }
-  o.name = pickName(L, /\b(ho va ten|ho ten|ten sinh vien|full name|student name)\b/, 0);
-  o.dob = dts(near(L, /\b(ngay sinh|date of birth|dob)\b/)).find((x) => !V.dob(x)) || "";
+  o.name = pickName(
+    L,
+    /\b(ho va ten|ho ten|ten sinh vien|full name|student name)\b/,
+    0,
+  );
+  o.dob =
+    dts(near(L, /\b(ngay sinh|date of birth|dob)\b/)).find((x) => !V.dob(x)) ||
+    "";
   return o;
 }
 /* ----- Điều phối: hàng đợi, điền form, in kết quả ----- */
 const OCR = { idFile: pF, idBackFile: pB, cardFile: pC };
-const OKEY = { idFile: ["id", "name"], idBackFile: ["issued"], cardFile: ["mssv", "major"] };
+const OKEY = {
+  idFile: ["id", "name"],
+  idBackFile: ["issued"],
+  cardFile: ["mssv", "major"],
+};
 const OF = {
   idFile: [
     ["name", "Họ và tên", "fName"],
     ["dob", "Ngày sinh", "fDob"],
     ["id", "Số CCCD", "fId"],
-    ["addr", "Nơi thường trú", "fAddr"]
+    ["addr", "Nơi thường trú", "fAddr"],
   ],
-  idBackFile: [["issued", "Ngày cấp", "fIssued"], ["issuer", "Nơi cấp", "fIssuer"]],
+  idBackFile: [
+    ["issued", "Ngày cấp", "fIssued"],
+    ["issuer", "Nơi cấp", "fIssuer"],
+  ],
   cardFile: [
     ["school", "Trường", "fSchool"],
     ["mssv", "Mã sinh viên", "fMssv"],
     ["major", "Ngành học", "fMajor"],
     ["name", "Họ tên trên thẻ", "fName", 1],
-    ["dob", "Ngày sinh trên thẻ", "fDob", 1]
-  ]
+    ["dob", "Ngày sinh trên thẻ", "fDob", 1],
+  ],
 };
 [
   "fName",
@@ -3858,13 +5091,15 @@ const OF = {
   "fIssuer",
   "fMssv",
   "fMajor",
-  "fSchool"
-].forEach((i) => $(i).addEventListener("input", (e) => {
-  if (e.isTrusted) {
-    delete e.target.dataset.ocr;
-    e.target.classList.remove("auto");
-  }
-}));
+  "fSchool",
+].forEach((i) =>
+  $(i).addEventListener("input", (e) => {
+    if (e.isTrusted) {
+      delete e.target.dataset.ocr;
+      e.target.classList.remove("auto");
+    }
+  }),
+);
 /* Đổi/xóa ảnh → xóa sạch các ô lấy từ ảnh đó (trừ ô chỉ dùng để đối chiếu), rồi đọc lại theo ảnh
    mới */
 function ocrWipe(id) {
@@ -3879,6 +5114,7 @@ function ocrWipe(id) {
     const e = $(fid + "E");
     if (e) e.textContent = "";
     el.dispatchEvent(new Event("input", { bubbles: true }));
+    fillProfile(); // thêm dòng này: điền lại thông tin từ trang cá nhân
   });
 }
 function ocrClear(id) {
@@ -3886,7 +5122,7 @@ function ocrClear(id) {
   ocrWipe(id);
 }
 /* ghi giá trị đọc được vào form; soft=1: chỉ điền khi ô còn trống (trả -1 nếu khác giá trị đang có)
-   */
+ */
 function ocrPut(fid, v, soft) {
   const el = $(fid);
   const cur2 = el.value.trim();
@@ -3919,7 +5155,11 @@ function ocrApply(id, o) {
 async function ocrRead(f, id, say) {
   OJ = (m) => {
     const p2 = Math.round((m.progress || 0) * 100);
-    say(m.status === "recognizing text" ? "đang đọc chữ tiếng Việt… " + p2 + "%" : "đang tải bộ nhận dạng tiếng Việt… " + p2 + "%");
+    say(
+      m.status === "recognizing text"
+        ? "đang đọc chữ tiếng Việt… " + p2 + "%"
+        : "đang tải bộ nhận dạng tiếng Việt… " + p2 + "%",
+    );
   };
   const w = await ocrWorker();
   const run = async (c, psm) => {
@@ -3928,10 +5168,12 @@ async function ocrRead(f, id, say) {
   };
   const a = await run(await ocrPrep(f), 3);
   const p = OCR[id](a);
-  return OKEY[id].every((k) => p[k]) ? [a] : [a, await run(await ocrPrep(f, id === "idFile"), 6)];
+  return OKEY[id].every((k) => p[k])
+    ? [a]
+    : [a, await run(await ocrPrep(f, id === "idFile"), 6)];
 }
 function ocrRun(id) {
-  const t = OT[id] = (OT[id] || 0) + 1;
+  const t = (OT[id] = (OT[id] || 0) + 1);
   const f = IMG[id] && IMG[id].f;
   if (!f || !OCR[id]) return;
   const st = $(id.replace("File", "Status"));
@@ -3951,30 +5193,39 @@ function ocrRun(id) {
         say("đang đọc bằng công cụ dự phòng…");
         try {
           tx = [await window.ocrAlt(f)];
-        } catch (x) {
-        }
+        } catch (x) {}
       }
       if (!tx.join("").trim()) {
         if (OT[id] === t) {
-          st.textContent = base
-            + " · OCR: ✗ "
-            + (e.message || "không đọc được ảnh")
-            + " Bạn vẫn có thể nhập tay.";
+          st.textContent =
+            base +
+            " · OCR: ✗ " +
+            (e.message || "không đọc được ảnh") +
+            " Bạn vẫn có thể nhập tay.";
           st.classList.add("bad");
         }
         return;
       }
     }
     if (OT[id] !== t) return;
-    const o = tx.map((x) => OCR[id](x)).reduceRight((a, p) => {
-      for (const k in p) if (p[k]) a[k] = p[k];
-      return a;
-    }, {});
+    const o = tx
+      .map((x) => OCR[id](x))
+      .reduceRight((a, p) => {
+        for (const k in p) if (p[k]) a[k] = p[k];
+        return a;
+      }, {});
     ocrWipe(id);
     const [n, m, diff] = ocrApply(id, o);
-    st.textContent = base
-      + (n ? " · OCR: ✓ đã đọc và điền " + n + "/" + m + " mục từ ảnh, hãy đối chiếu lại." : " · OCR: ⚠ chưa đọc được thông tin nào, hãy chụp rõ nét hơn hoặc nhập tay.")
-      + (diff ? " ⚠ Họ tên/ngày sinh trên thẻ khác thông tin đã nhập." : "");
+    st.textContent =
+      base +
+      (n
+        ? " · OCR: ✓ đã đọc và điền " +
+          n +
+          "/" +
+          m +
+          " mục từ ảnh, hãy đối chiếu lại."
+        : " · OCR: ⚠ chưa đọc được thông tin nào, hãy chụp rõ nét hơn hoặc nhập tay.") +
+      (diff ? " ⚠ Họ tên/ngày sinh trên thẻ khác thông tin đã nhập." : "");
     st.classList.toggle("bad", !n);
     refresh();
   }).catch((e) => console.error(e));
@@ -3986,7 +5237,8 @@ function ocrRun(id) {
 async function openSubmitted(id) {
   sync();
   const app = S.apps.find((a) => a.id === id);
-  const allowed = app && (app.email === S.user.email || S.user.role === "admin");
+  const allowed =
+    app && (app.email === S.user.email || S.user.role === "admin");
   if (!allowed) {
     toast("Không tìm thấy hồ sơ này trong tài khoản của bạn.");
     return false;
@@ -3994,8 +5246,7 @@ async function openSubmitted(id) {
   let rec = null;
   try {
     rec = await idb("get", id);
-  } catch (e) {
-  }
+  } catch (e) {}
   if (!rec || rec instanceof Blob || !rec.d) {
     toast("Bản tổng hợp của hồ sơ này không có trong trình duyệt đang dùng.");
     return false;
@@ -4005,14 +5256,14 @@ async function openSubmitted(id) {
   return true;
 }
 /* ----- Khởi động: chưa đăng nhập → thẻ nhắc đăng nhập; đã đăng nhập → form (hoặc xem hồ sơ) -----
-   */
+ */
 async function init() {
   const id = new URLSearchParams(location.search).get("xem");
   $("applyGate").hidden = !!S.user;
   $("applyPage").hidden = true;
   $("viewPage").hidden = true;
   if (!S.user) return;
-  if (id && await openSubmitted(id)) {
+  if (id && (await openSubmitted(id))) {
     $("viewPage").hidden = false;
     return;
   }

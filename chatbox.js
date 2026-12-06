@@ -1,4 +1,4 @@
-/* ================= FILE: js/chatbox.js (TÍCH HỢP AI THẬT GROQ LLAMA-3 MIỄN PHÍ) ================= */
+/* ================= FILE: js/chatbox.js (gọi AI qua Cloudflare Worker, không để lộ key) ================= */
 document.addEventListener("DOMContentLoaded", () => {
   // 1. Giao diện Chatbox màu xanh ngọc UniFund
   const chatbotHTML = `
@@ -55,11 +55,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.body.insertAdjacentHTML("beforeend", chatbotHTML);
 
-  // 2. DÁN KEY GROQ CỦA BẠN VÀO ĐÂY (Bắt đầu bằng gsk_...)
-  const GROQ_API_KEY =
-    "gsk" + "lMmIHHKMIA3Efvkt270uWGdyb3FYZKO7VHxeKmSsiFZxVe8PDIoZ";
+  const CHAT_API = "https://cndvtc.27a4043367.workers.dev";
 
-  // Huấn luyện AI hiểu cả về UniFund lẫn kiến thức chung
   const SYSTEM_PROMPT = `
     Bạn là Trợ lý AI của website UniFund - nền tảng hỗ trợ sinh viên tra cứu và kết nối vay vốn học phí với ngân hàng.
     Quy trình và tính năng thật của website UniFund:
@@ -71,9 +68,13 @@ document.addEventListener("DOMContentLoaded", () => {
       4. Cập nhật và gửi lại kết quả phản hồi (được duyệt hay không được thông qua) từ ngân hàng về cho sinh viên.
     - Công cụ hỗ trợ: Có tính năng "Mô phỏng khoản vay" trên thanh menu để sinh viên ước tính kế hoạch trả nợ.
     Nguyên tắc trả lời:
+        Nguyên tắc trả lời:
     - Ngắn gọn, đi thẳng vào câu hỏi (tối đa 3-4 câu hoặc gạch đầu dòng ngắn), dùng tiếng Việt thân thiện, tự nhiên.
-    - Trả lời đúng theo quy trình thực tế ở trên, không tự bịa ra mức lãi suất cố định hay tính năng không có.
+    - Với câu hỏi về UniFund, vay vốn, hồ sơ: trả lời đúng theo quy trình ở trên, không bịa lãi suất cố định hay tính năng không có.
+    - Với câu hỏi kiến thức chung hoặc thuật ngữ (ví dụ OCR, CCCD, lãi suất là gì), cứ trả lời bình thường bằng kiến thức của bạn, rồi nếu liên quan thì nói thêm cách nó áp dụng trong UniFund (ví dụ OCR dùng để tự đọc thông tin từ ảnh CCCD/thẻ sinh viên khi nộp hồ sơ).
+    - Không từ chối câu hỏi vô hại chỉ vì nó không thuộc UniFund.
     `;
+
   const toggleBtn = document.getElementById("chat-toggle-btn");
   const closeBtn = document.getElementById("chat-close-btn");
   const chatWindow = document.getElementById("chat-window");
@@ -111,87 +112,28 @@ document.addEventListener("DOMContentLoaded", () => {
     return msgDiv;
   }
 
-  // Tự động lấy model đang hoạt động trên tài khoản Groq của bạn
-  let activeModel = null;
-
-  async function getAvailableGroqModel() {
-    if (activeModel) return activeModel;
-    const res = await fetch("https://api.groq.com/openai/v1/models", {
-      headers: { Authorization: `Bearer ${GROQ_API_KEY}` },
-    });
-    const data = await res.json();
-    if (data.data && data.data.length > 0) {
-      // Lọc bỏ các model âm thanh, kiểm duyệt, Ả Rập
-      const chatModels = data.data.filter(
-        (m) =>
-          !m.id.includes("whisper") &&
-          !m.id.includes("guard") &&
-          !m.id.includes("tts") &&
-          !m.id.includes("orpheus") &&
-          !m.id.includes("arabic"),
-      );
-      // Ưu tiên chọn các dòng model phổ thông hỗ trợ tiếng Việt tốt
-      const preferred = chatModels.find(
-        (m) =>
-          m.id.includes("llama") ||
-          m.id.includes("qwen") ||
-          m.id.includes("gemma") ||
-          m.id.includes("mistral") ||
-          m.id.includes("deepseek"),
-      );
-      activeModel = preferred
-        ? preferred.id
-        : chatModels.length > 0
-          ? chatModels[0].id
-          : data.data[0].id;
-      console.log("Đã chọn model chat:", activeModel);
-      return activeModel;
-    }
-    throw new Error(
-      data.error ? data.error.message : "Không tìm thấy model khả dụng",
-    );
-  }
-
-  // Gọi AI thật từ Groq
+  // Gọi AI qua Worker (key nằm bí mật trên Cloudflare)
   async function askRealAI(userText) {
-    if (!GROQ_API_KEY || GROQ_API_KEY === "DAN_KEY_GROQ_CUA_BAN_VAO_DAY") {
-      return "⚠️ Bạn chưa dán mã **Groq API Key** (bắt đầu bằng `gsk_...`) vào file `js/chatbox.js`!";
-    }
-
     conversationHistory.push({ role: "user", content: userText });
-
     try {
-      const currentModel = await getAvailableGroqModel();
-
-      const response = await fetch(
-        "https://api.groq.com/openai/v1/chat/completions",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${GROQ_API_KEY}`,
-          },
-          body: JSON.stringify({
-            model: currentModel,
-            messages: conversationHistory,
-            temperature: 0.6,
-            max_tokens: 450,
-          }),
-        },
-      );
-
+      const response = await fetch(CHAT_API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: conversationHistory }),
+      });
       const data = await response.json();
       if (data.error) {
         console.error("Groq API Error:", data.error);
-        return "Lỗi kết nối AI: " + data.error.message;
+        conversationHistory.pop();
+        return "Trợ lý đang bận, bạn thử lại sau ít phút nhé.";
       }
-
       const reply = data.choices[0].message.content;
       conversationHistory.push({ role: "assistant", content: reply });
       return reply;
     } catch (err) {
       console.error(err);
-      return "Lỗi: " + err.message;
+      conversationHistory.pop();
+      return "Không kết nối được trợ lý, bạn kiểm tra mạng rồi thử lại nhé.";
     }
   }
 
