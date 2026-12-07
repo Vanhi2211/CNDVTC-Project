@@ -102,7 +102,34 @@ const L = {
   done: ["Đã tất toán", "s-ok"],
 };
 const active = (a) => a.status === "yes";
-
+function detail(a, r) {
+  const act = active(a) || a.status === "done";
+  const rows = [
+    ["Số tiền vay", money(a.amount)],
+    [
+      "Cách tính lãi",
+      a.mode === "year"
+        ? "6,24%/năm (trả mỗi năm)"
+        : "0,52%/tháng (trả mỗi tháng)",
+    ],
+    ["Hạn vay tối đa", a.maxTerm ? a.maxTerm + " tháng" : ""],
+    ["Số kỳ trả", a.n ? a.n + " kỳ" : ""],
+    [act ? "Mỗi kỳ trả" : "Mỗi kỳ trả (dự kiến)", a.per ? money(a.per) : ""],
+    ["Trường", a.school],
+    ["Ngày nộp", a.date],
+    ["Họ và tên", user.name],
+    ["Email", user.email],
+    ["Số điện thoại", r.phone],
+    ["Số CCCD", r.cccd],
+    ["Mã sinh viên", r.studentId],
+    ["Địa chỉ cư trú", r.address],
+  ].filter((x) => x[1]);
+  const wait = a.status === "wait" || a.status === "ok";
+  return `<details class="pf-detail"><summary>Xem chi tiết hồ sơ</summary>
+    ${wait ? '<p class="pf-sub">Hồ sơ đang chờ quản trị viên xét duyệt. Lịch trả nợ sẽ hiện sau khi hồ sơ được chấp nhận.</p>' : ""}
+    <dl>${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+  </details>`;
+}
 /* ===== Vẽ trang ===== */
 function render() {
   const d = read(),
@@ -172,15 +199,21 @@ function render() {
       <a class="btn btn-primary" href="${mine.length ? "index.html#simulator" : "dangkivayvon.html"}">${mine.length ? "Mô phỏng khoản vay" : "Đăng ký vay vốn"}</a></div>`;
   }
   const notes = d.notes.filter((x) => x.u === user.email).slice(0, 6);
+  const wait = mine.filter((a) => a.status === "wait" || a.status === "ok");
+  const pend = wait.length
+    ? `<div class="pf-box"><h2 class="h3">Hồ sơ đang chờ xét duyệt</h2>
+     <ul class="pf-notes">${wait.map((a) => `<li>Hồ sơ ${esc(a.id)} · ${money(a.amount)} · ${esc(a.school || "")}<small>Nộp ${esc(a.date || "")}</small></li>`).join("")}</ul>
+     <button type="button" class="btn btn-outline" data-goto="apps">Xem chi tiết hồ sơ</button></div>`
+    : "";
   $("over").innerHTML =
     due +
+    pend +
     `<div class="pf-box"><h2 class="h3">Thông báo gần đây</h2>` +
     (notes.length
       ? `<ul class="pf-notes">${notes.map((x) => `<li>${esc(x.t)}<small>${esc(x.d)}</small></li>`).join("")}</ul>`
       : '<p class="pf-empty">Chưa có thông báo nào.</p>') +
     "</div>";
-
-  /* Hồ sơ vay vốn */
+  /* vay vốn */
   const fl = $("filter").value;
   const list = mine.filter(
     (a) =>
@@ -211,6 +244,8 @@ function render() {
         <div class="pf-track" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div></div>`
           : ""
       }
+      ${detail(a, r)}
+
     </div>`;
         })
         .join("")
@@ -568,6 +603,20 @@ $("accForm").onsubmit = (e) => {
   toast("Đã lưu thông tin cá nhân.");
 };
 /* ===== Form đổi mật khẩu ===== */
+function setPw(open) {
+  $("pwForm").hidden = !open;
+  $("pwToggle").setAttribute("aria-expanded", String(open));
+  if (open) {
+    $("pwForm").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    $("pwOld").focus();
+  }
+}
+$("pwToggle").onclick = () => setPw($("pwForm").hidden);
+$("pwCancel").onclick = () => {
+  $("pwForm").reset();
+  clearErrors("pwForm");
+  setPw(false);
+};
 Q("[data-show]").forEach(
   (c) =>
     (c.onchange = () =>
@@ -595,6 +644,8 @@ $("pwForm").onsubmit = async (e) => {
   });
   $("pwForm").reset();
   clearErrors("pwForm");
+  setPw(false); // ← dòng mới thêm
+
   toast("Đã đổi mật khẩu thành công.");
 };
 

@@ -116,16 +116,16 @@
                 <label for="pDob">Ngày sinh</label>
                 <input id="pDob" type="date" autocomplete="bday" />
               </div>
-               <div class="field">
-  <label for="pGender">Giới tính</label>
-  <select id="pGender">
-    <option value="">Chọn giới tính</option>
-    <option value="Nam">Nam</option>
-    <option value="Nữ">Nữ</option>
-    <option value="Khác">Khác</option>
-  </select>
-</div>
-             
+              <div class="field">
+                <label for="pGender">Giới tính</label>
+                <select id="pGender">
+                  <option value="">Chọn giới tính</option>
+                  <option value="Nam">Nam</option>
+                  <option value="Nữ">Nữ</option>
+                  <option value="Khác">Khác</option>
+                </select>
+              </div>
+
               <div class="field">
                 <label for="pPhone">Số điện thoại</label>
                 <input
@@ -189,27 +189,48 @@
                 />
               </div>
             </div>
-              <div class="pf-actions">
-  <button type="button" class="btn btn-primary" id="accEdit" hidden>
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
-         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M12 20h9"/>
-      <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
-    </svg>
-    Chỉnh sửa
-  </button>
-  <button type="submit" class="btn btn-primary" id="accSave">Lưu thay đổi</button>
-  <button type="button" class="btn btn-ghost" id="accReset">Hoàn tác</button>
-</div>
+            <div class="pf-actions">
+              <button type="button" class="btn btn-primary" id="accEdit" hidden>
+                <svg
+                  viewBox="0 0 24 24"
+                  width="16"
+                  height="16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 20h9" />
+                  <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                </svg>
+                Chỉnh sửa
+              </button>
+              <button type="submit" class="btn btn-primary" id="accSave">
+                Lưu thay đổi
+              </button>
+              <button type="button" class="btn btn-ghost" id="accReset">
+                Hoàn tác
+              </button>
+              <button
+                type="button"
+                class="btn btn-outline"
+                id="pwToggle"
+                aria-expanded="false"
+                aria-controls="pwForm"
+              >
+                Đổi mật khẩu
+              </button>
             </div>
           </form>
-
           <!-- Khối 2: Đổi mật khẩu (nằm ngay dưới Thông tin cá nhân, giữ nguyên ID gốc) -->
           <form
             class="card flat pf-card"
             id="pwForm"
             style="margin-top: 24px"
             novalidate
+            hidden
           >
             <h2 class="h3">Đổi mật khẩu</h2>
             <p class="pf-sub">
@@ -294,6 +315,9 @@
             <div class="pf-actions">
               <button type="submit" class="btn btn-primary">
                 Cập nhật mật khẩu
+              </button>
+              <button type="button" class="btn btn-ghost" id="pwCancel">
+                Đóng
               </button>
             </div>
           </form>

@@ -934,3 +934,74 @@ h4 {
   opacity: 1;
   cursor: not-allowed;
 }
+.pf-detail {
+  margin-top: 14px;
+  border: 1px solid #e8edf0;
+  border-radius: 12px;
+  background: #fbfdfc;
+  overflow: hidden;
+}
+.pf-detail summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 11px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #159b72;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.pf-detail summary::-webkit-details-marker {
+  display: none;
+}
+.pf-detail summary::after {
+  content: "▾";
+  transition: transform 0.2s;
+}
+.pf-detail[open] summary::after {
+  transform: rotate(180deg);
+}
+.pf-detail[open] summary {
+  border-bottom: 1px solid #e8edf0;
+}
+.pf-detail .pf-sub {
+  margin: 12px 14px 0;
+  padding: 9px 12px;
+  border-radius: 9px;
+  background: #fff4e5;
+  color: #b66b20;
+  font-size: 12px;
+}
+.pf-detail dl {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 0;
+  padding: 14px;
+}
+.pf-detail dl > div {
+  background: #fff;
+  border: 1px solid #eef2f1;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.pf-detail dt {
+  font-size: 10px;
+  font-weight: 600;
+  color: #74818c;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.pf-detail dd {
+  margin: 4px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #142c3d;
+  word-break: break-word;
+}
+@media (max-width: 600px) {
+  .pf-detail dl {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,6 +1,6 @@
 # CNDVTC-Project
 
-Mở website trực tiếp tại: `file:///C:/Users/admin/OneDrive/Desktop/CNDVTC-Project/index.html`[cite: 3]
+Mở website trực tiếp tại: https://vanhi2211.github.io/CNDVTC-Project/
 
 # Tên đề tài :
 
