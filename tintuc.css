@@ -1,0 +1,332 @@
+/* ==========================================
+   UNIFUND - TRANG TIN TỨC
+   Chỉ định dạng nội dung trang, không tạo header/footer.
+   ========================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+.news-page {
+    width: 100%;
+    padding: 18px 20px 36px;
+    background: #f8fafc;
+    color: #17233d;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.news-grid {
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    align-items: stretch;
+}
+
+.news-card {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 13px;
+    border: 1px solid #e8edf4;
+    border-radius: 17px;
+    background: #fff;
+    box-shadow: 0 3px 13px rgba(19, 45, 82, .045);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.news-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 9px 24px rgba(19, 45, 82, .10);
+}
+
+.news-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    margin-bottom: 10px;
+    color: #657187;
+    font-size: 12px;
+}
+
+.news-category {
+    display: inline-flex;
+    align-items: center;
+    min-height: 27px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-weight: 700;
+}
+
+.category-blue {
+    color: #163b70;
+    background: #dceeff;
+}
+
+.category-green {
+    color: #176044;
+    background: #dcf5e8;
+}
+
+.category-purple {
+    color: #4e3c89;
+    background: #ece6ff;
+}
+
+.news-card h2 {
+    margin: 0 0 8px;
+    color: #101d39;
+    font-size: clamp(19px, 1.75vw, 25px);
+    line-height: 1.25;
+    letter-spacing: -.45px;
+    font-weight: 750;
+}
+
+.news-subtitle {
+    min-height: 25px;
+    margin: 0 0 10px;
+    color: #24334d;
+    font-size: 15px;
+    line-height: 1.45;
+}
+
+.news-image {
+    display: block;
+    width: 100%;
+    height: 190px;
+    margin-bottom: 11px;
+    border-radius: 9px;
+    object-fit: cover;
+    background: #e8edf4;
+}
+
+.news-summary {
+    margin: 0 0 11px;
+    color: #263247;
+    font-size: 13.5px;
+    line-height: 1.52;
+}
+
+.news-highlight {
+    margin-top: auto;
+    margin-bottom: 11px;
+    padding: 11px 13px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    line-height: 1.5;
+}
+
+.news-highlight strong {
+    display: block;
+    margin-bottom: 5px;
+}
+
+.highlight-blue {
+    color: #1b3458;
+    background: #e8f3ff;
+}
+
+.highlight-green {
+    color: #1c4b36;
+    background: #e8f7ee;
+}
+
+.highlight-purple {
+    color: #3e356d;
+    background: #f0ecff;
+}
+
+.news-highlight ul {
+    display: grid;
+    gap: 3px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.news-highlight li::before {
+    content: "✓";
+    display: inline-block;
+    width: 18px;
+    color: #24945d;
+    font-weight: 800;
+}
+
+.highlight-purple li::before {
+    content: "•";
+    color: #6551a7;
+}
+
+.read-more {
+    text-decoration: none;
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 37px;
+    padding: 8px 18px;
+    border: 0;
+    border-radius: 22px;
+    background: #17477f;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s ease, transform .2s ease;
+}
+
+.read-more:hover {
+    background: #0d315d;
+    transform: translateY(-1px);
+}
+
+.detail-category {
+    display: inline-block;
+    margin-bottom: 10px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: #e6f1ff;
+    color: #17477f;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+
+
+.detail-meta {
+    margin-bottom: 22px;
+    color: #718096;
+    font-size: 13px;
+}
+
+
+.detail-note {
+    margin-top: 22px;
+    padding: 14px 16px;
+    border-left: 4px solid #2b70b8;
+    border-radius: 7px;
+    background: #eff6ff;
+    color: #244263;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.detail-sources {
+    margin-top: 22px;
+    padding-top: 15px;
+    border-top: 1px solid #e5eaf1;
+}
+
+.detail-sources a {
+    display: block;
+    margin: 8px 0;
+    color: #17569a;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 1000px) {
+    .news-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .news-card h2 {
+        font-size: 21px;
+    }
+}
+
+@media (max-width: 650px) {
+    .news-page {
+        padding: 12px;
+    }
+
+    .news-grid {
+        grid-template-columns: 1fr;
+        gap: 13px;
+    }
+
+    .news-card {
+        padding: 12px;
+    }
+
+    .news-image {
+        height: 210px;
+    }
+
+    .news-card h2 {
+        font-size: 21px;
+    }
+}
+/* ===== TRANG CHI TIẾT BÀI VIẾT ===== */
+.article-page {
+    width: 100%;
+    padding: 24px 20px 48px;
+    background: #f8fafc;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.back-link {
+    display: block;
+    width: min(850px, 100%);
+    margin: 0 auto 14px;
+    color: #17477f;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}
+
+.article-detail {
+    width: min(850px, 100%);
+    margin: 0 auto;
+    padding: 34px;
+    border: 1px solid #e8edf4;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 3px 13px rgba(19, 45, 82, .06);
+}
+
+.article-detail h1 {
+    margin: 0 0 10px;
+    color: #10264a;
+    font-size: clamp(24px, 4vw, 32px);
+    line-height: 1.25;
+}
+
+.article-detail h3 {
+    margin: 22px 0 8px;
+    color: #173e70;
+    font-size: 18px;
+}
+
+.article-detail p,
+.article-detail li {
+    color: #344258;
+    font-size: 15px;
+    line-height: 1.75;
+}
+
+.article-detail ul {
+    padding-left: 22px;
+}
+.detail-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 420px;
+    margin: 0 0 24px;
+    border-radius: 12px;
+    object-fit: cover;
+    background: #e8edf4;
+}
+@media (max-width: 650px) {
+    .article-page { padding: 14px 12px 32px; }
+    .article-detail { padding: 22px 18px; }
+}

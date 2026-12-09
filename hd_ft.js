@@ -15,6 +15,7 @@
   const PAGES = {
     home: "index.html",
     about: "gioithieu.html",
+    news: "tintuc.html",
     apply: "dangkivayvon.html",
     profile: "trangcanhan.html",
     login: "dangnhap.html",
@@ -54,6 +55,7 @@
   <nav id="mainNav">
     <a class="nav-link" data-p="home" href="{{home}}">Trang chủ</a>
     <a class="nav-link" data-p="about" href="{{about}}">Giới thiệu</a>
+    <a class="nav-link" data-p="news" href="{{news}}">Tin tức</a>
     <a class="nav-link" data-p="apply" href="{{apply}}">Đăng ký vay vốn</a>
     <a class="nav-link" data-p="profile" href="{{profile}}">Trang cá nhân</a>
     <a class="nav-link" data-p="admin" href="{{home}}#admin" id="navAdmin" hidden>Quản trị</a>
@@ -80,6 +82,7 @@
       <ul>
         <li><a href="{{home}}">Trang chủ</a></li>
         <li><a href="{{about}}">Giới thiệu</a></li>
+        <li><a href="{{news}}">Tin tức</a></li>
         <li><a href="{{apply}}">Đăng ký vay vốn</a></li>
         <li><a href="{{profile}}">Trang cá nhân</a></li>
       </ul>
