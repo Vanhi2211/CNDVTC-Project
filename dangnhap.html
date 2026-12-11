@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="vi">
 
@@ -5,7 +6,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Đăng nhập – UniFund</title>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus Jakarta Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
     <link rel="stylesheet" href="dangnhap.css" />
     <link rel="stylesheet" href="hd_ft.css" />
 </head>
@@ -17,37 +20,50 @@
         <form class="card flat auth" id="loginForm" novalidate>
             <h1>Đăng nhập</h1>
             <p class="auth-sub">Chào mừng bạn quay lại UniFund.</p>
+
             <div class="auth-ok" id="notice" hidden></div>
 
             <div class="field">
-                <label for="lEmail">Email</label
-          ><input
-            id="lEmail"
-            type="email"
-            maxlength="254"
-            autocomplete="email"
-            inputmode="email"
-            placeholder="ten@gmail.com"
-          />
-        </div>
-        <div class="field">
-          <label for="lPass">Mật khẩu</label
-          ><input
-            id="lPass"
-            type="password"
-            maxlength="64"
-            autocomplete="current-password"
-          />
-        </div>
-        <label class="showpw"
-          ><input type="checkbox" id="showPw" /> Hiện mật khẩu</label
-        >
+                <label for="lEmail">Email</label>
+                <input
+                    id="lEmail"
+                    type="email"
+                    maxlength="254"
+                    autocomplete="username"
+                    inputmode="email"
+                    placeholder="ten@gmail.com"
+                />
+            </div>
 
-        <button class="btn btn-primary auth-btn">Đăng nhập</button>
-        <p class="auth-sw">
-          Chưa có tài khoản? <a href="dangky.html">Đăng ký</a>
-        </p>
-      </form>
+            <div class="field">
+                <label for="lPass">Mật khẩu</label>
+                <input
+                    id="lPass"
+                    type="password"
+                    maxlength="64"
+                    autocomplete="current-password"
+                />
+            </div>
+
+            <label class="showpw">
+                <input type="checkbox" id="showPw" />
+                Hiện mật khẩu
+            </label>
+
+            <label class="showpw">
+                <input type="checkbox" id="savePassword" />
+                Lưu mật khẩu 
+            </label>
+
+            <button class="btn btn-primary auth-btn" type="submit">
+                Đăng nhập
+            </button>
+
+            <p class="auth-sw">
+                Chưa có tài khoản?
+                <a href="dangky.html">Đăng ký</a>
+            </p>
+        </form>
     </main>
 
     <div id="site-footer"></div>
@@ -55,5 +71,6 @@
 
     <script src="hd_ft.js"></script>
     <script src="dangnhap.js"></script>
-  </body>
+</body>
+
 </html>
