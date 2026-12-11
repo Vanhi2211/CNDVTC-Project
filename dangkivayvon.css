@@ -1187,3 +1187,28 @@ h2 span {
     width: 100%;
   }
 }
+.school-menu {
+  max-height: 260px;
+  overflow-y: auto;
+  border: 1px solid #cbd5d1;
+  border-radius: 10px;
+  background: #fff;
+}
+.school-menu button {
+  display: block;
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  background: none;
+  color: #14231f;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.school-menu button:hover,
+.school-menu button:focus-visible {
+  background: #e8f5f0;
+}
+.school-menu[hidden] {
+  display: none;
+}

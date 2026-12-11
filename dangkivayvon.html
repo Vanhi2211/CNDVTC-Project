@@ -114,8 +114,16 @@
                 />
               </div>
               <div class="field">
-                <label>Ngày sinh</label>
-                <input id="fDob" type="date" required />
+                <label for="fDob">Ngày sinh</label>
+                <input
+                  id="fDob"
+                  type="text"
+                  inputmode="numeric"
+                  maxlength="10"
+                  autocomplete="off"
+                  placeholder="dd/mm/yyyy"
+                  required
+                />
               </div>
               <div class="field">
                 <label>Số CCCD</label>
@@ -214,20 +222,19 @@
                   <label for="fSchool">Trường đại học</label>
                   <input
                     id="fSchool"
-                    list="schoolList"
                     placeholder="Nhập tên trường đại học…"
                     autocomplete="off"
                     maxlength="100"
                     required
                   />
-                  <datalist id="schoolList"></datalist>
+                  <div class="school-menu" id="schoolMenu" role="listbox" hidden></div>
                 </div>
                 <div class="field" id="manualBox" hidden style="margin-top:12px">
                   <label for="tManual">Học phí 1 năm theo thông báo của trường (₫)</label>
                   <input id="tManual" type="number" min="0" step="100000" />
                 </div>
                 <div class="field" id="progBox" hidden style="margin-top:12px">
-                  <label for="tProg">Chương trình / hệ đào tạo (theo file học phí)</label>
+                  <label for="tProg">Hệ đào tạo / chương trình</label>
                   <select id="tProg">
                   </select>
                 </div>
@@ -311,10 +318,10 @@
                   <button type="button" class="scn" data-t="rScn2"><span>Nhu cầu tối đa<small>Chưa
                     áp dụng giới hạn mức vay</small></span><b id="rScn2">—</b></button>
                 </div>
-                <div class="notice" style="margin-bottom:0"><b>Cách hiểu kết quả.</b> Học phí lấy từ
-                  file “Tổng hợp học phí đại học Việt Nam năm học 2026–2027” (tổng hợp 30/11/2026;
-                  số liệu dự kiến do các trường công bố, Bộ GD&ĐT đang yêu cầu các trường rà soát
-                  mức thu). Hạn mức = số nhỏ hơn giữa tổng học phí và 4.000.000 ₫ × 12 tháng × số
+                <div class="notice" style="margin-bottom:0"><b>Cách hiểu kết quả.</b> Học phí tổng hợp từ báo chí và đề án
+                  tuyển sinh năm học 2026–2027, là số dự kiến và chưa đủ mọi trường; hãy đối chiếu
+                  thông báo của trường.
+                  Hạn mức = số nhỏ hơn giữa tổng học phí và 4.000.000 ₫ × 12 tháng × số
                   năm còn lại. Hạn mức cuối cùng do ngân hàng quyết định.</div>
               </div>
             </div>

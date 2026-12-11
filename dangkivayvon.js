@@ -328,7 +328,7 @@ const SCH = [
         "Đại trà / Chuẩn",
         "Chương trình tiêu chuẩn, tài năng, kỹ sư CLC Việt–Pháp (15,75 triệu/HK1)",
         31.5,
-        15.75,
+        31.5,
         "y",
         "Bảng 7/7 ghi 31,5 triệu/năm. Trường tạm thu theo học kỳ 1.",
         "B",
@@ -338,7 +338,7 @@ const SCH = [
         "Định hướng nghề nghiệp / Chứng chỉ quốc tế",
         "Định hướng Nhật Bản; chuyển tiếp quốc tế Nhật Bản (31,5 triệu/HK1)",
         63,
-        31.5,
+        63,
         "y",
         "Bảng 7/7 ghi 63 triệu/năm.",
         "B",
@@ -348,7 +348,7 @@ const SCH = [
         "Chất lượng cao / Tiên tiến / Tài năng",
         "Tiên tiến, giảng dạy bằng tiếng Anh, chuyển tiếp quốc tế Úc/Mỹ/New Zealand (44 triệu/HK1)",
         88,
-        44,
+        88,
         "y",
         "Bảng 7/7 ghi 88 triệu/năm; NLĐ 15/5 ghi khung 31,5–80.",
         "B",
@@ -358,7 +358,7 @@ const SCH = [
         "Chất lượng cao / Tiên tiến / Tài năng",
         "4 ngành tiếng Anh: KH dữ liệu, KT đường sắt, KT hạt nhân, KT bán dẫn (20,9 triệu/HK1)",
         41.8,
-        20.9,
+        41.8,
         "y",
         "",
         "B",
@@ -1828,12 +1828,12 @@ const SCH = [
       [
         "Toàn trường (chưa tách hệ)",
         "Toàn trường",
-        19.1,
-        25.5,
-        "y",
+        690,
+        900,
+        "c",
         "",
         "B",
-        "triệu/năm",
+        "nghìn/tín chỉ",
       ],
     ],
   ],
@@ -3080,6 +3080,12 @@ const SCH = [
       ],
     ],
   ],
+  ["Đại học Văn hóa Hà Nội", "Công lập", "Hà Nội", [["Toàn trường (chưa tách hệ)", "Toàn trường", 19.1, 25.5, "y", "", "B", "triệu/năm"]]],
+  ["Đại học Quốc tế Sài Gòn", "Ngoài công lập", "TP.HCM", [["Đại trà / Chuẩn", "Chương trình đại trà", 49.1, 90.2, "y", "", "B", "triệu/năm"], ["Tiếng Anh / Quốc tế / Liên kết / Song bằng", "Dạy hoàn toàn bằng tiếng Anh", 199.6, 199.6, "y", "", "B", "triệu/năm"]]],
+  ["Đại học Giao thông vận tải TP.HCM", "Công lập", "TP.HCM", [["Đại trà / Chuẩn", "Chương trình chuẩn", 515, 515, "c", "", "B", "nghìn/tín chỉ"], ["Chất lượng cao / Tiên tiến / Tài năng", "Chương trình tiên tiến", 1120, 1120, "c", "", "B", "nghìn/tín chỉ"], ["Tiếng Anh / Quốc tế / Liên kết / Song bằng", "Hoàn toàn bằng tiếng Anh", 1500, 1500, "c", "", "B", "nghìn/tín chỉ"]]],
+  ["Đại học Mở TP.HCM", "Công lập", "TP.HCM", [["Đại trà / Chuẩn", "Chương trình chuẩn", 26.5, 32, "y", "", "C", "triệu/năm"], ["Chất lượng cao / Tiên tiến / Tài năng", "Chương trình tiên tiến", 50, 50, "y", "", "C", "triệu/năm"]]],
+  ["Đại học Điện lực", "Công lập", "Hà Nội", [["Toàn trường (chưa tách hệ)", "Toàn trường", 546, 767, "c", "", "B", "nghìn/tín chỉ"]]],
+  ["Đại học Mỏ – Địa chất", "Công lập", "Hà Nội", [["Toàn trường (chưa tách hệ)", "Toàn trường", 454.1, 578.1, "c", "", "B", "nghìn/tín chỉ"]]],
 ];
 /* ===== Kiểm tra cú pháp các ô nhập (v9): báo lỗi ngay dưới ô, chặn gửi khi còn sai ===== */
 const SP = (s) => String(s).normalize("NFC").trim().replace(/\s+/g, " ");
@@ -3697,19 +3703,65 @@ document.addEventListener("click", (e) => {
 });
 /* ----- Tra cứu học phí & hạn mức vay (dữ liệu từ file Excel; không còn mục nguồn tài chính) -----
  */
-$("schoolList").innerHTML = SCH.map(
-  (s) => `<option value="${esc(s[0])}">`,
-).join("");
-const sk = SCH.map((s) => nz(s[0]));
+/* Khóa so khớp: hiểu cả tên viết tắt (ĐHQGHN, KHXH&NV…) đã lưu từ trước */
+const schoolKey = (s) =>
+  nz(String(s).replace(/KHXH\s*&\s*NV/g, "Khoa học Xã hội và Nhân văn").replace(/KH liên ngành\s*&/g, "Khoa học liên ngành và").replace(/&/g, " và "))
+    .replace(/\bvn\b/g, "viet nam")
+    .replace(/\bdhqghn\b/g, "dai hoc quoc gia ha noi")
+    .replace(/\bdhqg\b/g, "dai hoc quoc gia")
+    .replace(/\bdh\b/g, "dai hoc")
+    .replace(/\b(thanh pho ho chi minh|tp ho chi minh|tphcm)\b/g, "tp hcm");
+const noTr = (k) => k.replace(/^truong /, "");
+const noPar = (s) => noTr(schoolKey(String(s).replace(/\(.*?\)/g, "")));
+const sk = SCH.map((s) => schoolKey(s[0]));
 function findS(v) {
-  const q = nz(v).replace(/^dh /, "dai hoc ");
+  const q = schoolKey(v);
   if (q.length < 2) return { s: null, all: [] };
-  const all = SCH.filter((s, i) => sk[i].includes(q));
-  return {
-    s: SCH.find((x, i) => sk[i] === q) || (all.length === 1 ? all[0] : null),
-    all,
-  };
+  let all = SCH.filter((s, i) => sk[i].includes(q));
+  if (!all.length) all = SCH.filter((s, i) => noTr(sk[i]).includes(noTr(q)));
+  if (!all.length) all = SCH.filter((s) => noPar(s[0]) === noPar(v));
+  const exact =
+    SCH.find((s, i) => sk[i] === q) || all.find((s) => noTr(schoolKey(s[0])) === noTr(q)) ||
+    all.find((s) => noTr(schoolKey(s[0].replace(/\s*\(\p{L}+\)$/u, ""))) === noTr(q));
+  return { s: exact || (all.length === 1 ? all[0] : null), all };
 }
+/* Bấm vào ô là hiện toàn bộ trường (không cần xóa tên cũ); gõ để lọc, không cần dấu */
+const sInput = $("fSchool");
+const sMenu = $("schoolMenu");
+function showSchools(q) {
+  const k = noTr(schoolKey(q));
+  sMenu.innerHTML = SCH.filter((s) => schoolKey(s[0]).includes(k))
+    .map((s) => `<button type="button" role="option">${esc(s[0])}</button>`)
+    .join("");
+  sMenu.hidden = !sMenu.innerHTML;
+}
+function pickSchool(name) {
+  sInput.value = name;
+  delete sInput.dataset.ocr;
+  sInput.classList.remove("auto");
+  sInput.dispatchEvent(new Event("input", { bubbles: true }));
+  sMenu.hidden = true;
+  sInput.blur();
+}
+const openAll = () => {
+  showSchools("");
+  sInput.select();
+};
+sInput.addEventListener("focus", openAll);
+sInput.addEventListener("click", openAll);
+sInput.addEventListener("input", (e) => e.isTrusted && showSchools(sInput.value));
+sInput.addEventListener("blur", () => (sMenu.hidden = true));
+sInput.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") sMenu.hidden = true;
+  if (e.key !== "Enter") return;
+  e.preventDefault();
+  if (!sMenu.hidden && sMenu.firstChild) pickSchool(sMenu.firstChild.textContent);
+});
+sMenu.addEventListener("mousedown", (e) => e.preventDefault());
+sMenu.addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (b) pickSchool(b.textContent);
+});
 V.school = (v) => {
   v = SP(v);
   if (!v) return "Hãy nhập tên trường.";
@@ -3722,6 +3774,34 @@ V.school = (v) => {
       " trường phù hợp, hãy chọn tên đầy đủ trong danh sách gợi ý."
     );
   return V.text(v, "tên trường", 5, 100);
+};
+/* Ngày sinh hiển thị dd/mm/yyyy; khi kiểm tra và lưu hồ sơ vẫn dùng yyyy-mm-dd */
+const isoToDmy = (v) => String(v || "").replace(/^(\d{4})-(\d{2})-(\d{2})$/, "$3/$2/$1");
+const dmyToIso = (v) => {
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/.exec(String(v).trim());
+  if (!m) return "";
+  let y = +m[3];
+  if (m[3].length === 2) y += 2000 + y > new Date().getFullYear() ? 1900 : 2000;
+  return y + "-" + m[2].padStart(2, "0") + "-" + m[1].padStart(2, "0");
+};
+/* tự chèn dấu "/" khi gõ liền các chữ số */
+const dmyMask = (v) => {
+  const p = v.replace(/[.\-\s]/g, "/").replace(/[^\d/]/g, "").split("/");
+  const out = [];
+  let carry = "";
+  for (let i = 0; i < 3; i++) {
+    const s = carry + (p[i] || "");
+    const n = i < 2 ? 2 : 4;
+    out.push(s.slice(0, n));
+    carry = s.slice(n);
+    if (i >= p.length - 1 && !carry) break;
+  }
+  return out.join("/");
+};
+V.dobText = (v) => {
+  if (!v.trim()) return "Hãy nhập ngày sinh.";
+  const iso = dmyToIso(v);
+  return iso ? V.dob(iso) : "Nhập ngày sinh theo dạng dd/mm/yyyy (ví dụ: 05/09/2004).";
 };
 V.addr = (v) => {
   v = SP(v);
@@ -3741,12 +3821,10 @@ V.issued = (v) => {
     ? "Ngày cấp không hợp lệ."
     : d < new Date("2016-01-01")
       ? "Ngày cấp CCCD phải từ 01/01/2016."
-      : $("fDob").value &&
+      : dmyToIso($("fDob").value) &&
           d <
-            new Date(
-              new Date($("fDob").value).setFullYear(
-                new Date($("fDob").value).getFullYear() + 14,
-              ),
+            new Date(dmyToIso($("fDob").value)).setFullYear(
+              new Date(dmyToIso($("fDob").value)).getFullYear() + 14,
             )
         ? "Ngày cấp phải sau sinh nhật 14 tuổi."
         : "";
@@ -3759,14 +3837,17 @@ function lookup() {
   cur.school = s;
   if (s !== lastS) {
     lastS = s;
+    $("tTier").value = "0";
+    const opt = (p2, i) => {
+      const d = p2[1] === "Toàn trường" ? p2[0] : p2[1];
+      return `<option value="${i}">${esc(d.length > 62 ? d.slice(0, 60) + "…" : d)} · ${p2[4] === "x" ? "chưa quy đổi" : fm(p2[2]) + (p2[3] !== p2[2] ? "–" + fm(p2[3]) : "") + (p2[4] === "c" ? " nghìn/tín chỉ" : " triệu/năm")}</option>`;
+    };
     $("tProg").innerHTML = s
-      ? s[3]
-          .map((p2, i) => {
-            const d = p2[1] === "Toàn trường" ? p2[0] : p2[1];
-            return `<option value="${i}">${esc(d.length > 62 ? d.slice(0, 60) + "…" : d)} · ${p2[4] === "x" ? "chưa quy đổi" : fm(p2[2]) + (p2[3] !== p2[2] ? "–" + fm(p2[3]) : "") + (p2[4] === "c" ? " nghìn/tín chỉ" : " triệu/năm")}</option>`;
-          })
+      ? [...new Set(s[3].map((x) => x[0]))]
+          .map((g) => `<optgroup label="${esc(g)}">${s[3].map((x, i) => (x[0] === g ? opt(x, i) : "")).join("")}</optgroup>`)
           .join("")
       : "";
+    if (s) $("tProg").value = String(Math.max(0, s[3].findIndex((x) => /Chuẩn/.test(x[0]))));
   }
   const p = s && s[3][+$("tProg").value || 0];
   const noData = !s && v.length >= 2 && !all.length;
@@ -3829,7 +3910,7 @@ function lookup() {
   const gap = total - max;
   cur.calc = { T, Y, need: total, cap: cap2, max, gap, total };
   $("rTitle").textContent = s ? s[0] : v;
-  $("rPill").textContent = s && !man ? "Từ file Excel" : "Nhập tay";
+  $("rPill").textContent = s && !man ? "Có trong dữ liệu" : "Nhập tay";
   $("rTuition").textContent = money(T);
   $("rTotal").textContent = money(total);
   $("rSource").textContent = money(cap2);
@@ -3894,7 +3975,14 @@ Q(".scn").forEach(
 );
 [
   ["fName", (v) => V.name(v), { fmt: title }],
-  ["fDob", V.dob],
+  [
+    "fDob",
+    V.dobText,
+    {
+      clean: (v) => ($("fDob").selectionStart === v.length ? dmyMask(v) : v.replace(/[^\d/]/g, "")),
+      fmt: (v) => (dmyToIso(v) ? isoToDmy(dmyToIso(v)) : v),
+    },
+  ],
   ["fId", V.cccd, { clean: (v) => v.replace(/\D/g, "").slice(0, 12) }],
   ["fIssued", V.issued, { dep: ["fDob"] }],
   ["fIssuer", V.issuer, { fmt: SP }],
@@ -3923,8 +4011,7 @@ Q(".scn").forEach(
     new Date(d.getTime() - d.getTimezoneOffset() * 6e4)
       .toISOString()
       .slice(0, 10);
-  $("fDob").max = $("fIssued").max = iso(t);
-  $("fDob").min = iso(new Date(t.getFullYear() - 60, 0, 1));
+  $("fIssued").max = iso(t);
 })();
 lookup();
 /* ----- Chữ ký điện tử: chỉ nhận chữ ký vẽ bằng tay, hiện ra khi hồ sơ đã đủ thông tin ----- */
@@ -4203,7 +4290,7 @@ function fillProfile() {
   const u = S.users.find((x) => x.email === S.user.email);
   if (!u) return;
   const map = {
-    fDob: u.dob,
+    fDob: isoToDmy(u.dob),
     fId: u.cccd,
     fIssued: u.cccdDate,
     fIssuer: u.cccdPlace,
@@ -4475,7 +4562,7 @@ $("applyForm").onsubmit = async (e) => {
       id: DID,
       date: new Date(),
       name: $("fName").value,
-      dob: $("fDob").value,
+      dob: dmyToIso($("fDob").value),
       cccd: $("fId").value,
       issued: $("fIssued").value,
       issuer: $("fIssuer").value,
@@ -4979,11 +5066,11 @@ function pB(t) {
  */
 function pC(t) {
   const L = OL(t);
-  const q = nz(abbr(t));
+  const q = schoolKey(abbr(t));
   const o = {};
   const keys = SCH.map((s) => [
-    nz(s[0]),
-    nz(s[0].replace(/\(.*?\)/g, "").split("–")[0]),
+    noTr(schoolKey(s[0])),
+    noTr(schoolKey(s[0].replace(/\(.*?\)/g, "").split("–")[0])),
   ]);
   let bl = 0;
   let bs = [];
@@ -5124,6 +5211,7 @@ function ocrClear(id) {
 /* ghi giá trị đọc được vào form; soft=1: chỉ điền khi ô còn trống (trả -1 nếu khác giá trị đang có)
  */
 function ocrPut(fid, v, soft) {
+  if (fid === "fDob") v = isoToDmy(v);
   const el = $(fid);
   const cur2 = el.value.trim();
   if (!v) return 0;
