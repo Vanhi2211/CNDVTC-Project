@@ -12,7 +12,7 @@
     padding: 18px 20px 36px;
     background: #f8fafc;
     color: #17233d;
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: 'DM Sans', 'Plus Jakarta Sans', sans-serif;
 }
 
 .news-grid {
@@ -79,10 +79,11 @@
 .news-card h2 {
     margin: 0 0 8px;
     color: #101d39;
+    font-family: 'Manrope', 'Plus Jakarta Sans', sans-serif;
     font-size: clamp(19px, 1.75vw, 25px);
     line-height: 1.25;
     letter-spacing: -.45px;
-    font-weight: 750;
+    font-weight: 800;
 }
 
 .news-subtitle {
@@ -266,7 +267,7 @@
     width: 100%;
     padding: 24px 20px 48px;
     background: #f8fafc;
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: 'DM Sans', 'Plus Jakarta Sans', sans-serif;
 }
 
 .back-link {
@@ -296,14 +297,18 @@
 .article-detail h1 {
     margin: 0 0 10px;
     color: #10264a;
+    font-family: 'Manrope', 'Plus Jakarta Sans', sans-serif;
     font-size: clamp(24px, 4vw, 32px);
     line-height: 1.25;
+    font-weight: 800;
 }
 
 .article-detail h3 {
     margin: 22px 0 8px;
     color: #173e70;
+    font-family: 'Manrope', 'Plus Jakarta Sans', sans-serif;
     font-size: 18px;
+    font-weight: 700;
 }
 
 .article-detail p,

@@ -25,7 +25,7 @@ html {
 body {
     margin: 0;
     color: var(--ink);
-    font-family: 'DM Sans', sans-serif;
+    font-family: 'DM Sans', 'Plus Jakarta Sans', sans-serif;
     background: #fff
 }
 
@@ -292,7 +292,7 @@ button {
 
 h1,
 h2 {
-    font: 800 clamp(34px, 4.2vw, 55px)/1.14 'Plus Jakarta Sans', sans-serif;
+    font: 800 clamp(34px, 4.2vw, 55px)/1.14 'Manrope', 'Plus Jakarta Sans', sans-serif;
     letter-spacing: -2.3px;
     margin: 20px 0 16px;
     color: var(--navy)
@@ -443,7 +443,7 @@ h2 span {
 }
 
 .main-card h3 {
-    font: 800 29px 'Plus Jakarta Sans', sans-serif;
+    font: 800 29px 'Manrope', 'Plus Jakarta Sans', sans-serif;
     letter-spacing: -1.4px;
     margin: 0;
     color: var(--navy)
@@ -646,7 +646,7 @@ h2 span {
 .result-grid strong {
     display: block;
     margin-top: 6px;
-    font: 800 16px 'Plus Jakarta Sans', sans-serif;
+    font: 800 16px 'Manrope', 'Plus Jakarta Sans', sans-serif;
     color: var(--navy)
 }
 
@@ -690,7 +690,7 @@ h2 span {
 }
 
 .modal h3 {
-    font: 800 21px 'Plus Jakarta Sans', sans-serif;
+    font: 800 21px 'Manrope', 'Plus Jakarta Sans', sans-serif;
     margin: 0 0 10px;
     color: var(--navy)
 }
@@ -823,7 +823,7 @@ h2 span {
     background: var(--navy);
     color: #fff;
     padding: 14px 16px;
-    font: 800 14px 'Plus Jakarta Sans', sans-serif;
+    font: 800 14px 'Manrope', 'Plus Jakarta Sans', sans-serif;
     display: flex;
     justify-content: space-between;
     align-items: center
@@ -953,7 +953,7 @@ h2 span {
 
 .f-about .f-slogan {
     margin: 16px 0 6px;
-    font: 800 14px 'Plus Jakarta Sans', sans-serif;
+    font: 800 14px 'Manrope', 'Plus Jakarta Sans', sans-serif;
     color: var(--navy)
 }
 
@@ -971,7 +971,7 @@ h2 span {
 
 .f-col h4 {
     margin: 0 0 16px;
-    font: 800 11px 'Plus Jakarta Sans', sans-serif;
+    font: 800 11px 'Manrope', 'Plus Jakarta Sans', sans-serif;
     letter-spacing: 1.6px;
     text-transform: uppercase;
     color: var(--navy)
@@ -1128,14 +1128,4 @@ h2 span {
     border-radius: 4px;
     padding: 1px 4px;
     font-size: 11px
-}
-
-:root {
-    --font: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif
-}
-
-*,
-*::before,
-*::after {
-    font-family: var(--font)!important
 }
