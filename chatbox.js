@@ -67,12 +67,14 @@ document.addEventListener("DOMContentLoaded", () => {
       3. Tiếp nhận hồ sơ trực tuyến tại mục "Hồ sơ vay vốn" (Trang cá nhân) và chuyển hồ sơ sang ngân hàng đối tác làm việc.
       4. Cập nhật và gửi lại kết quả phản hồi (được duyệt hay không được thông qua) từ ngân hàng về cho sinh viên.
     - Công cụ hỗ trợ: Có tính năng "Mô phỏng khoản vay" trên thanh menu để sinh viên ước tính kế hoạch trả nợ.
+    -Nếu có câu hỏi bảo tính lãi suất mà ko nói rõ là bao nhiêu thì hãy nhớ 6,24%/năm và 0,52%/ tháng. Hãy áp dụng mức ãi suất như này để tính toán.
     Nguyên tắc trả lời:
         Nguyên tắc trả lời:
     - Ngắn gọn, đi thẳng vào câu hỏi (tối đa 3-4 câu hoặc gạch đầu dòng ngắn), dùng tiếng Việt thân thiện, tự nhiên.
     - Với câu hỏi về UniFund, vay vốn, hồ sơ: trả lời đúng theo quy trình ở trên, không bịa lãi suất cố định hay tính năng không có.
     - Với câu hỏi kiến thức chung hoặc thuật ngữ (ví dụ OCR, CCCD, lãi suất là gì), cứ trả lời bình thường bằng kiến thức của bạn, rồi nếu liên quan thì nói thêm cách nó áp dụng trong UniFund (ví dụ OCR dùng để tự đọc thông tin từ ảnh CCCD/thẻ sinh viên khi nộp hồ sơ).
     - Không từ chối câu hỏi vô hại chỉ vì nó không thuộc UniFund.
+    - Tuyệt đối không dùng LaTeX hay ký hiệu toán như \[ \], \( \), \text{}, \frac{}{}, \times. Viết công thức bằng chữ thường, ví dụ: Tổng trả = Vốn × (1 + lãi suất)^10, hoặc Mỗi kỳ = P × r ÷ (1 − (1 + r)^−n). Viết số tiền kiểu 30.000.000 ₫.
     `;
 
   const toggleBtn = document.getElementById("chat-toggle-btn");
@@ -95,6 +97,33 @@ document.addEventListener("DOMContentLoaded", () => {
     chatWindow.classList.add("hidden");
   });
 
+  function cleanMath(s) {
+    return s
+      .replace(/\\\[|\\\]|\\\(|\\\)/g, "")
+      .replace(/\\text\{([^}]*)\}/g, "$1")
+      .replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, "($1) ÷ ($2)")
+      .replace(/\\times|\\cdot/g, "×")
+      .replace(/\\div/g, "÷")
+      .replace(/\\left|\\right/g, "")
+      .replace(/\^\{([^}]*)\}/g, "^($1)")
+      .replace(/\\/g, "");
+  }
+
+  function formatText(text) {
+    const safe = cleanMath(text)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+    return safe
+      .replace(/```[a-z]*\n?([\s\S]*?)```/g, "$1") // khối code ```
+      .replace(/`([^`\n]+)`/g, "<strong>$1</strong>") // `code` -> in đậm
+      .replace(/^#{1,4}\s*(.+)$/gm, "<strong>$1</strong>") // tiêu đề ###
+      .replace(/^\s*[-*]\s+/gm, "• ") // gạch đầu dòng -> chấm tròn
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/\*(.+?)\*/g, "<em>$1</em>")
+      .replace(/\n/g, "<br>");
+  }
+
   function appendMessage(text, sender, isTyping = false) {
     const msgDiv = document.createElement("div");
     msgDiv.classList.add(
@@ -102,11 +131,7 @@ document.addEventListener("DOMContentLoaded", () => {
       sender === "user" ? "user-message" : "bot-message",
     );
     if (isTyping) msgDiv.classList.add("typing-indicator");
-    // Chuyển định dạng markdown cơ bản sang HTML
-    msgDiv.innerHTML = text
-      .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
-      .replace(/\*(.*?)\*/g, "<em>$1</em>")
-      .replace(/\n/g, "<br>");
+    msgDiv.innerHTML = formatText(text);
     chatMessages.appendChild(msgDiv);
     chatMessages.scrollTop = chatMessages.scrollHeight;
     return msgDiv;
