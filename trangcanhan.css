@@ -21,7 +21,7 @@ html {
 body {
   margin: 0;
   color: var(--ink);
-  font-family: "DM Sans", system-ui, sans-serif;
+  font-family: "Be Vietnam Pro", system-ui, sans-serif;
   background: #fff;
   min-height: 100vh;
   display: flex;
@@ -56,8 +56,8 @@ h2,
 h3,
 h4 {
   font-family:
-    Plus Jakarta Sans,
-    "DM Sans",
+    "Be Vietnam Pro",
+    "Be Vietnam Pro",
     system-ui,
     sans-serif;
 }
@@ -84,7 +84,7 @@ h4 {
   align-items: center;
   gap: 10px;
   font:
-    800 21px Plus Jakarta Sans,
+    800 21px "Be Vietnam Pro",
     sans-serif;
   letter-spacing: -0.7px;
   white-space: nowrap;
@@ -93,7 +93,7 @@ h4 {
 .brand small {
   display: block;
   font:
-    700 8px "DM Sans",
+    700 8px "Be Vietnam Pro",
     sans-serif;
   letter-spacing: 1.8px;
   color: #8a989f;
@@ -113,7 +113,7 @@ h4 {
   display: grid;
   place-items: center;
   font:
-    800 23px Plus Jakarta Sans,
+    800 23px "Be Vietnam Pro",
     sans-serif;
   box-shadow: 0 7px 16px #20b88735;
 }
@@ -182,7 +182,7 @@ h4 {
 
 .h3 {
   font:
-    800 17px Plus Jakarta Sans,
+    800 17px "Be Vietnam Pro",
     sans-serif;
   margin: 0 0 12px;
   color: var(--navy);
@@ -427,7 +427,7 @@ h4 {
   display: grid;
   place-items: center;
   font:
-    800 38px Plus Jakarta Sans,
+    800 38px "Be Vietnam Pro",
     sans-serif;
   background: linear-gradient(135deg, #20b887, #127a5a);
   box-shadow: 0 12px 26px #20b8874d;
@@ -446,7 +446,7 @@ h4 {
   background: #142c3dcc;
   color: #fff;
   font:
-    700 10px "DM Sans",
+    700 10px "Be Vietnam Pro",
     sans-serif;
   padding: 5px 0;
   opacity: 0;
@@ -472,7 +472,7 @@ h4 {
 
 .pf-who h2 {
   font:
-    800 22px Plus Jakarta Sans,
+    800 22px "Be Vietnam Pro",
     sans-serif;
   letter-spacing: -0.4px;
   margin: 0 0 5px;
@@ -543,7 +543,7 @@ h4 {
 .pf-stat b {
   display: block;
   font:
-    800 25px Plus Jakarta Sans,
+    800 25px "Be Vietnam Pro",
     sans-serif;
   color: var(--navy);
   margin-bottom: 4px;
@@ -643,7 +643,7 @@ h4 {
 .pf-due h3 {
   margin: 0 0 4px;
   font:
-    800 16px Plus Jakarta Sans,
+    800 16px "Be Vietnam Pro",
     sans-serif;
   color: var(--navy);
 }
@@ -1077,7 +1077,7 @@ h4 {
 }
 .dv-title b {
   display: block;
-  font: 800 12.5px/1.5 Manrope, sans-serif;
+  font: 800 12.5px/1.5 "Be Vietnam Pro", sans-serif;
   letter-spacing: .02em;
   color: var(--navy);
 }
@@ -1089,7 +1089,7 @@ h4 {
   margin: 3px auto 14px;
 }
 .dv-title h3 {
-  font: 800 17px/1.4 Manrope, sans-serif;
+  font: 800 17px/1.4 "Be Vietnam Pro", sans-serif;
   color: var(--navy);
   margin: 0 0 6px;
 }
@@ -1134,7 +1134,7 @@ h4 {
   letter-spacing: .06em;
 }
 .dv-kpi b {
-  font: 800 18px/1.3 Manrope, sans-serif;
+  font: 800 18px/1.3 "Be Vietnam Pro", sans-serif;
   color: var(--navy);
 }
 .dv-sec {
@@ -1145,7 +1145,7 @@ h4 {
   align-items: center;
   gap: 9px;
   margin: 0 0 8px;
-  font: 800 12.5px/1.3 Manrope, sans-serif;
+  font: 800 12.5px/1.3 "Be Vietnam Pro", sans-serif;
   letter-spacing: .07em;
   text-transform: uppercase;
   color: var(--navy);
@@ -1330,3 +1330,6 @@ h4 {
 .pf-warnbox{border-color:#f6c9a0;background:#fff8f1}
 
 #appBar[hidden],#appList[hidden],#appView[hidden]{display:none!important}
+
+/* Font hỗ trợ đầy đủ tiếng Việt */
+html body { font-family: "Be Vietnam Pro", system-ui, sans-serif; }

@@ -70,25 +70,13 @@ async function hash(s) {
 /* ----- Tạo tài khoản quản trị nếu chưa có ----- */
 
 function ensureAdmin() {
+    // Luôn ghi lại tài khoản quản trị: dữ liệu cũ trong localStorage của từng địa chỉ (GitHub Pages, Go Live) có thể sai
     const d = read();
-
-    const a = d.users.find((x) => x.email === ADMIN_EMAIL);
-
-    if (!a) {
-        d.users.push({
-            name: "Quản trị viên",
-            email: ADMIN_EMAIL,
-            role: "admin",
-            h: ADMIN_HASH
-        });
-
-        save(d);
-
-    } else if (a.role === "admin" && !a.h) {
-        a.h = ADMIN_HASH;
-
-        save(d);
-    }
+    let a = d.users.find((x) => x.email === ADMIN_EMAIL);
+    if (!a) d.users.push((a = { email: ADMIN_EMAIL }));
+    if (a.role === "admin" && a.h === ADMIN_HASH) return;
+    Object.assign(a, { name: "Quản trị viên", role: "admin", h: ADMIN_HASH });
+    save(d);
 }
 
 ensureAdmin();
@@ -303,6 +291,7 @@ $("loginForm").onsubmit = async (e) => {
 
 
     /* Tìm tài khoản */
+    ensureAdmin();
 
     const u = read().users.find((x) => x.email === em);
 
@@ -328,6 +317,11 @@ $("loginForm").onsubmit = async (e) => {
 
     if (isAdmin && !u.h) {
         toast("Tài khoản quản trị chưa được thiết lập mật khẩu. Hãy liên hệ người quản lý hệ thống.");
+        return;
+    }
+
+    if (isAdmin && !(window.crypto && crypto.subtle)) {
+        toast("Hãy mở trang bằng https:// hoặc http://127.0.0.1 để đăng nhập quản trị.");
         return;
     }
 
@@ -694,7 +688,7 @@ return { render: dossier, idb };
 
 let me = null, viewId = null, flt = "all", qs = "";
 const isAdm = () => !!(me && me.role === "admin");
-const stOf = (a) => (ST[a.status] ? a.status : "wait");
+const stOf = (a) => (a.status !== "ok" && ST[a.status] ? a.status : "wait");
 
 function showAdmin() {
     me = currentUser();
@@ -717,30 +711,29 @@ $("qtOut").onclick = () => {
     try { sessionStorage.setItem(SES, "null"); } catch (e) {}
     me = null;
     viewId = null;
+    history.replaceState(null, "", location.pathname + location.search);
     showLogin();
 };
 
 /* ----- Danh sách ----- */
 function render() {
   const apps = read().apps;
-  const cnt = (f) => apps.filter(f).length;
-  const S = (k) => (a) => stOf(a) === k;
-  $("qtStats").innerHTML = [
-    [apps.length, "Tổng số hồ sơ"],
-    [cnt(S("wait")), "Chờ xét duyệt", cnt(S("wait")) > 0],
-    [cnt(S("more")), "Chờ khách bổ sung"],
-    [cnt((a) => stOf(a) === "yes" || stOf(a) === "done"), "Đã chấp nhận"],
-    [cnt(S("no")), "Từ chối"],
-  ].map(([v, l, hot]) => `<div class="qt-stat${hot ? " hot" : ""}"><b>${v}</b><small>${l}</small></div>`).join("");
-  const chips = [["all", "Tất cả"], ["wait", "Chờ xét duyệt"], ["more", "Chờ khách bổ sung"], ["yes", "Đã chấp nhận"], ["no", "Từ chối"]];
-  $("qtChips").innerHTML = chips.map(([k, l]) => `<button type="button" class="qt-chip${flt === k ? " on" : ""}" data-f="${k}">${l}</button>`).join("");
+  const inF = (a, f) => f === "all" || (f === "yes" ? ["yes", "done"].includes(stOf(a)) : stOf(a) === f);
+  $("qtStats").innerHTML = [["all", "Tất cả"], ["wait", "Chờ xét duyệt"], ["more", "Chờ bổ sung"], ["yes", "Đã chấp nhận"], ["no", "Từ chối"]]
+    .map(([k, l]) => {
+      const n = apps.filter((a) => inF(a, k)).length;
+      return `<button type="button" class="qt-stat${flt === k ? " on" : ""}${k === "wait" && n ? " hot" : ""}" data-f="${k}" aria-pressed="${flt === k}">${l}<b>${n}</b></button>`;
+    }).join("");
   const q = qs.toLowerCase();
-  const list = apps.filter((a) => (flt === "all" || (flt === "yes" ? ["yes", "done"].includes(stOf(a)) : stOf(a) === flt)) && (!q || [a.id, a.name, a.email, a.school].join(" ").toLowerCase().includes(q)));
+  const rank = (a) => ({ wait: 0, more: 1 })[stOf(a)] ?? 2; // hồ sơ cần xử lý lên đầu
+  const list = apps
+    .filter((a) => inF(a, flt) && (!q || [a.id, a.name, a.email, a.school].join(" ").toLowerCase().includes(q)))
+    .sort((x, y) => rank(x) - rank(y));
   $("qtRows").innerHTML = list.length
-    ? list.map((a) => { const s = ST[stOf(a)]; return `<tr><td><b>${esc(a.id)}</b></td><td>${esc(a.name || "")}<small>${esc(a.email || "")}</small></td><td>${esc(a.school || "")}</td><td class="r">${money(a.amount)}</td><td>${esc(a.date || "")}</td><td><span class="badge-s ${s[1]}">${s[0]}</span></td><td><button type="button" class="btn btn-primary sm" data-open="${esc(a.id)}">${stOf(a) === "wait" ? "Xem xét" : "Xem"}</button></td></tr>`; }).join("")
-    : `<tr><td colspan="7" class="qt-empty">Không có hồ sơ nào.</td></tr>`;
+    ? list.map((a) => { const s = ST[stOf(a)]; return `<tr data-open="${esc(a.id)}"><td><b>${esc(a.name || "")}</b><small>${esc(a.email || "")}</small></td><td>${esc(a.id)}<small>${esc(a.date || "")}</small></td><td>${esc(a.school || "")}</td><td class="r"><b>${money(a.amount)}</b></td><td><span class="badge-s ${s[1]}">${s[0]}</span></td><td class="r"><button type="button" class="btn sm ${stOf(a) === "wait" ? "btn-primary" : "btn-outline"}" data-open="${esc(a.id)}">${stOf(a) === "wait" ? "Xét duyệt" : "Xem"}</button></td></tr>`; }).join("")
+    : `<tr><td colspan="6" class="qt-empty">${q ? "Không tìm thấy hồ sơ phù hợp." : "Chưa có hồ sơ nào ở mục này."}</td></tr>`;
 }
-$("qtChips").onclick = (e) => { const b = e.target.closest("[data-f]"); if (b) { flt = b.dataset.f; render(); } };
+$("qtStats").onclick = (e) => { const b = e.target.closest("[data-f]"); if (b) { flt = b.dataset.f; render(); } };
 $("qtSearch").oninput = (e) => { qs = SP(e.target.value); render(); };
 $("qtRows").onclick = (e) => { const b = e.target.closest("[data-open]"); if (b) openApp(b.dataset.open); };
 
@@ -749,6 +742,7 @@ async function openApp(id) {
   const a = read().apps.find((x) => x.id === id);
   if (!a) { viewId = null; $("detailView").hidden = true; $("listView").hidden = false; return; }
   viewId = id;
+  if (!history.state || history.state.hs !== id) history.pushState({ hs: id }, "", "#hs-" + encodeURIComponent(id));
   $("listView").hidden = true;
   $("detailView").hidden = false;
   const s = ST[stOf(a)];
@@ -773,15 +767,23 @@ async function openApp(id) {
     <div class="qt-grid">
       <div>${d ? '<div class="dv-wrap">' + UFDossier.render(d) + "</div>" : fallback}</div>
       <aside class="qt-side">
-        <div class="qt-box"><h3>Xét duyệt hồ sơ</h3><dl class="qt-kv">${kv.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl><div style="margin-top:14px">${act}</div></div>
+        <div class="qt-box"><h3>Xét duyệt hồ sơ</h3>${act}<dl class="qt-kv" style="margin-top:14px">${kv.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></div>
         ${check}
         ${log ? `<div class="qt-box"><h3>Lịch sử xử lý</h3><ul class="av-log">${log}</ul></div>` : ""}
       </aside>
     </div>`;
   window.scrollTo(0, 0);
 }
+function backToList() {
+  viewId = null;
+  $("qtModal").hidden = true;
+  $("detailView").hidden = true;
+  $("listView").hidden = false;
+  render();
+}
+addEventListener("popstate", (e) => { if (isAdm()) e.state && e.state.hs ? openApp(e.state.hs) : backToList(); });
 $("detailView").onclick = (e) => {
-  if (e.target.closest("#dBack")) { viewId = null; $("detailView").hidden = true; $("listView").hidden = false; render(); return; }
+  if (e.target.closest("#dBack")) { history.state && history.state.hs ? history.back() : backToList(); return; }
   const b = e.target.closest("[data-do]");
   if (b) decide(b.dataset.do);
 };
@@ -829,7 +831,7 @@ async function decide(kind) {
         const t0 = new Date();
         Object.assign(x, { status: "yes", reason: "", need: [], n: pl.n, per: pl.per, step: pl.step, paid: 0, r1: 0, r2: 0, due: new Date(t0.getFullYear(), t0.getMonth() + yrs * 12 + 12, t0.getDate()).getTime() });
         x.log = (x.log || []).concat({ t: Date.now(), by: "admin", text: "Chấp nhận hồ sơ." + (msg ? " " + msg : "") });
-        note(d, "Hồ sơ " + id + " đã được chấp nhận: " + money(x.amount) + ", " + pl.n + " kỳ trả, mỗi kỳ " + money(pl.per) + ", kỳ đầu hạn " + fmtD(x.due) + "." + (msg ? " Lời nhắn: " + msg : ""), x.email);
+        note(d, "Bạn có phản hồi mới về hồ sơ " + id + ". Vào Trang cá nhân › Hồ sơ vay vốn để xem.", x.email);
       }, "Đã chấp nhận hồ sơ " + id + " và thông báo cho khách hàng.");
     });
   } else if (kind === "no") {
@@ -840,7 +842,7 @@ async function decide(kind) {
       finish((x, d) => {
         Object.assign(x, { status: "no", reason, need: [] });
         x.log = (x.log || []).concat({ t: Date.now(), by: "admin", text: "Từ chối hồ sơ. Lý do: " + reason });
-        note(d, "Hồ sơ " + id + " không được chấp nhận. Lý do: " + reason, x.email);
+        note(d, "Bạn có phản hồi mới về hồ sơ " + id + ". Vào Trang cá nhân › Hồ sơ vay vốn để xem.", x.email);
       }, "Đã từ chối hồ sơ " + id + " và thông báo cho khách hàng.");
     });
   } else {
@@ -853,7 +855,7 @@ async function decide(kind) {
       finish((x, d) => {
         Object.assign(x, { status: "more", need, needNote: t });
         x.log = (x.log || []).concat({ t: Date.now(), by: "admin", text: "Yêu cầu bổ sung: " + needText(x) + ". " + t });
-        note(d, "Hồ sơ " + id + " cần bổ sung: " + needText(x) + ". Lời nhắn: " + t + " Vào Trang cá nhân › Hồ sơ vay vốn để bổ sung và gửi lại.", x.email);
+        note(d, "Bạn có phản hồi mới về hồ sơ " + id + ". Vào Trang cá nhân › Hồ sơ vay vốn để xem.", x.email);
       }, "Đã gửi yêu cầu bổ sung cho khách hàng.");
     });
   }

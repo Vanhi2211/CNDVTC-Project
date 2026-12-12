@@ -204,6 +204,12 @@ function render() {
       <a class="btn btn-primary" href="${mine.length ? "index.html#simulator" : "dangkivayvon.html"}">${mine.length ? "Mô phỏng khoản vay" : "Đăng ký vay vốn"}</a></div>`;
   }
   const notes = d.notes.filter((x) => x.u === user.email).slice(0, 6);
+  const fb = (x) => {
+    const m = /^(?:Hồ sơ|Bạn có phản hồi mới về hồ sơ) (\S+?)(?:\.| đã được chấp nhận| không được chấp nhận| cần bổ sung)/.exec(x.t);
+    return m
+      ? `Bạn có phản hồi mới về hồ sơ ${esc(m[1])}. <button type="button" class="pf-link" data-view="${esc(m[1])}">Xem</button>`
+      : esc(x.t);
+  };
   const wait = mine.filter((a) => a.status === "wait" || a.status === "ok");
   const pend = wait.length
     ? `<div class="pf-box"><h2 class="h3">Hồ sơ đang chờ xét duyệt</h2>
@@ -222,7 +228,7 @@ function render() {
     pend +
     `<div class="pf-box"><h2 class="h3">Thông báo gần đây</h2>` +
     (notes.length
-      ? `<ul class="pf-notes">${notes.map((x) => `<li>${esc(x.t)}<small>${esc(x.d)}</small></li>`).join("")}</ul>`
+      ? `<ul class="pf-notes">${notes.map((x) => `<li>${fb(x)}<small>${esc(x.d)}</small></li>`).join("")}</ul>`
       : '<p class="pf-empty">Chưa có thông báo nào.</p>') +
     "</div>";
   /* vay vốn */
@@ -725,7 +731,7 @@ const flag = (a) =>
   a.status === "more"
     ? `<p class="pf-flag warn">Cần bổ sung: ${esc(needText(a))}</p>`
     : a.status === "no" && a.reason
-      ? `<p class="pf-flag bad">Lý do từ chối: ${esc(a.reason)}</p>`
+      ? `<p class="pf-flag bad">Bạn có phản hồi về hồ sơ này. Bấm “Xem hồ sơ” để đọc.</p>`
       : "";
 
 /* ===== Khởi động ===== */
