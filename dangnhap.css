@@ -781,3 +781,20 @@ body.is-admin main { padding: 16px 16px 40px; }
   #adminPanel .qt-grid { grid-template-columns: 1fr; }
   #adminPanel .qt-side { max-height: none; }
 }
+
+/* ===== Header riêng cho quản trị (thay header/footer của khách, dù hd_ft.js chèn kiểu nào) ===== */
+body.is-admin > *:not(main):not(#adminHeader):not(.toast):not(script) { display: none !important; }
+body.is-admin { padding-top: 0 !important; }
+.ad-head { position: sticky; top: 0; z-index: 40; background: var(--navy); color: #fff; font-size: 13px; }
+.ad-head .ad-in { max-width: 1232px; margin: 0 auto; padding: 8px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; }
+.ad-head .ad-brand { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+.ad-head .ad-brand i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--green); font-style: normal; font-weight: 800; }
+.ad-head .ad-brand span { padding: 2px 8px; border-radius: 99px; background: #ffffff22; font-size: 11px; }
+.ad-head nav { display: flex; flex: 1; gap: 4px; }
+.ad-head nav a, .ad-head button { padding: 7px 11px; border: 0; border-radius: 8px; background: transparent; color: #fff; font: 600 12.5px "Be Vietnam Pro", sans-serif; cursor: pointer; white-space: nowrap; }
+.ad-head nav .on, .ad-head nav a:hover, .ad-head button:hover { background: #ffffff1f; }
+.ad-head .ad-user { display: flex; align-items: center; gap: 10px; }
+.ad-head .ad-user button { border: 1px solid #ffffff55; }
+#adminPanel .qt-side { top: 60px; max-height: calc(100vh - 72px); }
+@media (max-width: 960px) { #adminPanel .qt-side { max-height: none; } }
+@media (max-width: 600px) { .ad-head { position: static; } #qtMail { display: none; } }

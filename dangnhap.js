@@ -696,6 +696,7 @@ function showAdmin() {
     $("loginForm").hidden = true;
     $("adminPanel").hidden = false;
     document.body.classList.add("is-admin");
+    $("adminHeader").hidden = false;
     $("qtMail").textContent = me.email;
     viewId = null;
     $("detailView").hidden = true;
@@ -709,11 +710,9 @@ function showLogin() {
 }
 $("qtOut").onclick = () => {
     try { sessionStorage.setItem(SES, "null"); } catch (e) {}
-    me = null;
-    viewId = null;
-    history.replaceState(null, "", location.pathname + location.search);
-    showLogin();
+    location.replace(location.pathname); // tải lại để header trở về của khách
 };
+$("adList").onclick = () => { if (viewId) history.state && history.state.hs ? history.back() : backToList(); };
 
 /* ----- Danh sách ----- */
 function render() {

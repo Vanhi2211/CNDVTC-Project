@@ -15,6 +15,17 @@
 <body>
     <div id="site-header"></div>
 
+    <header class="ad-head" id="adminHeader" hidden>
+        <div class="ad-in">
+            <div class="ad-brand"><i>U</i><b>UniFund</b><span>Quản trị</span></div>
+            <nav>
+                <button type="button" class="on" id="adList">Hồ sơ vay vốn</button>
+                <a href="index.html" target="_blank" rel="noopener">Trang chủ ↗</a>
+            </nav>
+            <div class="ad-user"><span id="qtMail"></span><button type="button" id="qtOut">Đăng xuất</button></div>
+        </div>
+    </header>
+
     <main>
         <form class="card flat auth" id="loginForm" novalidate>
             <h1>Đăng nhập</h1>
@@ -65,10 +76,6 @@
         </form>
 
         <section id="adminPanel" hidden>
-            <div class="qt-bar">
-                <div class="qt-bar-l"><i>U</i><div><b>Quản trị hồ sơ vay vốn</b><small>Xét duyệt · yêu cầu bổ sung · từ chối</small></div></div>
-                <div class="qt-user"><span id="qtMail"></span><a class="btn btn-outline" href="index.html">Xem trang web</a><button type="button" class="btn btn-outline" id="qtOut">Đăng xuất</button></div>
-            </div>
 <div id="listView">
           <div class="qt-head">
             <h1>Hồ sơ vay vốn</h1>
