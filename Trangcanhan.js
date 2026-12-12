@@ -731,7 +731,7 @@ const flag = (a) =>
 /* ===== Khởi động ===== */
 function start() {
   if (user && user.role === "admin") {
-    location.replace("quantri.html"); // tài khoản quản trị dùng trang quản trị
+    location.replace("dangnhap.html"); // tài khoản quản trị dùng bảng xét duyệt ở trang đăng nhập
     return;
   }
   $("gate").hidden = !!user;
