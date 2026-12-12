@@ -81,17 +81,19 @@
 
         <!-- Tab 2: Hồ sơ vay vốn -->
         <section class="pf-panel" id="t-apps" role="tabpanel" hidden>
-          <div class="pf-bar-top">
+          <div class="pf-bar-top" id="appBar">
             <h2 class="h3">Hồ sơ vay vốn của bạn</h2>
             <select id="filter" aria-label="Lọc hồ sơ theo trạng thái">
               <option value="all">Tất cả trạng thái</option>
               <option value="wait">Chờ xét duyệt</option>
+              <option value="more">Cần bổ sung</option>
               <option value="yes">Được chấp nhận</option>
               <option value="done">Đã tất toán</option>
               <option value="no">Không được chấp nhận</option>
             </select>
           </div>
           <div id="appList"></div>
+          <div id="appView" hidden></div>
         </section>
 
         <!-- Tab 3: Thông tin cá nhân + Đổi mật khẩu -->
@@ -114,7 +116,13 @@
               </div>
               <div class="field">
                 <label for="pDob">Ngày sinh</label>
-                <input id="pDob" type="date" autocomplete="bday" />
+                <input
+                  id="pDob"
+                  inputmode="numeric"
+                  maxlength="10"
+                  autocomplete="off"
+                  placeholder="dd/mm/yyyy"
+                />
               </div>
               <div class="field">
                 <label for="pGender">Giới tính</label>
@@ -151,7 +159,13 @@
               </div>
               <div class="field">
                 <label for="pCccdDate">Ngày cấp CCCD</label>
-                <input id="pCccdDate" type="date" />
+                <input
+                  id="pCccdDate"
+                  inputmode="numeric"
+                  maxlength="10"
+                  autocomplete="off"
+                  placeholder="dd/mm/yyyy"
+                />
               </div>
               <div class="field">
                 <label for="pCccdPlace">Nơi cấp CCCD</label>

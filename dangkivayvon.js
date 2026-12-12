@@ -3212,7 +3212,7 @@ const V = {
   },
   mssv(v) {
     v = String(v).trim();
-    if (!v) return "Hãy nhập mã sinh viên.";
+    if (!v) return ""; /* không bắt buộc */
     if (!/^[A-Za-z0-9]{6,15}$/.test(v))
       return "Mã sinh viên gồm 6–15 chữ cái không dấu hoặc chữ số, không có dấu cách và ký tự đặc biệt.";
     if (!/\d/.test(v) || /^(.)\1+$/.test(v))
@@ -3813,23 +3813,31 @@ V.addr = (v) => {
         ? "Địa chỉ chỉ gồm chữ, số và các dấu - , . ; / ( ), ghi rõ thôn/xã (phường)/huyện (quận)/tỉnh."
         : "";
 };
+const realDate = (iso) => {
+  const [y, m, d] = iso.split("-").map(Number);
+  const t = new Date(y, m - 1, d);
+  return t.getMonth() === m - 1 && t.getDate() === d;
+};
 V.issued = (v) => {
-  const e = V.dob(v.length ? "2000-01-01" : "");
-  if (!v) return "Hãy chọn ngày cấp CCCD.";
-  const d = new Date(v);
-  return isNaN(d) || d > new Date()
-    ? "Ngày cấp không hợp lệ."
-    : d < new Date("2016-01-01")
-      ? "Ngày cấp CCCD phải từ 01/01/2016."
-      : dmyToIso($("fDob").value) &&
-          d <
-            new Date(dmyToIso($("fDob").value)).setFullYear(
-              new Date(dmyToIso($("fDob").value)).getFullYear() + 14,
-            )
-        ? "Ngày cấp phải sau sinh nhật 14 tuổi."
-        : "";
+  v = v.trim();
+  if (!v) return "Hãy nhập ngày cấp CCCD.";
+  const iso = /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : dmyToIso(v);
+  if (!iso || !realDate(iso))
+    return "Nhập ngày cấp theo dạng dd/mm/yyyy (ví dụ: 15/03/2021).";
+  const d = new Date(iso);
+  if (d > new Date()) return "Ngày cấp không được ở tương lai.";
+  if (d < new Date("2016-01-01")) return "Ngày cấp CCCD phải từ 01/01/2016.";
+  const b = dmyToIso($("fDob").value);
+  if (b && realDate(b)) {
+    const m = new Date(b);
+    m.setFullYear(m.getFullYear() + 14);
+    if (d < m) return "Ngày cấp phải sau sinh nhật 14 tuổi.";
+  }
+  return "";
 };
 V.issuer = (v) => V.text(v, "nơi cấp", 3, 80);
+/* Mức vay tối đa/tháng/HSSV: 4 triệu đến hết 31/12/2026; từ 01/01/2027 là 8 triệu (QĐ 50/2026/QĐ-TTg) */
+const CAP_M = Date.now() >= new Date(2027, 0, 1) ? 8e6 : 4e6;
 const rg = (p, t) => (t === 0 ? p[2] : t === 2 ? p[3] : (p[2] + p[3]) / 2);
 function lookup() {
   const v = $("fSchool").value.trim();
@@ -3905,7 +3913,7 @@ function lookup() {
     return;
   }
   const total = T * Y;
-  const cap2 = 4e6 * 12 * Y;
+  const cap2 = CAP_M * 12 * Y;
   const max = Math.min(total, cap2);
   const gap = total - max;
   cur.calc = { T, Y, need: total, cap: cap2, max, gap, total };
@@ -3919,13 +3927,14 @@ function lookup() {
   $("rBar").style.width = Math.min(100, (max / total) * 100) + "%";
   $("rMaxNote").textContent =
     gap > 0
-      ? "Tổng học phí vượt mức trần 4.000.000 ₫/tháng nên hạn mức giữ ở mức trần " +
+      ? "Tổng học phí vượt mức trần " + money(CAP_M) + "/tháng nên hạn mức giữ ở mức trần " +
         money(cap2) +
         ". Phần còn thiếu " +
         money(gap) +
         " bạn cần tự trang trải."
       : "Hạn mức bằng tổng học phí dự kiến trong " + Y + " năm còn lại.";
-  [Math.min(Math.round(total * 0.6), cap2), max, total].forEach((x, i) => {
+  /* Thận trọng = 60% nhu cầu; Cân bằng = mức vay tối đa; Nhu cầu tối đa = toàn bộ nhu cầu (có thể vượt hạn mức) */
+  [Math.max(Math.min(Math.round(total * 0.6), max), Math.min(1e6, max)), max, total].forEach((x, i) => {
     $("rScn" + i).textContent = money(x);
     $("rScn" + i).dataset.v = x;
   });
@@ -3965,9 +3974,12 @@ $("fAmount").oninput = () => {
 Q(".scn").forEach(
   (b) =>
     (b.onclick = () => {
-      const v = +$(b.dataset.t).dataset.v;
-      if (!v) return;
-      $("fAmount").value = Math.floor(v / 1e5) * 1e5;
+      const v0 = +$(b.dataset.t).dataset.v;
+      if (!v0 || !cur.calc) return;
+      const v = Math.min(v0, cur.calc.max);
+      $("fAmount").value = v;
+      $("amtHint").textContent =
+        v < v0 ? "Nhu cầu vượt hạn mức nên chỉ điền mức tối đa " + money(v) + "." : "";
       touched = true;
       Q(".scn").forEach((x) => x.classList.toggle("on", x === b));
       refresh();
@@ -3984,7 +3996,15 @@ Q(".scn").forEach(
     },
   ],
   ["fId", V.cccd, { clean: (v) => v.replace(/\D/g, "").slice(0, 12) }],
-  ["fIssued", V.issued, { dep: ["fDob"] }],
+  [
+    "fIssued",
+    V.issued,
+    {
+      dep: ["fDob"],
+      clean: (v) => ($("fIssued").selectionStart === v.length ? dmyMask(v) : v.replace(/[^\d/]/g, "")),
+      fmt: (v) => (dmyToIso(v) ? isoToDmy(dmyToIso(v)) : v),
+    },
+  ],
   ["fIssuer", V.issuer, { fmt: SP }],
   ["fAddr", V.addr, { fmt: SP }],
   [
@@ -4006,12 +4026,14 @@ Q(".scn").forEach(
   ["fAward", V.award, { fmt: SP }],
 ].forEach((a) => bindV(a[0], a[1], a[2]));
 (() => {
-  const t = new Date();
-  const iso = (d) =>
-    new Date(d.getTime() - d.getTimezoneOffset() * 6e4)
-      .toISOString()
-      .slice(0, 10);
-  $("fIssued").max = iso(t);
+  const m = money(CAP_M);
+  const note =
+    CAP_M < 8e6
+      ? " Từ 01/01/2027 mức trần tăng lên 8.000.000 ₫/tháng (Quyết định 50/2026/QĐ-TTg)."
+      : " Theo Quyết định 50/2026/QĐ-TTg (hiệu lực từ 01/01/2027).";
+  $("capFormula").textContent = m + " × 12 tháng × số năm";
+  $("capNote").textContent = "Hạn mức = số nhỏ hơn giữa tổng học phí và " + m + " × 12 tháng × số năm còn lại." + note + " Hạn mức cuối cùng do ngân hàng quyết định.";
+  $("capTerm").textContent = m.replace(" ₫", "") + " đồng/tháng/sinh viên" + (CAP_M < 8e6 ? " (tăng lên 8.000.000 đồng/tháng từ 01/01/2027)" : "");
 })();
 lookup();
 /* ----- Chữ ký điện tử: chỉ nhận chữ ký vẽ bằng tay, hiện ra khi hồ sơ đã đủ thông tin ----- */
@@ -4038,7 +4060,7 @@ function complete() {
   if (!IDS.every((id) => $(id).closest("[hidden]") || !FV[id]($(id).value)))
     return false;
   return (
-    SL.every(([id]) => IMG[id]) &&
+    SL.every(([id]) => id === "cardFile" || IMG[id]) &&
     (eligible() || none()) &&
     (eligible() ? PRF.proofFile : PRF.hardFile).length > 0 &&
     $("fTerms").checked
@@ -4292,7 +4314,7 @@ function fillProfile() {
   const map = {
     fDob: isoToDmy(u.dob),
     fId: u.cccd,
-    fIssued: u.cccdDate,
+    fIssued: isoToDmy(u.cccdDate),
     fIssuer: u.cccdPlace,
     fAddr: u.address,
     fPhone: u.phone,
@@ -4464,8 +4486,7 @@ function dossier(d) {
       <p>
         Tôi đề nghị Ngân hàng Chính sách xã hội cho vay số tiền <b>${num(d.amount)} đồng</b>
         (bằng chữ: <b>${esc(amountWords)} đồng chẵn</b>) để chi trả học phí, chi phí học tập và
-        sinh hoạt phí khi theo học tại <b>${esc(d.school)}</b>, ngành <b>${esc(d.major)}</b>
-        (mã sinh viên <b>${esc(d.mssv)}</b>). Tổng nhu cầu vốn <b>${num(d.total)} đồng</b>, trong đó
+        sinh hoạt phí khi theo học tại <b>${esc(d.school)}</b>, ngành <b>${esc(d.major)}</b>${d.mssv ? ` (mã sinh viên <b>${esc(d.mssv)}</b>)` : ""}. Tổng nhu cầu vốn <b>${num(d.total)} đồng</b>, trong đó
         vốn tự có <b>${num(own)} đồng</b> và vốn vay <b>${num(d.amount)} đồng</b>. Thời hạn xin vay
         <b>${d.maxTerm} tháng</b>, kỳ hạn trả nợ <b>${per}</b>, hạn trả nợ cuối cùng dự kiến ngày
         <b>${dmy(due)}</b>.
@@ -4475,10 +4496,6 @@ function dossier(d) {
         tôi hoàn toàn chịu trách nhiệm trước pháp luật.
       </p>
       <div class="dv-sign">
-        <div>
-          <b>Xác nhận của UBND cấp xã</b>
-          <small>(nếu có – ký tên, đóng dấu)</small>
-        </div>
         <div>
           <b>Người vay</b>
           <small>Ký điện tử lúc ${when}</small>
@@ -4516,7 +4533,7 @@ $("applyForm").onsubmit = async (e) => {
     toast("Vui lòng sửa các ô được đánh dấu đỏ trước khi tiếp tục.");
     return;
   }
-  const miss = SL.find(([id]) => !IMG[id]);
+  const miss = SL.find(([id]) => id !== "cardFile" && !IMG[id]);
   if (miss) {
     toast("Hãy tải " + miss[1] + " đúng định dạng ảnh.");
     return;
@@ -4564,7 +4581,7 @@ $("applyForm").onsubmit = async (e) => {
       name: $("fName").value,
       dob: dmyToIso($("fDob").value),
       cccd: $("fId").value,
-      issued: $("fIssued").value,
+      issued: dmyToIso($("fIssued").value),
       issuer: $("fIssuer").value,
       addr: $("fAddr").value,
       phone: $("fPhone").value,
@@ -4590,7 +4607,7 @@ $("applyForm").onsubmit = async (e) => {
       photo: await du(IMG.photoFile.f, 900, 0.9, 0.75),
       idF: await du(IMG.idFile.f, 1400, 0.82),
       idB: await du(IMG.idBackFile.f, 1400, 0.82),
-      card: await du(IMG.cardFile.f, 1400, 0.82),
+      card: IMG.cardFile ? await du(IMG.cardFile.f, 1400, 0.82) : "",
       proofs: (yes ? PRF.proofFile : PRF.hardFile).map((x) => ({
         name: x.f.name,
         size: x.f.size,
@@ -5191,8 +5208,8 @@ const OF = {
    mới */
 function ocrWipe(id) {
   (OF[id] || []).forEach(([, , fid, soft]) => {
-    if (soft) return;
     const el = $(fid);
+    if (soft || (id === "cardFile" && el.value && !el.dataset.ocr)) return;
     el.value = "";
     delete el.dataset.ocr;
     delete el.dataset.seen;
@@ -5211,7 +5228,7 @@ function ocrClear(id) {
 /* ghi giá trị đọc được vào form; soft=1: chỉ điền khi ô còn trống (trả -1 nếu khác giá trị đang có)
  */
 function ocrPut(fid, v, soft) {
-  if (fid === "fDob") v = isoToDmy(v);
+  if (fid === "fDob" || fid === "fIssued") v = isoToDmy(v);
   const el = $(fid);
   const cur2 = el.value.trim();
   if (!v) return 0;
@@ -5233,6 +5250,7 @@ function ocrApply(id, o) {
       if (o[k] && ocrPut(fid, o[k], 1) < 0) diff = 1;
       return;
     }
+    if (id === "cardFile" && $(fid).value && !$(fid).dataset.ocr) return;
     m++;
     if (ocrPut(fid, o[k]) > 0) n++;
   });
@@ -5312,9 +5330,11 @@ function ocrRun(id) {
           "/" +
           m +
           " mục từ ảnh, hãy đối chiếu lại."
-        : " · OCR: ⚠ chưa đọc được thông tin nào, hãy chụp rõ nét hơn hoặc nhập tay.") +
+        : !m
+          ? " · OCR: giữ nguyên thông tin bạn đã tự điền."
+          : " · OCR: ⚠ chưa đọc được thông tin nào, hãy chụp rõ nét hơn hoặc nhập tay.") +
       (diff ? " ⚠ Họ tên/ngày sinh trên thẻ khác thông tin đã nhập." : "");
-    st.classList.toggle("bad", !n);
+    st.classList.toggle("bad", !n && !!m);
     refresh();
   }).catch((e) => console.error(e));
 }

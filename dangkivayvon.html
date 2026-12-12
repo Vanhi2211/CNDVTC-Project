@@ -31,8 +31,8 @@
         <div class="page-head">
           <div class="eyebrow"><span class="pulse"></span> HỒ SƠ VAY VỐN</div>
           <h2>Đăng ký hồ sơ vay vốn</h2>
-          <p>Tải đúng loại file theo yêu cầu ở từng ô: ảnh (JPG, PNG…) cho CCCD, thẻ sinh viên, ảnh
-            3×4 và file PDF cho minh chứng. Chọn trường để xem học phí theo dữ liệu năm học
+          <p>Tải đúng loại file theo yêu cầu ở từng ô: ảnh (JPG, PNG…) cho CCCD, ảnh
+            3×4, thẻ sinh viên (nếu có) và file PDF cho minh chứng. Chọn trường để xem học phí theo dữ liệu năm học
             2026–2027 và hạn mức vay tối đa. Hoàn tất thông tin, ký tên điện tử rồi xem lại hồ sơ
             dưới dạng một bản hồ sơ tổng hợp có ảnh 3×4 trước khi nộp.</p>
         </div>
@@ -68,14 +68,14 @@
                 </div>
               </div>
               <div class="upload-box field">
-                <label for="cardFile">Ảnh thẻ sinh viên</label>
+                <label for="cardFile">Ảnh thẻ sinh viên </label>
                 <input
                   id="cardFile"
                   type="file"
                   accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
                 />
                 <p class="fmt">Chỉ nhận ảnh JPG, JPEG, PNG hoặc WEBP · tối đa 10 MB · chụp rõ nét,
-                  đủ 4 góc, không bị che.</p>
+                  đủ 4 góc, không bị che. Chưa có thẻ thì bỏ qua và tự điền thông tin bên dưới.</p>
                 <img class="preview" id="cardPrev" alt="Ảnh thẻ sinh viên đã tải lên" hidden />
                 <div class="ocr-status" id="cardStatus" aria-live="polite">
                 </div>
@@ -162,18 +162,25 @@
                 <p class="fmt">Email của tài khoản đang đăng nhập, không thể thay đổi.</p>
               </div>
               <div class="field">
-                <label>Mã sinh viên</label>
+                <label for="fMssv">Mã sinh viên </label>
                 <input
                   id="fMssv"
-                  required
                   maxlength="15"
                   autocomplete="off"
-                  placeholder="Ví dụ: 20201234"
+                  placeholder="Ví dụ : 27a1111111"
                 />
               </div>
               <div class="field">
                 <label for="fIssued">Ngày cấp CCCD</label>
-                <input id="fIssued" type="date" required />
+                <input
+                  id="fIssued"
+                  type="text"
+                  inputmode="numeric"
+                  maxlength="10"
+                  autocomplete="off"
+                  placeholder="dd/mm/yyyy"
+                  required
+                />
               </div>
               <div class="field">
                 <label for="fIssuer">Nơi cấp CCCD</label>
@@ -293,7 +300,7 @@
                   <div class="tile">
                     <small>Mức trần theo quy định</small>
                     <b id="rSource">—</b>
-                    <small>4.000.000 ₫ × 12 tháng × số năm</small>
+                    <small id="capFormula">—</small>
                   </div>
                   <div class="tile g">
                     <small>Nhu cầu vay ước tính</small>
@@ -321,8 +328,7 @@
                 <div class="notice" style="margin-bottom:0"><b>Cách hiểu kết quả.</b> Học phí tổng hợp từ báo chí và đề án
                   tuyển sinh năm học 2026–2027, là số dự kiến và chưa đủ mọi trường; hãy đối chiếu
                   thông báo của trường.
-                  Hạn mức = số nhỏ hơn giữa tổng học phí và 4.000.000 ₫ × 12 tháng × số
-                  năm còn lại. Hạn mức cuối cùng do ngân hàng quyết định.</div>
+                  <span id="capNote"></span></div>
               </div>
             </div>
           </div>
@@ -446,7 +452,7 @@
                 <div>
                   <h4>Hạn mức và lãi suất</h4>
                   <ul>
-                    <li>Hạn mức vay tối đa: <b>4.000.000 đồng/tháng/sinh viên</b>.</li>
+                    <li>Hạn mức vay tối đa: <b id="capTerm">—</b>.</li>
                     <li>Lãi suất ưu đãi: <b>0,52%/tháng</b>, tương đương <b>6,24%/năm</b> nếu tính
                       theo lãi suất danh nghĩa.</li>
                     <li>Lãi suất nợ quá hạn: Bằng <b>130%</b> lãi suất cho vay thông thường.</li>

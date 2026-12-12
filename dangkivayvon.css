@@ -1073,9 +1073,8 @@ h2 span {
   text-align: justify;
 }
 .dv-sign {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px;
+  display: flex;
+  justify-content: flex-end;
   text-align: center;
   margin-top: 18px;
 }
@@ -1091,7 +1090,8 @@ h2 span {
   max-width: 190px;
   max-height: 70px;
 }
-.dv-sign div:first-child {
+.dv-sign div {
+  min-width: 240px;
   min-height: 120px;
 }
 .dv-figs {
@@ -1176,9 +1176,11 @@ h2 span {
     height: 112px;
   }
   .dv-kpi,
-  .dv-figs,
-  .dv-sign {
+  .dv-figs {
     grid-template-columns: 1fr;
+  }
+  .dv-sign {
+    justify-content: center;
   }
   .dv-sec th {
     width: 38%;
