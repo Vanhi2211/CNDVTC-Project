@@ -4017,7 +4017,7 @@ Q(".scn").forEach(
   ],
   ["fEmail", V.email, { fmt: lower }],
   ["fMssv", V.mssv, { fmt: (v) => v.trim().toUpperCase() }],
-  ["fMajor", (v) => V.text(v, "ngành học", 3, 80), { fmt: SP }],
+  ["fMajor", (v) => V.text(v, "ngành học", 2, 80), { fmt: SP }],
   ["fSchool", V.school, { fmt: SP }],
   ["tManual", (v) => V.int(v, "học phí 1 năm", 1e6, 5e8)],
   ["tCred", (v) => V.int(v || "30", "số tín chỉ/năm", 10, 60)],
@@ -4638,6 +4638,10 @@ $("rvBack").onclick = () => {
 $("rvSubmit").onclick = async () => {
   if (!draft || !S.user) return;
   /* Chỉ dùng FaceID: đối chiếu mặt với CCCD (từ 80% trở lên) + thao tác người thật, đạt mới được nộp */
+  if (CARD.idFile && CARD.idBackFile && CARD.idFile !== CARD.idBackFile)
+    return toast("Hai mặt CCCD không cùng một thẻ, hãy tải lại ảnh.");
+  if (document.querySelector("#applyForm .unsure"))
+    return toast("Còn ô viền vàng chưa kiểm tra, hãy quay lại đối chiếu.");
   const fid = await faceVerify(draft.idF);
   if (!fid || !draft) return;
   draft.face = fid;
@@ -5078,7 +5082,9 @@ function pB(t) {
       )
         .concat(dts(t))
         .find((x) => x >= "2016-01-01" && x <= today()) || "",
-    issuer: /hanh chinh|qlhc|trat tu xa hoi/.test(q)
+    issuer: /bo cong an|ministry of public security/.test(q) && !/cuc (truong )?(cuc )?canh sat/.test(q)
+      ? "Bộ Công an"
+      : /hanh chinh|qlhc|trat tu xa hoi/.test(q)
       ? "Cục Cảnh sát quản lý hành chính về trật tự xã hội"
       : /dang ky quan ly cu tru|du lieu quoc gia|dlqg/.test(q)
         ? "Cục Cảnh sát đăng ký, quản lý cư trú và dữ liệu quốc gia về dân cư"
@@ -5087,6 +5093,49 @@ function pB(t) {
 }
 /* Thẻ sinh viên: trường (đối chiếu danh sách SCH), MSSV, ngành; họ tên/ngày sinh chỉ để đối chiếu
  */
+/* Ngành học: CHỈ lấy từ nhãn "Ngành / Chuyên ngành / Major". Dòng "Khoa", "Khóa" không bao giờ
+   được điền vào ngành. Chữ viết tắt (CNTT, KTPM…) giữ nguyên, không dịch. */
+const MAJORS = "Công nghệ thông tin;Kỹ thuật phần mềm;Khoa học máy tính;Hệ thống thông tin;An toàn thông tin;Trí tuệ nhân tạo;Khoa học dữ liệu;Mạng máy tính và truyền thông dữ liệu;Kỹ thuật máy tính;Quản trị kinh doanh;Kinh doanh quốc tế;Kinh doanh thương mại;Thương mại điện tử;Marketing;Kế toán;Kiểm toán;Tài chính – Ngân hàng;Kinh tế;Kinh tế quốc tế;Quản trị nhân lực;Logistics và Quản lý chuỗi cung ứng;Quản trị khách sạn;Quản trị dịch vụ du lịch và lữ hành;Du lịch;Luật;Luật kinh tế;Ngôn ngữ Anh;Ngôn ngữ Trung Quốc;Ngôn ngữ Nhật;Ngôn ngữ Hàn Quốc;Đông phương học;Việt Nam học;Báo chí;Truyền thông đa phương tiện;Quan hệ công chúng;Quan hệ quốc tế;Tâm lý học;Xã hội học;Công tác xã hội;Thiết kế đồ họa;Kiến trúc;Kỹ thuật xây dựng;Quản lý xây dựng;Kỹ thuật cơ khí;Kỹ thuật cơ điện tử;Công nghệ kỹ thuật ô tô;Kỹ thuật ô tô;Kỹ thuật điện;Kỹ thuật điện tử – viễn thông;Kỹ thuật điều khiển và tự động hóa;Kỹ thuật nhiệt;Công nghệ thực phẩm;Công nghệ sinh học;Kỹ thuật hóa học;Kỹ thuật môi trường;Nông học;Thú y;Y khoa;Y đa khoa;Răng hàm mặt;Dược học;Điều dưỡng;Giáo dục tiểu học;Giáo dục mầm non;Sư phạm Toán học;Sư phạm Ngữ văn;Sư phạm Tiếng Anh".split(";");
+const lev = (a, b) => {
+  let p = [...Array(b.length + 1).keys()];
+  for (let i = 1; i <= a.length; i++) {
+    const c = [i];
+    for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1]));
+    p = c;
+  }
+  return p[b.length];
+};
+const MJ_LABEL = /(?<!\p{L})(?:n(?:g|gh)[aàáảãạ]nh|major)(?!\p{L})(?:\s*\/\s*major)?(?:\s+(?:học|hoc|đào tạo|dao tao))?(?:\s*\/\s*major)?[\s:.\-–]*/iu;
+const MJ_END = /[|;\/]|\s+(?=(?:khoa|khóa|khoá|lớp|niên khóa|niên khoá|hệ|mssv|msv|mã sv|mã số|ngày sinh|class|faculty|course)\s*:|(?:khóa|khoá|lớp)\s*\d|k\d{2}(?!\p{L}))/iu;
+function cleanMajor(v) {
+  if (/^\s*(khóa|khoá|lớp|khoa\s*:)/iu.test(v)) return "";
+  v = SP(v.split(MJ_END)[0].replace(/[^\p{L}\d \-–,.()&]/gu, " ")).replace(/^[ \-–,.]+|[ \-–,.]+$/g, "");
+  if (v === v.toUpperCase() && !/^[A-ZĐ]{2,5}$/.test(v))
+    v = cap(v.split(" ").map((w) => /^([B-DF-HJ-NP-TV-XZĐ]{2,}|IT|AI|ATTT|NNA)$/.test(w) ? w : w.toLowerCase()).join(" "));
+  /* khôi phục dấu tiếng Việt theo danh mục ngành (chỉ khi gần như trùng khớp) */
+  const q = nz(v), n = v.split(" ").length;
+  const hit = MAJORS.filter((m) => m.split(" ").length === n)
+    .map((m) => [lev(q, nz(m)), m])
+    .filter(([d]) => d <= Math.floor(q.length / 10))
+    .sort((a, b) => a[0] - b[0])[0];
+  if (hit) return hit[1];
+  return /\p{L}{2}/u.test(v) && !/\d{3}/.test(v) && v.length <= 80 ? v : "";
+}
+function pickMajor(L) {
+  const found = [];
+  L.forEach((raw, i) => {
+    const l = raw.normalize("NFC"), m = MJ_LABEL.exec(l);
+    if (!m) return;
+    let v = l.slice(m.index + m[0].length);
+    const next = (L[i + 1] || "").normalize("NFC");
+    if (v.trim().length < 2 && !/:|^\W*(khoa(?!\s+học)|khóa|khoá|lớp)/iu.test(next)) v = next;
+    v = cleanMajor(v);
+    if (v) found.push([/chuy\p{L}n\s*$/iu.test(l.slice(0, m.index)) ? 1 : 0, v]); // ưu tiên "Ngành"
+  });
+  found.sort((a, b) => a[0] - b[0]);
+  if (found.length) return { major: found[0][1] };
+  return L.some((l) => /^[^\p{L}]*khoa(?!\s+học)(?!\p{L})|khoa\s*:|faculty/iu.test(l.normalize("NFC"))) ? { khoa: "1" } : {};
+}
 function pC(t) {
   const L = OL(t);
   const q = schoolKey(abbr(t));
@@ -5133,29 +5182,7 @@ function pC(t) {
     }
   if (!o.mssv)
     o.mssv = (t.match(/\b\d{8,10}\b/g) || []).find((x) => !V.mssv(x)) || "";
-  for (const [re, n] of [
-    [/\b(chuyen nganh)\b/, 2],
-    [/\b(nganh|major)\b/, 1],
-    [/\b(khoa|faculty)\b/, 1],
-  ]) {
-    if (o.major) break;
-    L.forEach((l, i) => {
-      if (o.major || !re.test(nz(l))) return;
-      let v =
-        l.indexOf(":") >= 0
-          ? l.slice(l.indexOf(":") + 1)
-          : l.split(" ").slice(n).join(" ");
-      if (v.trim().length < 3 && L[i + 1] && L[i + 1].indexOf(":") < 0)
-        v = L[i + 1];
-      v = sent(SP(abbr(v).replace(/[^\p{L}\d \-–,.()&]/gu, " ")));
-      if (
-        !V.text(v, "ngành học", 3, 80) &&
-        /\p{L}{2}/u.test(v) &&
-        !/\d{3}/.test(v)
-      )
-        o.major = v;
-    });
-  }
+  Object.assign(o, pickMajor(L));
   o.name = pickName(
     L,
     /\b(ho va ten|ho ten|ten sinh vien|full name|student name)\b/,
@@ -5165,6 +5192,68 @@ function pC(t) {
     dts(near(L, /\b(ngay sinh|date of birth|dob)\b/)).find((x) => !V.dob(x)) ||
     "";
   return o;
+}
+/* ----- QR (chính xác nhất) + MRZ (có số kiểm tra) ----- */
+const QR_JS = "https://cdn.jsdelivr.net/npm/zxing-wasm@2.1.2/dist/iife/reader/index.js";
+const CARD = {}; // số CCCD đọc chắc chắn (QR/MRZ) của từng mặt
+const qrDate = (v) => /^\d{8}$/.test(v) ? `${v.slice(4)}-${v.slice(2, 4)}-${v.slice(0, 2)}` : "";
+function parseQR(s) {
+  const p = s.normalize("NFC").split("|");
+  if (p.length < 7 || !/^\d{12}$/.test(p[0])) return null;
+  return { id: p[0], name: p[2].trim(), dob: qrDate(p[3]), addr: p[5].trim(), issued: qrDate(p[6]) };
+}
+async function readQR(f) {
+  if (!window.ZXingWASM) await ld(QR_JS);
+  const im = await createImageBitmap(f);
+  // cả ảnh, rồi cắt từng vùng góc và phóng to (QR trên CCCD rất nhỏ)
+  for (const [x, y, w, h] of [[0,0,1,1],[.5,0,.5,.5],[0,0,.5,.5],[.5,.5,.5,.5],[0,.5,.5,.5]]) {
+    const c = document.createElement("canvas");
+    const k = Math.min(3, 1600 / (im.width * w));
+    c.width = im.width * w * k;
+    c.height = im.height * h * k;
+    const g = c.getContext("2d");
+    g.drawImage(im, im.width * x, im.height * y, im.width * w, im.height * h, 0, 0, c.width, c.height);
+    const r = await ZXingWASM.readBarcodes(g.getImageData(0, 0, c.width, c.height), { formats: ["QRCode"], tryHarder: true });
+    for (const q of r) {
+      const o = parseQR(new TextDecoder().decode(q.bytes));
+      if (o) return o;
+    }
+  }
+  return null;
+}
+const mrzCk = (s) => [...s].reduce((a, c, i) => a + (c === "<" ? 0 : parseInt(c, 36)) * [7, 3, 1][i % 3], 0) % 10;
+function parseMRZ(t) {
+  const o = {};
+  const ymd = (v, past) => (past && +v.slice(0, 2) > new Date().getFullYear() % 100 ? "19" : "20") + v.replace(/(..)(..)(..)/, "$1-$2-$3");
+  for (const l of t.split("\n").map((x) => x.replace(/\s/g, ""))) {
+    let m = l.match(/IDVNM(\d{9})(\d)(\d{12})/);
+    if (m && mrzCk(m[1]) === +m[2] && m[3].endsWith(m[1])) o.id = m[3];
+    m = l.match(/^(\d{6})(\d)[MF<](\d{6})(\d)VNM/);
+    if (m && mrzCk(m[1]) === +m[2]) o.dob = ymd(m[1], 1);
+    if (m && mrzCk(m[3]) === +m[4]) o.expiry = ymd(m[3]);
+  }
+  return o;
+}
+/* nhị phân hoá thích nghi (Sauvola): khử hoa văn nền và bóng đổ */
+function binarize(c) {
+  const x = c.getContext("2d"), W = c.width, H = c.height, g = x.getImageData(0, 0, W, H), p = g.data;
+  const S = new Float64Array((W + 1) * (H + 1)), T = new Float64Array(S.length), R = 20;
+  for (let y = 0; y < H; y++)
+    for (let i = 0, a = 0, b = 0; i < W; i++) {
+      const v = p[(y * W + i) * 4], k = (y + 1) * (W + 1) + i + 1;
+      a += v; b += v * v;
+      S[k] = S[k - W - 1] + a; T[k] = T[k - W - 1] + b;
+    }
+  for (let y = 0; y < H; y++)
+    for (let i = 0; i < W; i++) {
+      const x0 = Math.max(0, i - R), x1 = Math.min(W, i + R + 1), y0 = Math.max(0, y - R), y1 = Math.min(H, y + R + 1);
+      const sum = (A) => A[y1 * (W + 1) + x1] - A[y0 * (W + 1) + x1] - A[y1 * (W + 1) + x0] + A[y0 * (W + 1) + x0];
+      const n = (x1 - x0) * (y1 - y0), m = sum(S) / n, d = Math.sqrt(Math.max(0, sum(T) / n - m * m));
+      const j = (y * W + i) * 4;
+      p[j] = p[j + 1] = p[j + 2] = p[j] > m * (1 + 0.25 * (d / 128 - 1)) ? 255 : 0;
+    }
+  x.putImageData(g, 0, 0);
+  return c;
 }
 /* ----- Điều phối: hàng đợi, điền form, in kết quả ----- */
 const OCR = { idFile: pF, idBackFile: pB, cardFile: pC };
@@ -5215,6 +5304,8 @@ const OF = {
 function ocrWipe(id) {
   (OF[id] || []).forEach(([, , fid, soft]) => {
     const el = $(fid);
+    if (el.dataset.qr) return;
+    el.classList.remove("unsure");
     if (soft || (id === "cardFile" && el.value && !el.dataset.ocr)) return;
     el.value = "";
     delete el.dataset.ocr;
@@ -5229,6 +5320,13 @@ function ocrWipe(id) {
 }
 function ocrClear(id) {
   OT[id] = (OT[id] || 0) + 1;
+  delete CARD[id];
+  document.querySelectorAll(`[data-qr="${id}"]`).forEach((el) => {
+    delete el.dataset.qr;
+    el.readOnly = false;
+    el.value = "";
+    el.classList.remove("auto", "unsure", "good");
+  });
   ocrWipe(id);
 }
 /* ghi giá trị đọc được vào form; soft=1: chỉ điền khi ô còn trống (trả -1 nếu khác giá trị đang có)
@@ -5238,6 +5336,7 @@ function ocrPut(fid, v, soft) {
   const el = $(fid);
   const cur2 = el.value.trim();
   if (!v) return 0;
+  if (el.dataset.qr && !soft) return 1;
   if (soft && cur2) return cur2.toLowerCase() === v.toLowerCase() ? 1 : -1;
   el.value = v;
   el.dataset.ocr = "1";
@@ -5273,16 +5372,67 @@ async function ocrRead(f, id, say) {
         : "đang tải bộ nhận dạng tiếng Việt… " + p2 + "%",
     );
   };
+  // 1) QR: dữ liệu gốc, đủ dấu tiếng Việt, không cần OCR
+  if (id !== "cardFile") {
+    say("đang tìm mã QR…");
+    const q = await readQR(f).catch(() => null);
+    // QR ở mặt sau chỉ có trên thẻ Căn cước mẫu mới, do Bộ Công an cấp
+    if (q && id === "idBackFile") q.issuer = "Bộ Công an";
+    if (q) return { o: q, qr: 1, weak: [] };
+  }
   const w = await ocrWorker();
+  let last;
   const run = async (c, psm) => {
     await w.setParameters({ tessedit_pageseg_mode: String(psm) });
-    return (await w.recognize(c)).data.text;
+    last = (await w.recognize(c)).data;
+    return last.text;
   };
-  const a = await run(await ocrPrep(f), 3);
-  const p = OCR[id](a);
-  return OKEY[id].every((k) => p[k])
-    ? [a]
-    : [a, await run(await ocrPrep(f, id === "idFile"), 6)];
+  // 2) OCR 3 lượt, mỗi trường lấy kết quả được đa số đồng ý
+  const right = id === "idFile";
+  const tx = [
+    await run(await ocrPrep(f), 3),
+    await run(await ocrPrep(f, right), 6),
+    await run(binarize(await ocrPrep(f)), 3),
+  ];
+  const all = tx.map((t) => OCR[id](t)), o = {}, weak = [];
+  for (const k of new Set(all.flatMap(Object.keys))) {
+    const n = {};
+    all.forEach((p) => p[k] && (n[p[k]] = (n[p[k]] || 0) + 1));
+    const best = Object.entries(n).sort((a, b) => b[1] - a[1])[0];
+    if (!best) continue;
+    o[k] = best[0];
+    if (best[1] < 2) weak.push(k);
+  }
+  // đọc lại riêng dòng "Ngành" sau khi phóng to để không sai dấu
+  if (id === "cardFile") {
+    const ln = last.lines || [];
+    const i = ln.findIndex((l) => MJ_LABEL.test(l.text.normalize("NFC")));
+    if (i >= 0) {
+      const c = await ocrPrep(f), y = Math.max(0, ln[i].bbox.y0 - 8);
+      const h = (ln[i + 1] || ln[i]).bbox.y1 + 8 - y;
+      const m = document.createElement("canvas");
+      m.width = c.width * 2; m.height = h * 2;
+      m.getContext("2d").drawImage(c, 0, y, c.width, h, 0, 0, m.width, m.height);
+      const z = pickMajor(OL(await run(m, 6))).major;
+      if (z && (MAJORS.includes(z) || !o.major || weak.includes("major"))) {
+        o.major = z;
+        const k = weak.indexOf("major");
+        if (k >= 0) weak.splice(k, 1);
+        if (!MAJORS.includes(z) && !all.some((p) => p.major === z)) weak.push("major");
+      }
+    }
+  }
+  // 3) MRZ mặt sau
+  let mrz = {};
+  if (id === "idBackFile") {
+    const c = await ocrPrep(f), m = document.createElement("canvas");
+    m.width = c.width; m.height = c.height * 0.42;
+    m.getContext("2d").drawImage(c, 0, c.height - m.height, c.width, m.height, 0, 0, m.width, m.height);
+    await w.setParameters({ tessedit_char_whitelist: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<" });
+    mrz = parseMRZ(await run(m, 6));
+    await w.setParameters({ tessedit_char_whitelist: "" });
+  }
+  return { o, weak, mrz };
 }
 function ocrRun(id) {
   const t = (OT[id] = (OT[id] || 0) + 1);
@@ -5296,54 +5446,66 @@ function ocrRun(id) {
   say("đang chờ…");
   OQ = OQ.then(async () => {
     if (OT[id] !== t) return;
-    let tx = [];
+    let r;
     try {
-      tx = await ocrRead(f, id, say);
+      r = await ocrRead(f, id, say);
     } catch (e) {
       console.warn("OCR:", e);
-      if (typeof window.ocrAlt === "function") {
-        say("đang đọc bằng công cụ dự phòng…");
-        try {
-          tx = [await window.ocrAlt(f)];
-        } catch (x) {}
-      }
-      if (!tx.join("").trim()) {
-        if (OT[id] === t) {
-          st.textContent =
-            base +
-            " · OCR: ✗ " +
-            (e.message || "không đọc được ảnh") +
-            " Bạn vẫn có thể nhập tay.";
-          st.classList.add("bad");
-        }
+      let x = "";
+      if (typeof window.ocrAlt === "function") try { x = await window.ocrAlt(f); } catch (y) {}
+      if (!x.trim()) {
+        if (OT[id] !== t) return;
+        st.textContent = base + " · OCR: ✗ " + (e.message || "không đọc được ảnh") + " Bạn vẫn có thể nhập tay.";
+        st.classList.add("bad");
         return;
       }
+      const o = OCR[id](x);
+      r = { o, weak: Object.keys(o) };
     }
     if (OT[id] !== t) return;
-    const o = tx
-      .map((x) => OCR[id](x))
-      .reduceRight((a, p) => {
-        for (const k in p) if (p[k]) a[k] = p[k];
-        return a;
-      }, {});
     ocrWipe(id);
-    const [n, m, diff] = ocrApply(id, o);
-    st.textContent =
-      base +
-      (n
-        ? " · OCR: ✓ đã đọc và điền " +
-          n +
-          "/" +
-          m +
-          " mục từ ảnh, hãy đối chiếu lại."
-        : !m
-          ? " · OCR: giữ nguyên thông tin bạn đã tự điền."
-          : " · OCR: ⚠ chưa đọc được thông tin nào, hãy chụp rõ nét hơn hoặc nhập tay.") +
-      (diff ? " ⚠ Họ tên/ngày sinh trên thẻ khác thông tin đã nhập." : "");
-    st.classList.toggle("bad", !n && !!m);
+    let [n, m, diff] = r.qr ? [0, 0, 0] : ocrApply(id, r.o);
+    if (r.qr) {
+      CARD[id] = r.o.id;
+      for (const [k, fid] of [["name","fName"],["dob","fDob"],["id","fId"],["addr","fAddr"],["issued","fIssued"],["issuer","fIssuer"]]) {
+        const el = $(fid);
+        delete el.dataset.qr;
+        el.classList.remove("unsure");
+        if (!ocrPut(fid, r.o[k])) continue;
+        n++; m++;
+        el.dataset.qr = id;
+        el.readOnly = k !== "addr"; // địa chỉ được sửa vì có thể đã đổi
+      }
+    } else {
+      OF[id].forEach(([k, , fid, soft]) => {
+        const el = $(fid);
+        if (!soft && el.value && !el.dataset.qr && r.weak.includes(k)) el.classList.add("unsure");
+      });
+    }
+    let note2 = "";
+    const z = r.mrz || {};
+    if (z.id) {
+      CARD[id] = z.id;
+      if (!$("fId").dataset.qr) { ocrPut("fId", z.id); $("fId").classList.remove("unsure"); }
+    }
+    if (z.dob && !$("fDob").dataset.qr) { ocrPut("fDob", z.dob); $("fDob").classList.remove("unsure"); }
+    if (z.expiry && z.expiry < today()) note2 = " ⚠ CCCD đã hết hạn.";
+    if (CARD.idFile && CARD.idBackFile && CARD.idFile !== CARD.idBackFile)
+      note2 += " ⚠ Mặt trước và mặt sau KHÔNG cùng một thẻ.";
+    st.textContent = base +
+      (r.qr ? " · ✓ Đọc từ mã QR trên CCCD (" + n + " mục)."
+        : n ? " · OCR: đã điền " + n + "/" + m + " mục. Hãy đối chiếu; ô viền vàng cần bấm vào kiểm tra."
+        : !m ? " · OCR: giữ nguyên thông tin bạn đã tự điền."
+        : " · OCR: ⚠ chưa đọc được, hãy chụp thẳng, đủ sáng, thấy rõ mã QR hoặc nhập tay.") +
+      note2 + (r.o.khoa && !r.o.major ? " Thẻ chỉ ghi Khoa, không ghi Ngành nên ô Ngành để trống, bạn tự nhập." : "") + (diff ? " ⚠ Họ tên/ngày sinh trên thẻ khác thông tin đã nhập." : "");
+    st.classList.toggle("bad", (!n && !!m) || !!note2);
     refresh();
   }).catch((e) => console.error(e));
 }
+/* người dùng rời ô hoặc sửa = đã kiểm tra */
+["focusout", "input"].forEach((ev) =>
+  document.addEventListener(ev, (e) => e.isTrusted && e.target.classList.remove("unsure")),
+);
 /* =====================================================================
    XEM HỒ SƠ ĐÃ NỘP: dangkivayvon.html?xem=UF123456
    (trang cá nhân / quản trị có thể liên kết tới địa chỉ này để mở bản tổng hợp)

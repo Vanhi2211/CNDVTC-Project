@@ -1215,3 +1215,4 @@ h2 span {
   display: none;
 }
 /* ----- Slider CAPTCHA ----- */
+#applyForm input.unsure, #applyForm textarea.unsure { border: 2px solid #e0a100; background: #fff6d6; color: #142c3d; }

@@ -984,7 +984,6 @@ function sliderCaptcha() {
       }
       fails++;
       box.classList.add("shake");
-      say(fails >= 3 ? "Sai 3 lần, đã đổi hình khác." : "Chưa khớp, hãy kéo lại.", "no");
       setTimeout(() => {
         box.classList.remove("shake");
         if (id !== round) return;
@@ -1018,7 +1017,6 @@ function sliderCaptcha() {
         if (human) verify();
         else {
           move(0);
-          say("Hãy giữ và kéo từ từ đến chỗ khuyết.", "no");
         }
       };
       el.onpointercancel = () => {

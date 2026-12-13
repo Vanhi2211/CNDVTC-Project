@@ -4,12 +4,12 @@
    Quy trình:
    1. Đọc khuôn mặt trong ảnh CCCD mặt trước.
    2. Khách nhìn thẳng: lấy 5 khung hình, lấy trung vị độ giống với CCCD. Dưới FACE_MIN % thì dừng ngay.
-   3. 3 thao tác ngẫu nhiên (quay trái / quay phải / nhắm mắt / há miệng) để chứng minh là người thật.
+   3. 3 thao tác ngẫu nhiên (quay trái / quay phải / há miệng) để chứng minh là người thật.
    4. Nhìn thẳng lần cuối, đối chiếu lại với CCCD (chống đổi người giữa chừng). Cả 2 lần đều phải đạt FACE_MIN %.
    Thư viện và mô hình (~12 MB) tải từ CDN, được trình duyệt lưu lại. Ảnh/video chỉ xử lý trên máy khách. */
 (function () {
   "use strict";
-  const FACE_MIN = 80, TRIES = 5;
+  const FACE_MIN = 80;
   const V = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/";
   /* face-api trả về khoảng cách (nhỏ = giống), không có %. Quy đổi tuyến tính: 0.3 → 100%, 0.5 → 80%, 0.6 → 70% */
   const pct = (d) => Math.max(0, Math.min(100, Math.round(130 - 100 * d)));
@@ -35,6 +35,11 @@
 .fid-act{display:flex;justify-content:center;gap:8px;margin-top:8px}
 .fid-act .btn{padding:10px 16px}
 .fid-modal button:focus-visible{outline:3px solid var(--navy,#142c3d);outline-offset:2px}
+.fid-modal{overscroll-behavior:contain}
+.fid-cam{width:min(100%,calc((100vh - 230px) * .75));margin:0 auto}
+@supports (height:100dvh){.fid-cam{width:min(100%,calc((100dvh - 230px) * .75))}}
+@media (max-width:480px){.fid-modal{padding:0}.fid-box{box-sizing:border-box;width:100%;height:100%;border-radius:0;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px))}.fid-act .btn{width:100%;min-height:48px}}
+@media (orientation:landscape) and (max-height:520px){.fid-box{width:min(640px,100%);height:auto;display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-content:start}.fid-head{grid-column:1/-1}.fid-cam,.fid-box .fid-cam{grid-column:1;grid-row:2/span 4;width:calc((100vh - 90px) * .75);width:calc((100dvh - 90px) * .75)}.fid-box>:not(.fid-head):not(.fid-cam){grid-column:2}}
 @media (prefers-reduced-motion:reduce){.fid-cam::after,.fid-dots i{transition:none}}`;
   document.head.appendChild(st);
 
@@ -42,7 +47,7 @@
   modal.className = "fid-modal"; modal.hidden = true;
   modal.innerHTML = `<div class="fid-box" role="dialog" aria-modal="true" aria-labelledby="fidTitle">
   <div class="fid-head"><h3 id="fidTitle">Xác thực khuôn mặt</h3><button type="button" id="fidClose" aria-label="Đóng">✕</button></div>
-  <div class="fid-cam" id="fidCam"><video id="fidVideo" playsinline muted></video></div>
+  <div class="fid-cam" id="fidCam"><video id="fidVideo" playsinline webkit-playsinline autoplay muted></video></div>
   <div class="fid-dots" id="fidDots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <p class="fid-msg" id="fidMsg" aria-live="polite"></p>
   <p class="fid-hint" id="fidHint"></p>
@@ -60,7 +65,7 @@
   const ring = (c) => { cam.className = "fid-cam" + (c ? " " + c : ""); };
   const say2 = (t, h) => { say(t); hint(h); };
 
-  let ready = null, stream = null, run = 0, finish = null, tries = 0, cardCache = null, opener = null;
+  let ready = null, stream = null, run = 0, finish = null, cardCache = null, opener = null;
 
   const release = () => { if (stream) stream.getTracks().forEach((t) => t.stop()); stream = null; video.srcObject = null; };
   function end(v) {
@@ -70,6 +75,12 @@
     if (finish) { const f = finish; finish = null; f(v); }
   }
 
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden || !stream) return;
+    run++; release(); ring("bad"); hint(""); say("Camera đã tạm dừng. Bấm Thử lại để tiếp tục.");
+    $("fidRetry").hidden = false;
+  });
+
   function loadAll() {
     if (ready) return ready;
     ready = (async () => {
@@ -77,6 +88,11 @@
         await new Promise((ok, no) => { const s = document.createElement("script"); s.src = V + "dist/face-api.js"; s.onload = ok; s.onerror = () => no(new Error("lib")); document.head.appendChild(s); });
       const n = faceapi.nets;
       await Promise.all([n.tinyFaceDetector, n.ssdMobilenetv1, n.faceLandmark68Net, n.faceRecognitionNet].map((x) => x.loadFromUri(V + "model/")));
+      const c = document.createElement("canvas"); c.width = c.height = 160;
+      await faceapi.detectAllFaces(c, tinyOpt());
+      await faceapi.detectAllFaces(c, new faceapi.SsdMobilenetv1Options());
+      await n.faceLandmark68Net.detectLandmarks(c);
+      await n.faceRecognitionNet.computeFaceDescriptor(c);
     })().catch((e) => { ready = null; throw e; });
     return ready;
   }
@@ -84,13 +100,18 @@
   /* Đặc trưng khuôn mặt trên CCCD: thử cả ảnh, nếu không thấy thì cắt 45% bên trái (chỗ có ảnh chân dung) và phóng to */
   async function cardDescriptor(src) {
     if (cardCache && cardCache.src === src) return cardCache.d;
-    const im = await img(src);
+    let im = await img(src);
+    const z = 1280 / Math.max(im.width, im.height);
+    if (z < 1) {
+      const c = document.createElement("canvas"); c.width = Math.round(im.width * z); c.height = Math.round(im.height * z);
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); im = c;
+    }
     const opt = new faceapi.SsdMobilenetv1Options({ minConfidence: 0.3 });
     const find = async (el) => (await faceapi.detectAllFaces(el, opt).withFaceLandmarks().withFaceDescriptors())
       .sort((a, b) => b.detection.box.area - a.detection.box.area)[0];
     let r = await find(im);
     if (!r) {
-      const w = im.naturalWidth * 0.45, h = im.naturalHeight, s = Math.min(2.5, 1600 / h), c = document.createElement("canvas");
+      const w = im.width * 0.45, h = im.height, s = Math.min(2.5, 1600 / h), c = document.createElement("canvas");
       c.width = Math.round(w * s); c.height = Math.round(h * s);
       c.getContext("2d").drawImage(im, 0, 0, w, h, 0, 0, c.width, c.height);
       r = await find(c);
@@ -100,7 +121,7 @@
   }
 
   const tinyOpt = () => new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.5 });
-  const detect = async () => { const a = await faceapi.detectAllFaces(video, tinyOpt()).withFaceLandmarks(); return { n: a.length, det: a[0] }; };
+  const detect = async () => { const a = await faceapi.detectAllFaces(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.5 })).withFaceLandmarks(); return { n: a.length, det: a[0] }; };
 
   function metrics(det) {
     const p = det.landmarks.positions, b = det.detection.box;
@@ -109,7 +130,7 @@
       yaw: (p[30].x - p[0].x) / (p[16].x - p[0].x),   // ≈0.5 khi nhìn thẳng; tăng khi người dùng quay sang TRÁI của họ
       ear: (eye(36) + eye(42)) / 2,                    // độ mở mắt
       mar: dist(p[62], p[66]) / dist(p[60], p[64]),    // độ mở miệng
-      size: b.width / video.videoWidth, box: b,
+      size: b.width / Math.min(video.videoWidth, video.videoHeight), box: b,
     };
   }
   const lc = document.createElement("canvas"); lc.width = lc.height = 32;
@@ -128,8 +149,8 @@
 
   /* Điều kiện "nhìn thẳng, đủ gần, đủ sáng": trả true hoặc câu gợi ý */
   function front(m) {
-    if (m.size < 0.25) return "Lại gần camera hơn một chút.";
-    if (m.size > 0.7) return "Lùi ra xa camera một chút.";
+    if (m.size < 0.3) return "Lại gần camera hơn một chút.";
+    if (m.size > 0.85) return "Lùi ra xa camera một chút.";
     if (!(Math.abs(m.yaw - 0.5) < 0.08)) return "Nhìn thẳng vào camera, giữ đầu không nghiêng.";
     if (!(m.ear > 0.15)) return "Mở to mắt, bỏ kính râm nếu có.";
     if (luma(m.box) < 60) return "Ánh sáng yếu, hãy ra chỗ sáng hơn.";
@@ -151,19 +172,19 @@
 
   /* Lấy `need` khung hình hợp lệ, trả về độ giống (trung vị khoảng cách) và trạng thái khuôn mặt "chuẩn" */
   async function sample(id, card, need) {
-    const ds = [], ms = []; let shot = "";
+    const ds = [], ms = []; let shot = "", live = null;
     for (let i = 0; i < 16 && ds.length < need && id === run; i++) {
       const r = await faceapi.detectAllFaces(video, tinyOpt()).withFaceLandmarks().withFaceDescriptors();
       if (id !== run) return null;
       if (r.length === 1) {
         const m = metrics(r[0]);
-        if (front(m) === true) { ds.push(faceapi.euclideanDistance(card, r[0].descriptor)); ms.push(m); shot = grab(); }
+        if (front(m) === true) { ds.push(faceapi.euclideanDistance(card, r[0].descriptor)); live = r[0].descriptor; ms.push(m); shot = grab(); }
       }
       await sleep(120);
     }
     if (ds.length < Math.min(3, need)) return null;
     ds.sort((a, b) => a - b);
-    return { d: ds[(ds.length - 1) >> 1], base: { yaw: avg(ms, "yaw"), ear: avg(ms, "ear") }, shot };
+    return { live, d: ds[(ds.length - 1) >> 1], base: { yaw: avg(ms, "yaw"), ear: avg(ms, "ear") }, shot };
   }
 
   async function session(src) {
@@ -171,8 +192,7 @@
     const fail = (t, retry) => {
       if (id !== run) return;
       release(); ring("bad"); say(t, "no"); hint("");
-      $("fidRetry").hidden = !(retry && tries + 1 < TRIES);
-      if (retry && tries + 1 >= TRIES) say(t + " Bạn đã thử quá nhiều lần, hãy đóng cửa sổ, kiểm tra ảnh CCCD rồi nộp lại.", "no");
+      $("fidRetry").hidden = !retry;
     };
     try { await body(id, src, fail); } catch (e) { console.error(e); fail("Có lỗi khi nhận diện khuôn mặt. Hãy thử lại.", true); }
   }
@@ -185,9 +205,13 @@
     if (!(window.isSecureContext && navigator.mediaDevices && navigator.mediaDevices.getUserMedia))
       return fail("Cần mở trang bằng https:// (hoặc localhost) để dùng camera.");
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 } }, audio: false });
-    } catch (e) { return fail("Không mở được camera. Hãy cho phép trình duyệt dùng camera rồi bấm Thử lại.", true); }
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+    } catch (e) { return fail(/Zalo|FBAN|FBAV|FB_IAB|Instagram/i.test(navigator.userAgent)
+      ? "Trình duyệt trong Zalo/Facebook không mở được camera. Hãy mở trang bằng Chrome hoặc Safari."
+      : "Không mở được camera. Hãy cho phép trình duyệt dùng camera rồi bấm Thử lại.", true); }
     if (id !== run) return release();
+    if (/\bobs\b|virtual|manycam|xsplit|snap ?cam/i.test(stream.getVideoTracks()[0].label))
+      return fail("Không chấp nhận camera ảo. Hãy dùng camera thật của thiết bị.");
     video.srcObject = stream; await video.play().catch(() => {});
 
     say2("Đang đọc khuôn mặt trên CCCD…", "");
@@ -211,7 +235,6 @@
     const ACT = {
       left:  ["Quay đầu sang trái", (m) => m.yaw - b.yaw > 0.12],
       right: ["Quay đầu sang phải", (m) => b.yaw - m.yaw > 0.12],
-      blink: ["Nhắm mắt khoảng 1 giây rồi mở ra", (m) => m.ear < b.ear * 0.7],
       mouth: ["Há miệng", (m) => m.mar > 0.35],
     };
     const neutral = (m) => Math.abs(m.yaw - b.yaw) < 0.07 && m.mar < 0.2 && m.ear > b.ear * 0.85;
@@ -219,12 +242,15 @@
     for (let i = 0; i < 3; i++) {
       const [text, ok] = ACT[todo[i]];
       say2("Khớp " + score1 + "%. Bước " + (i + 1) + "/3: " + text + ".", "");
-      let done = await waitFor(id, 12000, ok);
-      if (done && todo[i] === "blink") done = await waitFor(id, 5000, (m) => m.ear > b.ear * 0.85);
+      let done = await waitFor(id, 18000, ok);
       if (id !== run) return;
       if (!done) return fail("Chưa nhận được thao tác “" + text + "”. Hãy thử lại.", true);
       dots[i + 1].classList.add("on");
-      if (i < 2) { say2("Tốt. Giữ mặt thẳng…", ""); await waitFor(id, 4000, neutral); }
+      say2("Tốt. Nhìn thẳng vào camera…", "");
+      await waitFor(id, 8000, (m) => (neutral(m) ? front(m) : "Nhìn thẳng và khép miệng."));
+      const mid = await sample(id, card, 1);
+      if (id !== run) return;
+      if (!mid || faceapi.euclideanDistance(s1.live, mid.live) > 0.5) return fail("Phát hiện khuôn mặt thay đổi hoặc không rõ. Hãy thử lại.", true);
     }
 
     /* Bước 3: nhìn thẳng lần cuối, đối chiếu lại để chắc chắn vẫn là một người */
@@ -248,10 +274,10 @@
   window.faceVerify = (cardSrc) => new Promise((resolve) => {
     if (finish) return resolve(null);
     if (!cardSrc) { (window.toast || alert)("Chưa có ảnh CCCD mặt trước để đối chiếu khuôn mặt."); return resolve(null); }
-    finish = resolve; tries = 0; opener = document.activeElement;
+    finish = resolve; opener = document.activeElement;
     modal.hidden = false; document.documentElement.style.overflow = "hidden";
     $("fidClose").onclick = () => end(null);
-    $("fidRetry").onclick = () => { tries++; release(); session(cardSrc); };
+    $("fidRetry").onclick = () => { release(); session(cardSrc); };
     modal.onkeydown = (e) => {
       if (e.key === "Escape") return end(null);
       if (e.key !== "Tab") return;

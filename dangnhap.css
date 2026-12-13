@@ -816,7 +816,6 @@ body.is-admin { padding-top: 0 !important; }
 #capHandle:focus-visible,.cap-head button:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
 #capMsg{min-height:22px;margin:10px 0 0;text-align:center;font-size:14.5px;font-weight:600}
 #capMsg.ok{color:var(--green-dark)}
-#capMsg.no{color:#c0392b}
 .cap-box.shake{animation:capShake .35s}
 @keyframes capShake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 @media (max-width:420px){.cap-modal{padding:10px}.cap-box{padding:14px}}
