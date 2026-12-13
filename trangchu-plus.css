@@ -1,0 +1,466 @@
+/* =====================================================
+   TRANG CHỦ – PHẦN BỔ SUNG (hiệu ứng, số liệu, quy trình,
+   biểu đồ, hỏi đáp, kêu gọi hành động)
+   Dùng chung biến màu của trangchu.css
+===================================================== */
+
+
+/* ---------- Hero: chuyển động nhẹ ---------- */
+
+.hero-art {
+    transform-style: preserve-3d;
+}
+
+.floating-tag {
+    animation: ufFloat 5s ease-in-out infinite;
+}
+
+.bars b {
+    transform-origin: bottom;
+    animation: ufGrow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.bars b:nth-child(2) {
+    animation-delay: 0.08s;
+}
+
+.bars b:nth-child(3) {
+    animation-delay: 0.16s;
+}
+
+.bars b:nth-child(4) {
+    animation-delay: 0.24s;
+}
+
+.bars b:nth-child(5) {
+    animation-delay: 0.32s;
+}
+
+.bars b:nth-child(6) {
+    animation-delay: 0.4s;
+}
+
+.bars b:nth-child(7) {
+    animation-delay: 0.48s;
+}
+
+.orbit {
+    animation: ufSpin 60s linear infinite;
+}
+
+.orbit.two {
+    animation-duration: 90s;
+    animation-direction: reverse;
+}
+
+@keyframes ufFloat {
+    0%,
+    100% {
+        translate: 0 0;
+    }
+    50% {
+        translate: 0 -10px;
+    }
+}
+
+@keyframes ufGrow {
+    from {
+        transform: scaleY(0);
+    }
+    to {
+        transform: scaleY(1);
+    }
+}
+
+@keyframes ufSpin {
+    to {
+        rotate: 360deg;
+    }
+}
+
+
+/* ---------- Dải số liệu ---------- */
+
+.stats-wrap {
+    position: relative;
+    z-index: 3;
+    margin-top: -18px;
+    margin-bottom: 70px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+
+.stat {
+    padding: 28px 24px;
+    text-align: center;
+    position: relative;
+}
+
+.stat+.stat::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 22%;
+    height: 56%;
+    width: 1px;
+    background: var(--line);
+}
+
+.stat strong {
+    display: block;
+    font: 800 clamp(26px, 3vw, 36px) var(--heading-font);
+    letter-spacing: -1.2px;
+    color: var(--navy);
+}
+
+.stat strong em {
+    font: 700 13px var(--font);
+    font-style: normal;
+    letter-spacing: 0;
+    color: var(--green-dark);
+    margin-left: 5px;
+}
+
+.stat small {
+    display: block;
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+
+/* ---------- Quy trình ---------- */
+
+.steps {
+    padding: 10px 0 85px;
+}
+
+.steps-head {
+    text-align: center;
+    max-width: 640px;
+    margin: 0 auto 42px;
+}
+
+.steps-head .eyebrow {
+    justify-content: center;
+}
+
+.steps-head p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.8;
+    margin: 0;
+}
+
+.steps-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 22px;
+    position: relative;
+}
+
+.steps-grid::before {
+    content: "";
+    position: absolute;
+    top: 62px;
+    left: 12%;
+    right: 12%;
+    border-top: 2px dashed #cfeee3;
+    z-index: 0;
+}
+
+.step-card {
+    position: relative;
+    z-index: 1;
+    display: block;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 26px 22px 24px;
+    transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+}
+
+.step-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow);
+    border-color: #bdeedd;
+}
+
+.step-no {
+    position: absolute;
+    top: 18px;
+    right: 20px;
+    font: 800 13px var(--heading-font);
+    color: #b4c3cb;
+    letter-spacing: 1px;
+}
+
+.step-ico {
+    width: 52px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    font-size: 24px;
+    background: var(--mint);
+    border-radius: 16px;
+    margin-bottom: 18px;
+}
+
+.step-card h3 {
+    font: 800 16px var(--heading-font);
+    letter-spacing: -0.3px;
+    color: var(--navy);
+    margin: 0 0 8px;
+}
+
+.step-card p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.75;
+    color: var(--muted);
+}
+
+
+/* ---------- Biểu đồ trong kết quả mô phỏng ---------- */
+
+.chart-box {
+    margin-top: 16px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #fafdfc;
+}
+
+.chart-canvas {
+    position: relative;
+    height: 210px;
+}
+
+.chart-box .chart-title {
+    margin: 0 0 10px;
+    font-size: 14px;
+    color: var(--navy);
+}
+
+.chart-canvas.tall {
+    height: 290px;
+}
+
+.sim .card p.chart-note {
+    margin: 8px 0 0;
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+
+/* ---------- Hỏi đáp ---------- */
+
+.faq {
+    padding: 85px 0;
+}
+
+.faq-grid {
+    display: grid;
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: 60px;
+    align-items: start;
+}
+
+.faq-grid>div:first-child p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.85;
+    max-width: 400px;
+}
+
+.faq-list details {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    margin-bottom: 12px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.faq-list details[open] {
+    border-color: #bdeedd;
+    box-shadow: 0 12px 34px rgba(24, 55, 70, 0.07);
+}
+
+.faq-list summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 18px 56px 18px 22px;
+    font: 700 14px/1.5 var(--heading-font);
+    color: var(--navy);
+    position: relative;
+}
+
+.faq-list summary::-webkit-details-marker {
+    display: none;
+}
+
+.faq-list summary::after {
+    content: "+";
+    position: absolute;
+    right: 18px;
+    top: 50%;
+    translate: 0 -50%;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--mint);
+    color: var(--green-dark);
+    font: 700 18px var(--font);
+    transition: rotate 0.25s, background 0.2s, color 0.2s;
+}
+
+.faq-list details[open] summary::after {
+    rotate: 45deg;
+    background: var(--green);
+    color: #fff;
+}
+
+.faq-list details p {
+    margin: 0;
+    padding: 0 22px 20px;
+    font-size: 13px;
+    line-height: 1.85;
+    color: var(--muted);
+}
+
+
+/* ---------- Kêu gọi hành động ---------- */
+
+.cta {
+    padding-bottom: 90px;
+}
+
+.cta-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 30px;
+    padding: 48px 52px;
+    border-radius: 28px;
+    color: #fff;
+    background: radial-gradient(circle at 12% 120%, rgba(32, 184, 135, 0.55), transparent 50%), radial-gradient(circle at 95% -10%, rgba(110, 231, 183, 0.28), transparent 45%), var(--navy);
+    box-shadow: 0 30px 70px rgba(20, 44, 61, 0.25);
+    overflow: hidden;
+}
+
+.cta-box h2 {
+    color: #fff;
+    margin: 0 0 12px;
+    max-width: 560px;
+}
+
+.cta-box h2 span {
+    color: #6ee7b7;
+}
+
+.cta-box p {
+    margin: 0;
+    color: #b9c8d1;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.cta-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+}
+
+.cta-actions .btn-outline {
+    background: transparent;
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.35);
+}
+
+.cta-actions .btn-outline:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 900px) {
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .stat:nth-child(3)::before {
+        display: none;
+    }
+    .stat:nth-child(n + 3) {
+        border-top: 1px solid var(--line);
+    }
+    .steps-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .steps-grid::before {
+        display: none;
+    }
+    .faq-grid {
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
+    .cta-box {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 38px 30px;
+    }
+}
+
+@media (max-width: 560px) {
+    .stats-wrap {
+        margin-bottom: 50px;
+    }
+    .stat {
+        padding: 22px 12px;
+    }
+    .steps-grid {
+        grid-template-columns: 1fr;
+    }
+    .faq {
+        padding: 60px 0;
+    }
+    .cta-actions,
+    .cta-actions .btn {
+        width: 100%;
+    }
+}
+
+
+/* ---------- Tôn trọng cài đặt "giảm chuyển động" ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+    .floating-tag,
+    .bars b,
+    .orbit {
+        animation: none;
+    }
+    .step-card,
+    .step-card:hover {
+        transition: none;
+        transform: none;
+    }
+}
+
+
+/* Hiệu ứng trượt ngang của AOS không được làm trang cuộn ngang trên điện thoại */
+
+main {
+    overflow-x: clip;
+}

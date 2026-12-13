@@ -1,48 +1,43 @@
 <!doctype html>
 <html lang="vi">
-  <head>
+
+<head>
     <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1, viewport-fit=cover"
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>UniFund – Tài chính giáo dục thông minh</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..800&family=Manrope:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap&subset=vietnamese"
-      rel="stylesheet"
-    />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..800&family=Manrope:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap&subset=vietnamese" rel="stylesheet" />
 
     <link rel="stylesheet" href="trangchu.css" />
     <link rel="stylesheet" href="hd_ft.css" />
     <link rel="stylesheet" href="chatbox.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" />
+    <link rel="stylesheet" href="trangchu-plus.css" />
     <!-- thêm -->
-  </head>
+</head>
 
-  <body>
+<body>
     <div id="site-header"></div>
 
     <main>
-      <!-- TRANG CHỦ -->
-      <div class="page" id="p-home">
-        <section class="hero section-wrap">
-          <div>
-            <div class="eyebrow">
-              <span class="pulse"></span> TÀI CHÍNH GIÁO DỤC THÔNG MINH
-            </div>
-            <h1>
-              Ước mơ học tập<br />không nên bị <span>giới hạn</span><br />bởi
-              tài chính.
-            </h1>
-            <p class="hero-text">
-              Tìm hiểu phương án hỗ trợ học phí, mô phỏng khoản vay và chuẩn bị
-              hồ sơ vay vốn phù hợp với dự định tương lai của bạn.
-            </p>
-            <div class="hero-actions">
-              <a class="btn btn-primary btn-large go-sim" href="#simulator"
-                >Mô phỏng khoản vay <span>↗</span></a
+        <!-- TRANG CHỦ -->
+        <div class="page" id="p-home">
+            <section class="hero section-wrap">
+                <div>
+                    <div data-aos="fade-right"></div>
+                    <div class="eyebrow">
+                        <span class="pulse"></span> TÀI CHÍNH GIÁO DỤC THÔNG MINH
+                    </div>
+                    <h1>
+                        Ước mơ học tập<br />không nên bị <span>giới hạn</span><br />bởi tài chính.
+                    </h1>
+                    <p class="hero-text">
+                        Tìm hiểu phương án hỗ trợ học phí, mô phỏng khoản vay và chuẩn bị hồ sơ vay vốn phù hợp với dự định tương lai của bạn.
+                    </p>
+                    <div class="hero-actions">
+                        <a class="btn btn-primary btn-large go-sim" href="#simulator">Mô phỏng khoản vay <span>↗</span></a
               ><a class="text-link" href="dangkivayvon.html"
                 >Đăng ký vay vốn <span>→</span></a
               >
@@ -55,7 +50,15 @@
               </div>
             </div>
           </div>
-          <div class="hero-art">
+          <div
+  class="hero-art"
+  data-aos="fade-left"
+  data-aos-delay="150"
+  data-tilt
+  data-tilt-max="6"
+  data-tilt-speed="600"
+  data-tilt-perspective="1400"
+>
             <div class="orbit"></div>
             <div class="orbit two"></div>
             <div class="floating-tag">
@@ -85,24 +88,79 @@
             </div>
           </div>
         </section>
-        <section class="sim" id="simulator">
-          <div class="section-wrap sim-grid">
-            <div>
-              <div class="eyebrow" style="color: #6ee7b7">
-                <span class="pulse"></span> MÔ PHỎNG KHOẢN VAY
-              </div>
-              <h2>Ước tính số tiền <span>phải trả</span></h2>
-              <p>
-                Nhập số tiền, thời hạn và chọn lãi suất giả định, sau đó bấm
-                “Tính toán phương án” để xem kết quả. Kết quả dùng công thức trả
-                góp đều, chỉ mang tính tham khảo, chưa tính các loại phí khác và
-                không phải cam kết cấp vốn.
-              </p>
+                <!-- DẢI SỐ LIỆU -->
+        <section class="stats-wrap section-wrap" aria-label="Số liệu nổi bật">
+          <div class="stats" data-aos="fade-up">
+            <div class="stat">
+              <strong><span class="stat-num" data-to="6.24" data-dec="2">6,24</span><em>%/năm</em></strong>
+              <small>Lãi suất tham khảo</small>
             </div>
-            <form class="card" id="calcForm">
-              <div class="form-grid">
-                <div class="field wide">
-                  <label for="loanAmount">Số tiền vay (₫)</label
+            <div class="stat">
+              <strong><span class="stat-num" data-to="4000000">4.000.000</span><em>₫</em></strong>
+              <small>Tối đa mỗi tháng</small>
+            </div>
+            <div class="stat">
+              <strong><span class="stat-num" id="statSchools" data-to="116">116</span><em>+ trường</em></strong>
+              <small>Có trong dữ liệu tra cứu</small>
+            </div>
+            <div class="stat">
+              <strong><span class="stat-num" data-to="100">100</span><em>triệu ₫</em></strong>
+              <small>Mức vay tối đa khi mô phỏng</small>
+            </div>
+          </div>
+        </section>
+
+        <!-- QUY TRÌNH -->
+        <section class="steps" id="quytrinh">
+          <div class="section-wrap">
+            <div class="steps-head" data-aos="fade-up">
+              <div class="eyebrow"><span class="pulse"></span> QUY TRÌNH</div>
+              <h2>Bốn bước <span>rõ ràng</span> từ ý định đến hồ sơ</h2>
+              <p>Đi từng bước, bạn luôn biết mình đang ở đâu và việc tiếp theo là gì.</p>
+            </div>
+            <div class="steps-grid">
+              <a class="step-card go-sim" href="#simulator" data-aos="fade-up">
+                <span class="step-no">01</span>
+                <span class="step-ico">🧮</span>
+                <h3>Mô phỏng khoản vay</h3>
+                <p>Nhập số tiền, thời hạn và lãi suất để ước tính số tiền phải trả.</p>
+              </a>
+                        <a class="step-card" href="dangkivayvon.html" data-aos="fade-up" data-aos-delay="100">
+                            <span class="step-no">02</span>
+                            <span class="step-ico">📝</span>
+                            <h3>Đăng ký vay vốn</h3>
+                            <p>Điền thông tin và gửi hồ sơ ngay trên website.</p>
+                        </a>
+                        <a class="step-card" href="trangcanhan.html" data-aos="fade-up" data-aos-delay="200">
+                            <span class="step-no">03</span>
+                            <span class="step-ico">⏳</span>
+                            <h3>Theo dõi xét duyệt</h3>
+                            <p>Xem trạng thái hồ sơ và nhận thông báo qua biểu tượng chuông.</p>
+                        </a>
+                        <a class="step-card" href="trangcanhan.html" data-aos="fade-up" data-aos-delay="300">
+                            <span class="step-no">04</span>
+                            <span class="step-ico">📅</span>
+                            <h3>Quản lý lịch trả nợ</h3>
+                            <p>Theo dõi kế hoạch trả nợ ở trang cá nhân để chủ động hơn.</p>
+                        </a>
+                    </div>
+                </div>
+            </section>
+            <section class="sim" id="simulator">
+                <div class="section-wrap sim-grid">
+                    <div>
+                        <div class="eyebrow" style="color: #6ee7b7">
+                            <span class="pulse"></span> MÔ PHỎNG KHOẢN VAY
+                        </div>
+                        <h2>Ước tính số tiền <span>phải trả</span></h2>
+                        <p>
+                            Nhập số tiền, thời hạn và chọn lãi suất giả định, sau đó bấm “Tính toán phương án” để xem kết quả. Kết quả dùng công thức trả góp đều, chỉ mang tính tham khảo, chưa tính các loại phí khác và không phải cam kết cấp vốn.
+                        </p>
+                    </div>
+                    <form class="card" id="calcForm">
+                        <div class="form-grid">
+                            <div class="field wide">
+                                <label for="loanAmount">Số tiền vay (₫)</label
                   ><input
                     id="loanAmount"
                     type="number"
@@ -131,13 +189,8 @@
                 </div>
                 <div class="field wide">
                   <label id="rateLbl">Lãi suất giả định</label>
-                  <div class="rate-row" role="group" aria-labelledby="rateLbl">
-                    <button
-                      type="button"
-                      class="rate-btn"
-                      data-m="year"
-                      aria-pressed="false"
-                    >
+                                <div class="rate-row" role="group" aria-labelledby="rateLbl">
+                                    <button type="button" class="rate-btn" data-m="year" aria-pressed="false">
                       Theo năm<small>6,24%/năm</small></button
                     ><button
                       type="button"
@@ -147,23 +200,19 @@
                     >
                       Theo tháng<small>0,52%/tháng</small>
                     </button>
-                  </div>
-                  <p class="hint" style="margin: 0">
-                    Chọn một cách tính lãi, rồi bấm “Tính toán phương án” để xem
-                    kết quả.
-                  </p>
-                </div>
-              </div>
-              <button
-                class="btn btn-primary btn-large"
-                style="width: 100%; margin-top: 16px"
-              >
+                                </div>
+                                <p class="hint" style="margin: 0">
+                                    Chọn một cách tính lãi, rồi bấm “Tính toán phương án” để xem kết quả.
+                                </p>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary btn-large" style="width: 100%; margin-top: 16px">
                 Tính toán phương án
               </button>
-              <div class="results" id="results" hidden>
-                <div class="result-grid">
-                  <div>
-                    <small id="lblPer">Trả mỗi kỳ</small
+                        <div class="results" id="results" hidden>
+                            <div class="result-grid">
+                                <div>
+                                    <small id="lblPer">Trả mỗi kỳ</small
                     ><strong id="fixedPayment"></strong>
                   </div>
                   <div>
@@ -175,6 +224,16 @@
                     ><strong id="totalInterest"></strong>
                   </div>
                 </div>
+                <form class="card" id="calcForm" data-aos="fade-left"></form>
+                                <div class="chart-box" id="chartBox" hidden>
+                  <div class="chart-canvas"><canvas id="loanChart" aria-label="Biểu đồ tiền gốc và tiền lãi" role="img"></canvas></div>
+                  <p class="chart-note" id="chartNote"></p>
+                </div>
+                <div class="chart-box" id="scheduleBox" hidden>
+  <h4 class="chart-title">Sơ đồ trả nợ theo từng kỳ</h4>
+  <div class="chart-canvas tall"><canvas id="scheduleChart" aria-label="Sơ đồ trả nợ: tiền gốc, tiền lãi mỗi kỳ và dư nợ còn lại" role="img"></canvas></div>
+  <p class="chart-note" id="scheduleNote"></p>
+</div>
                 <p class="hint" id="rateNote"></p>
               </div>
             </form>
@@ -200,96 +259,129 @@
               </div>
 
               <a href="tintuc.html" class="news-all"> Xem tất cả tin tức → </a>
+                    </div>
+
+                    <div class="news-home-grid">
+                        <!-- TIN TỨC 1 -->
+                        <article class="news-home-card">
+                            <a href="tintuc.html" class="news-home-img">
+                                <img src="https://cdn.phototourl.com/anon/2026-12-09-8f8113b5-61e2-4b05-bd04-f061f048072f.webp" alt="Tin tức 1" />
+                            </a>
+
+                            <div class="news-home-content">
+                                <span class="news-category">GIÁO DỤC</span>
+
+                                <h3>
+                                    Cập nhật thông tin và cơ hội học tập dành cho sinh viên
+                                </h3>
+
+                                <p>
+                                    Khám phá những thông tin hữu ích giúp sinh viên chủ động hơn trong hành trình học tập.
+                                </p>
+
+                                <a href="tintuc.html" class="news-read"> Đọc tiếp → </a>
+                            </div>
+                        </article>
+
+                        <!-- TIN TỨC 2 -->
+                        <article class="news-home-card">
+                            <a href="tintuc.html" class="news-home-img">
+                                <img src="https://cdn.phototourl.com/anon/2026-12-08-f5895252-7c6c-4a2f-aec3-69b5000d1029.jpg" alt="Tin tức 2" />
+                            </a>
+
+                            <div class="news-home-content">
+                                <span class="news-category">TÀI CHÍNH</span>
+
+                                <h3>
+                                    Chủ động lập kế hoạch tài chính trong thời gian học đại học
+                                </h3>
+
+                                <p>
+                                    Tìm hiểu cách quản lý chi tiêu và xây dựng kế hoạch tài chính phù hợp với sinh viên.
+                                </p>
+
+                                <a href="tintuc.html" class="news-read"> Đọc tiếp → </a>
+                            </div>
+                        </article>
+
+                        <!-- TIN TỨC 3 -->
+                        <article class="news-home-card">
+                            <a href="tintuc.html" class="news-home-img">
+                                <img src="https://cdn.phototourl.com/anon/2026-12-08-8c12823a-7d66-49d1-b4fe-0b37ce3b88b4.jpg" alt="Tin tức 3" />
+                            </a>
+
+                            <div class="news-home-content">
+                                <span class="news-category">CẨM NANG</span>
+
+                                <h3>
+                                    Những điều sinh viên cần chuẩn bị cho hành trình tương lai
+                                </h3>
+
+                                <p>
+                                    Trang bị kiến thức và kỹ năng cần thiết để sẵn sàng cho những cơ hội phía trước.
+                                </p>
+
+                                <a href="tintuc.html" class="news-read"> Đọc tiếp → </a>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </section>
+                    <!-- CÂU HỎI THƯỜNG GẶP -->
+        <section class="faq" id="faq">
+          <div class="section-wrap faq-grid">
+            <div data-aos="fade-right">
+              <div class="eyebrow"><span class="pulse"></span> HỎI &amp; ĐÁP</div>
+              <h2>Câu hỏi <span>thường gặp</span></h2>
+              <p>Những điều bạn nên biết trước khi dùng công cụ mô phỏng và gửi hồ sơ vay vốn.</p>
             </div>
-
-            <div class="news-home-grid">
-              <!-- TIN TỨC 1 -->
-              <article class="news-home-card">
-                <a href="tintuc.html" class="news-home-img">
-                  <img
-                    src="https://cdn.phototourl.com/anon/2026-12-09-8f8113b5-61e2-4b05-bd04-f061f048072f.webp"
-                    alt="Tin tức 1"
-                  />
-                </a>
-
-                <div class="news-home-content">
-                  <span class="news-category">GIÁO DỤC</span>
-
-                  <h3>
-                    Cập nhật thông tin và cơ hội học tập dành cho sinh viên
-                  </h3>
-
-                  <p>
-                    Khám phá những thông tin hữu ích giúp sinh viên chủ động hơn
-                    trong hành trình học tập.
-                  </p>
-
-                  <a href="tintuc.html" class="news-read"> Đọc tiếp → </a>
-                </div>
-              </article>
-
-              <!-- TIN TỨC 2 -->
-              <article class="news-home-card">
-                <a href="tintuc.html" class="news-home-img">
-                  <img
-                    src="https://cdn.phototourl.com/anon/2026-12-08-f5895252-7c6c-4a2f-aec3-69b5000d1029.jpg"
-                    alt="Tin tức 2"
-                  />
-                </a>
-
-                <div class="news-home-content">
-                  <span class="news-category">TÀI CHÍNH</span>
-
-                  <h3>
-                    Chủ động lập kế hoạch tài chính trong thời gian học đại học
-                  </h3>
-
-                  <p>
-                    Tìm hiểu cách quản lý chi tiêu và xây dựng kế hoạch tài chính
-                    phù hợp với sinh viên.
-                  </p>
-
-                  <a href="tintuc.html" class="news-read"> Đọc tiếp → </a>
-                </div>
-              </article>
-
-              <!-- TIN TỨC 3 -->
-              <article class="news-home-card">
-                <a href="tintuc.html" class="news-home-img">
-                  <img
-                    src="https://cdn.phototourl.com/anon/2026-12-08-8c12823a-7d66-49d1-b4fe-0b37ce3b88b4.jpg"
-                    alt="Tin tức 3"
-                  />
-                </a>
-
-                <div class="news-home-content">
-                  <span class="news-category">CẨM NANG</span>
-
-                  <h3>
-                    Những điều sinh viên cần chuẩn bị cho hành trình tương lai
-                  </h3>
-
-                  <p>
-                    Trang bị kiến thức và kỹ năng cần thiết để sẵn sàng cho những
-                    cơ hội phía trước.
-                  </p>
-
-                  <a href="tintuc.html" class="news-read"> Đọc tiếp → </a>
-                </div>
-              </article>
+            <div class="faq-list" data-aos="fade-left">
+              <details open>
+                <summary>Kết quả mô phỏng có phải cam kết cấp vốn không?</summary>
+                <p>Không. Kết quả dùng công thức trả góp đều, chỉ mang tính tham khảo, chưa tính các loại phí khác và không phải cam kết cấp vốn.</p>
+              </details>
+              <details>
+                <summary>Lãi suất theo năm và theo tháng khác nhau thế nào?</summary>
+                <p>Theo năm là 6,24%/năm và trả mỗi năm một kỳ; theo tháng là 0,52%/tháng và trả mỗi tháng một kỳ. Kỳ tính lãi khác nhau nên tổng tiền phải trả cũng khác nhau.</p>
+              </details>
+              <details>
+                <summary>Tôi có thể mô phỏng khoản vay trong phạm vi nào?</summary>
+                <p>Số tiền từ 1.000.000 ₫ đến 100.000.000 ₫, với thời hạn 12, 24, 36, 48 hoặc 60 tháng.</p>
+              </details>
+              <details>
+                <summary>Tôi theo dõi hồ sơ ở đâu?</summary>
+                <p>Ở trang cá nhân. Hồ sơ có các trạng thái như “Chờ xét duyệt”, “Được chấp nhận” hoặc “Không được chấp nhận”, và thông báo mới hiện ở biểu tượng chuông trên thanh menu.</p>
+              </details>
+              <details>
+                <summary>Tôi cần được hỗ trợ thì làm thế nào?</summary>
+                <p>Bạn có thể bấm “Hỏi trợ lý UniFund” ở chân trang để trao đổi nhanh về khoản vay, học phí và hồ sơ.</p>
+              </details>
             </div>
           </div>
         </section>
-      </div>
+
+        <!-- KÊU GỌI HÀNH ĐỘNG -->
+        <section class="cta section-wrap" data-aos="zoom-in">
+          <div class="cta-box">
+            <div>
+              <h2>Bắt đầu kế hoạch tài chính <span>cho việc học</span> ngay hôm nay</h2>
+              <p>Thử mô phỏng khoản vay trong vài giây, rồi quyết định bước tiếp theo.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary btn-large go-sim" href="#simulator">Mô phỏng ngay <span>↗</span></a>
+              <a class="btn btn-outline btn-large" href="dangkivayvon.html">Đăng ký vay vốn</a>
+            </div>
+          </div>
+        </section>
+        </div>
     </main>
     <div id="site-footer"></div>
     <div class="modal" id="modal" hidden>
-      <div class="card">
-        <div class="big" id="mIcon">✓</div>
-        <h3 id="mTitle"></h3>
-        <p id="mText"></p>
-        <a class="btn btn-primary" href="trangcanhan.html" id="mOk"
-          >Xem trang cá nhân</a
+        <div class="card">
+            <div class="big" id="mIcon">✓</div>
+            <h3 id="mTitle"></h3>
+            <p id="mText"></p>
+            <a class="btn btn-primary" href="trangcanhan.html" id="mOk">Xem trang cá nhân</a
         >
       </div>
     </div>
@@ -297,7 +389,11 @@
     <div class="toast" id="toast"></div>
 
     <script src="hd_ft.js"></script>
-    <script src="trangchu.js"></script>
+        <script src="trangchu.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.1/vanilla-tilt.min.js"></script>
+    <script src="trangchu-plus.js"></script>
     <script src="chatbox.js"></script>
     <!-- thêm, nằm sau cùng -->
   </body>

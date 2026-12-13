@@ -5,136 +5,232 @@
    Hãy mở trangcanhan.html TRONG CÙNG TAB sau khi đăng nhập ở index.html. */
 
 const KEY = "unifund",
-  SES = "unifund_session";
+    SES = "unifund_session";
 const $ = (id) => document.getElementById(id);
 const Q = (s) => [...document.querySelectorAll(s)];
 const esc = (s) =>
-  String(s).replace(
-    /[&<>"]/g,
-    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
-  );
+    String(s).replace(
+        /[&<>"]/g,
+        (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+    );
 const money = (v) =>
-  new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 0 }).format(
-    Math.max(0, Math.round(v)),
-  ) + " ₫";
+    new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 0 }).format(
+        Math.max(0, Math.round(v)),
+    ) + " ₫";
 const dFmt = (t) => {
-  const d = new Date(t);
-  const p = (n) => String(n).padStart(2, "0");
-  return p(d.getDate()) + "/" + p(d.getMonth() + 1) + "/" + d.getFullYear();
+    const d = new Date(t);
+    const p = (n) => String(n).padStart(2, "0");
+    return p(d.getDate()) + "/" + p(d.getMonth() + 1) + "/" + d.getFullYear();
 };
 const SP = (s) => String(s).replace(/\s+/g, " ").trim();
 const title = (s) =>
-  SP(s)
+    SP(s)
     .toLowerCase()
     .replace(/(^|\s)(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
 const normPhone = (v) => {
-  const t = v.replace(/[\s.\-]/g, "");
-  return /^(\+84|84)\d{9}$/.test(t) ? t.replace(/^(\+84|84)/, "0") : t;
+    const t = v.replace(/[\s.\-]/g, "");
+    return /^(\+84|84)\d{9}$/.test(t) ? t.replace(/^(\+84|84)/, "0") : t;
 };
 
 /* ----- Đọc / ghi dữ liệu ----- */
 function read() {
-  let d = {};
-  try {
-    d = JSON.parse(localStorage.getItem(KEY)) || {};
-  } catch (e) {}
-  d.users = Array.isArray(d.users) ? d.users : [];
-  d.apps = Array.isArray(d.apps) ? d.apps : [];
-  d.notes = Array.isArray(d.notes) ? d.notes : [];
-  return d;
+    let d = {};
+    try {
+        d = JSON.parse(localStorage.getItem(KEY)) || {};
+    } catch (e) {}
+    d.users = Array.isArray(d.users) ? d.users : [];
+    d.apps = Array.isArray(d.apps) ? d.apps : [];
+    d.notes = Array.isArray(d.notes) ? d.notes : [];
+    return d;
 }
+
 function update(fn) {
-  // đọc mới nhất → sửa → ghi lại (tránh ghi đè dữ liệu của tab khác)
-  const d = read();
-  fn(d);
-  try {
-    localStorage.setItem(KEY, JSON.stringify(d));
-  } catch (e) {
-    toast("Không lưu được dữ liệu (bộ nhớ trình duyệt đầy hoặc bị chặn).");
-  }
+    // đọc mới nhất → sửa → ghi lại (tránh ghi đè dữ liệu của tab khác)
+    const d = read();
+    fn(d);
+    try {
+        localStorage.setItem(KEY, JSON.stringify(d));
+    } catch (e) {
+        toast("Không lưu được dữ liệu (bộ nhớ trình duyệt đầy hoặc bị chặn).");
+    }
 }
+
 function note(d, t, u) {
-  d.notes.unshift({ t, u, d: new Date().toLocaleString("vi-VN"), r: 0 });
-  d.notes = d.notes.slice(0, 60);
+    d.notes.unshift({ t, u, d: new Date().toLocaleString("vi-VN"), r: 0 });
+    d.notes = d.notes.slice(0, 60);
 }
 async function hash(s) {
-  // giống hệt cách băm của web chính
-  try {
-    return [
-      ...new Uint8Array(
-        await crypto.subtle.digest(
-          "SHA-256",
-          new TextEncoder().encode("uf:" + s),
-        ),
-      ),
-    ]
-      .map((b) => b.toString(16).padStart(2, "0"))
-      .join("");
-  } catch (e) {
-    return "x" + btoa(unescape(encodeURIComponent(s)));
-  }
+    // giống hệt cách băm của web chính
+    try {
+        return [
+                ...new Uint8Array(
+                    await crypto.subtle.digest(
+                        "SHA-256",
+                        new TextEncoder().encode("uf:" + s),
+                    ),
+                ),
+            ]
+            .map((b) => b.toString(16).padStart(2, "0"))
+            .join("");
+    } catch (e) {
+        return "x" + btoa(unescape(encodeURIComponent(s)));
+    }
 }
+
 function toast(m) {
-  const t = $("toast");
-  t.textContent = m;
-  t.classList.add("show");
-  clearTimeout(window._tt);
-  window._tt = setTimeout(() => t.classList.remove("show"), 3200);
+    const t = $("toast");
+    t.textContent = m;
+    t.classList.add("show");
+    clearTimeout(window._tt);
+    window._tt = setTimeout(() => t.classList.remove("show"), 3200);
 }
 
 /* ----- Người dùng đang đăng nhập ----- */
 let user = null;
 try {
-  user = JSON.parse(sessionStorage.getItem(SES));
+    user = JSON.parse(sessionStorage.getItem(SES));
 } catch (e) {}
 const me = (d) => d.users.find((x) => x.email === (user && user.email)) || {};
+
 function logout() {
-  try {
-    sessionStorage.setItem(SES, "null");
-  } catch (e) {}
-  user = null;
-  start();
-  toast("Đã đăng xuất.");
+    try {
+        sessionStorage.setItem(SES, "null");
+    } catch (e) {}
+    user = null;
+    start();
+    toast("Đã đăng xuất.");
 }
 
 /* ----- Trạng thái hồ sơ ----- */
 const L = {
-  ok: ["Chờ xét duyệt", "s-wait"],
-  wait: ["Chờ xét duyệt", "s-wait"],
-  more: ["Cần bổ sung hồ sơ", "s-more"],
-  yes: ["Được chấp nhận", "s-ok"],
-  no: ["Không được chấp nhận", "s-no"],
-  done: ["Đã tất toán", "s-ok"],
+    ok: ["Chờ xét duyệt", "s-wait"],
+    wait: ["Chờ xét duyệt", "s-wait"],
+    more: ["Cần bổ sung hồ sơ", "s-more"],
+    yes: ["Được chấp nhận", "s-ok"],
+    no: ["Không được chấp nhận", "s-no"],
+    done: ["Đã tất toán", "s-ok"],
 };
 const active = (a) => a.status === "yes";
+
 function detail(a, r) {
-  const act = active(a) || a.status === "done";
-  const rows = [
-    ["Số tiền vay", money(a.amount)],
-    [
-      "Cách tính lãi",
-      a.mode === "year"
-        ? "6,24%/năm (trả mỗi năm)"
-        : "0,52%/tháng (trả mỗi tháng)",
-    ],
-    ["Hạn vay tối đa", a.maxTerm ? a.maxTerm + " tháng" : ""],
-    ["Số kỳ trả", a.n ? a.n + " kỳ" : ""],
-    [act ? "Mỗi kỳ trả" : "Mỗi kỳ trả (dự kiến)", a.per ? money(a.per) : ""],
-    ["Trường", a.school],
-    ["Ngày nộp", a.date],
-    ["Họ và tên", user.name],
-    ["Email", user.email],
-    ["Số điện thoại", r.phone],
-    ["Số CCCD", r.cccd],
-    ["Mã sinh viên", r.studentId],
-    ["Địa chỉ cư trú", r.address],
-  ].filter((x) => x[1]);
-  const wait = a.status === "wait" || a.status === "ok";
-  return `<details class="pf-detail"><summary>Thông tin khoản vay</summary>
+    const act = active(a) || a.status === "done";
+    const rows = [
+        ["Số tiền vay", money(a.amount)],
+        [
+            "Cách tính lãi",
+            a.mode === "year" ?
+            "6,24%/năm (trả mỗi năm)" :
+            "0,52%/tháng (trả mỗi tháng)",
+        ],
+        ["Hạn vay tối đa", a.maxTerm ? a.maxTerm + " tháng" : ""],
+        ["Số kỳ trả", a.n ? a.n + " kỳ" : ""],
+        [act ? "Mỗi kỳ trả" : "Mỗi kỳ trả (dự kiến)", a.per ? money(a.per) : ""],
+        ["Trường", a.school],
+        ["Ngày nộp", a.date],
+        ["Họ và tên", user.name],
+        ["Email", user.email],
+        ["Số điện thoại", r.phone],
+        ["Số CCCD", r.cccd],
+        ["Mã sinh viên", r.studentId],
+        ["Địa chỉ cư trú", r.address],
+    ].filter((x) => x[1]);
+    const wait = a.status === "wait" || a.status === "ok";
+    return `<details class="pf-detail"><summary>Thông tin khoản vay</summary>
     ${wait ? '<p class="pf-sub">Hồ sơ đang chờ quản trị viên xét duyệt. Lịch trả nợ sẽ hiện sau khi hồ sơ được chấp nhận.</p>' : ""}
     <dl>${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
   </details>`;
 }
+/* ===== Việc làm gợi ý để trang trải khoản trả nợ (hiện dưới khối "Kỳ trả tiếp theo") ===== */
+const TOPCV = "https://www.topcv.vn/tim-viec-lam-";
+const JOBS = [
+  { i: "📚", n: "Gia sư môn bạn học tốt", u: "gia-su-part-time", t: ["flex", "direct", "online"], d: "Tự chọn buổi dạy theo lịch học; hợp khi bạn vững một môn hoặc có chứng chỉ ngoại ngữ." },
+  { i: "🛍️", n: "Nhân viên bán thời gian (cửa hàng, quán cà phê)", u: "nhan-vien-ban-hang-part-time", t: ["direct"], d: "Làm theo ca cố định trong tuần, thu nhập đều và dễ lên kế hoạch trả nợ." },
+  { i: "💻", n: "Cộng tác viên nội dung, thiết kế, dịch thuật", u: "content-part-time", t: ["online", "flex"], d: "Làm tại nhà theo từng dự án nhỏ, tự sắp xếp thời gian quanh giờ học." },
+  { i: "🎧", n: "Hỗ trợ khách hàng, nhập liệu từ xa", u: "nhan-vien-cham-soc-khach-hang-part-time", t: ["online", "flex"], d: "Công việc theo ca ngắn, làm trực tuyến, phù hợp khi bạn ít thời gian đi lại." },
+  { i: "🏫", n: "Trợ giảng, phụ việc tại trường hoặc khoa", u: "tro-giang-part-time", t: ["direct", "flex"], d: "Hỏi phòng Công tác sinh viên hoặc khoa của bạn; lịch làm thường gần với lịch học." },
+  { i: "🎪", n: "Việc theo sự kiện (hội chợ, hội thảo, lễ tân)", u: "le-tan-part-time", t: ["direct", "flex"], d: "Làm theo đợt ngắn; thu nhập không đều nên hợp để bù thêm cho kỳ trả nợ." },
+];
+const JF = { all: "Tất cả", online: "Làm online", flex: "Giờ linh hoạt", direct: "Làm trực tiếp" };
+const jobSt = { rate: 30000, hrs: 10, f: "all", per: 0, mode: "month" };
+const nf = (v, d = 1) =>
+  new Intl.NumberFormat("vi-VN", { maximumFractionDigits: d }).format(v);
+
+function jobsCalcHtml() {
+  const { rate, hrs, per, mode } = jobSt,
+    weeks = (mode === "year" ? 365 : 30) / 7,
+    hp = per / rate,
+    hw = hp / weeks,
+    unit = mode === "year" ? "năm" : "tháng",
+    ok = hw <= hrs,
+    up = (v) => Math.ceil(v / 1000) * 1000,
+    needH = per / (Math.max(hrs, 1) * weeks), /* thu nhập/giờ tối thiểu nếu làm đúng số giờ rảnh */
+    needM = mode === "year" ? per / 12 : per; /* cần có mỗi tháng (kỳ năm thì chia 12 để dành dần) */
+  return `<div class="pf-jobs-res ${ok ? "ok" : "warn"}">
+    <div><small>Số giờ làm cho 1 kỳ (mỗi ${unit})</small><b>≈ ${nf(hp)} giờ</b></div>
+    <div><small>Chia đều theo tuần</small><b>≈ ${nf(hw)} giờ/tuần</b></div>
+    <div class="pf-jobs-need"><b>Tiêu chí tìm việc phù hợp với khoản nợ của bạn</b>
+      <span>Thu nhập từ <em>${money(up(needH))}/giờ</em> nếu làm ${nf(hrs, 0)} giờ/tuần</span>
+      <span>hoặc từ <em>${money(up(needM))}/tháng</em>${mode === "year" ? " (để dành dần cho kỳ trả hằng năm)" : ""}</span></div>
+    <a class="btn btn-primary pf-jobs-go" href="${TOPCV}part-time" target="_blank" rel="noopener noreferrer">Xem việc part-time trên TopCV ↗</a>
+    <p>${
+      ok
+        ? `Với khoảng ${nf(hrs, 0)} giờ rảnh mỗi tuần, bạn đủ thời gian để trang trải riêng kỳ trả này.`
+        : `Bạn cần thêm khoảng ${nf(hw - hrs)} giờ/tuần, hoặc tìm việc có thu nhập theo giờ cao hơn. Hãy cân nhắc để việc làm không ảnh hưởng tới việc học.`
+    }</p></div>`;
+}
+function jobsGridHtml() {
+  const L2 = { online: "Online", flex: "Giờ linh hoạt", direct: "Trực tiếp" };
+  return JOBS.filter((j) => jobSt.f === "all" || j.t.includes(jobSt.f))
+    .map(
+      (j) => `<div class="pf-job"><span class="pf-job-i" aria-hidden="true">${j.i}</span>
+      <div><h4>${j.n}</h4><p>${j.d}</p>
+      <div class="pf-job-t">${j.t.map((k) => `<span class="pf-chip">${L2[k]}</span>`).join("")}</div>
+      <a class="pf-job-go" href="${TOPCV}${j.u}" target="_blank" rel="noopener noreferrer">Tìm việc này trên TopCV ↗</a></div></div>`,
+    )
+    .join("");
+}
+function jobsChipsHtml() {
+  return Object.keys(JF)
+    .map(
+      (k) =>
+        `<button type="button" class="pf-jf${jobSt.f === k ? " on" : ""}" data-jf="${k}" aria-pressed="${jobSt.f === k}">${JF[k]}</button>`,
+    )
+    .join("");
+}
+function jobs(a) {
+  if (!a || !a.per) return "";
+  jobSt.per = a.per;
+  jobSt.mode = a.mode === "year" ? "year" : "month";
+  return `<div class="pf-box pf-jobs" id="jobsBox">
+    <h2 class="h3">💼 Việc làm gợi ý để trang trải khoản trả</h2>
+    <p class="pf-sub">Kỳ trả tiếp theo của bạn là <b>${money(a.per)}</b>. Nhập thu nhập mỗi giờ và số giờ rảnh mỗi tuần để ước tính khối lượng công việc cần làm.</p>
+    <div class="pf-jobs-in">
+      <label for="jobRate">Thu nhập mỗi giờ (₫) <em>giả định, hãy sửa theo thực tế</em></label>
+      <input id="jobRate" type="number" min="1000" step="1000" value="${jobSt.rate}" inputmode="numeric" />
+      <label for="jobHrs">Số giờ rảnh mỗi tuần</label>
+      <input id="jobHrs" type="number" min="1" max="80" step="1" value="${jobSt.hrs}" inputmode="numeric" />
+    </div>
+    <div id="jobsCalc">${jobsCalcHtml()}</div>
+    <div class="pf-jf-row" id="jobsChips" role="group" aria-label="Lọc loại việc">${jobsChipsHtml()}</div>
+    <div class="pf-jobs-grid" id="jobsGrid">${jobsGridHtml()}</div>
+    <p class="pf-jobs-note">Link dẫn tới TopCV (trang bên thứ ba, UniFund không liên kết hay đảm bảo tin tuyển dụng). Trên TopCV, hãy đối chiếu mức lương/giờ hoặc lương tháng trong tin với tiêu chí ở trên và chọn khu vực gần bạn. Hãy tìm việc qua kênh của nhà trường hoặc nơi tuyển dụng uy tín. Cảnh giác với việc yêu cầu đặt cọc hay nộp phí trước, hoặc hứa lương cao bất thường.</p>
+  </div>`;
+}
+document.addEventListener("input", (e) => {
+  const id = e.target && e.target.id;
+  if (id !== "jobRate" && id !== "jobHrs") return;
+  const v = +e.target.value;
+  if (id === "jobRate" && v >= 1000) jobSt.rate = v;
+  if (id === "jobHrs" && v >= 1 && v <= 80) jobSt.hrs = v;
+  if ($("jobsCalc")) $("jobsCalc").innerHTML = jobsCalcHtml();
+});
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-jf]");
+  if (!b) return;
+  jobSt.f = b.dataset.jf;
+  $("jobsChips").innerHTML = jobsChipsHtml();
+  $("jobsGrid").innerHTML = jobsGridHtml();
+});
 /* ===== Vẽ trang ===== */
 function render() {
   const d = read(),
@@ -224,6 +320,7 @@ function render() {
     : "";
   $("over").innerHTML =
     due +
+     jobs(nextA) +
     needBox +
     pend +
     `<div class="pf-box"><h2 class="h3">Thông báo gần đây</h2>` +
@@ -1083,8 +1180,9 @@ async function showView(id) {
   $("appView").hidden = false;
   const lb = L[a.status] || L.wait;
   const keep = $("fixNote") ? $("fixNote").value : "";
-  $("appView").innerHTML = `<div class="av-top"><button type="button" class="btn btn-ghost" id="avBack">← Danh sách hồ sơ</button><h2>Hồ sơ ${esc(a.id)}</h2><span class="badge-s ${lb[1]}">${lb[0]}</span></div>${banner(a)}<div id="avPaper"><p class="pf-sub">Đang tải hồ sơ…</p></div>`;
+  $("appView").innerHTML = `<div class="av-top"><button type="button" class="btn btn-ghost" id="avBack">← Danh sách hồ sơ</button><h2>Hồ sơ ${esc(a.id)}</h2><span class="badge-s ${lb[1]}">${lb[0]}</span></div>${banner(a)}<div id="repayPlan"></div><div id="avPaper"><p class="pf-sub">Đang tải hồ sơ…</p></div>`;
   if ($("fixNote")) $("fixNote").value = keep;
+    if (window.renderRepayPlan) renderRepayPlan(a, user, $("repayPlan"));
   let rec = null;
   try {
     rec = await UFDossier.idb("get", id);
