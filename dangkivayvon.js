@@ -4636,6 +4636,7 @@ $("rvBack").onclick = () => {
 };
 $("rvSubmit").onclick = async () => {
   if (!draft || !S.user) return;
+  if (!(await sliderCaptcha()) || !draft) return;
   $("rvSubmit").disabled = true;
   const d = draft;
   try {
@@ -5383,3 +5384,185 @@ addEventListener("pageshow", () => {
   if (!$("applyPage").hidden) gate();
 });
 init();
+/* ===== SLIDER CAPTCHA ===== */
+function sliderCaptcha() {
+  const W = 320, H = 200, L = 42, R = 9, PW = 68, MAX = W - PW, TOL = 5;
+  const modal = $("capModal"), box = modal.firstElementChild, bg = $("capBg"), piece = $("capPiece");
+  const handle = $("capHandle"), track = $("capTrack"), msg = $("capMsg");
+  let tx = 0, x = 0, fails = 0, drag = null, done = false, last = -1, round = 0;
+  const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const shape = (c, px, py) => {
+    c.beginPath();
+    c.moveTo(px, py);
+    c.lineTo(px + L / 2 - R, py);
+    c.arc(px + L / 2, py, R, Math.PI, 0);
+    c.lineTo(px + L, py);
+    c.lineTo(px + L, py + L / 2 - R);
+    c.arc(px + L, py + L / 2, R, -Math.PI / 2, Math.PI / 2);
+    c.lineTo(px + L, py + L);
+    c.lineTo(px, py + L);
+    c.closePath();
+  };
+  const move = (v) => {
+    x = Math.max(0, Math.min(MAX, v));
+    const k = x / MAX;
+    piece.style.left = ((x - 2) / W) * 100 + "%";
+    handle.style.left = `calc(${k * 100}% - ${k * 52}px)`;
+    $("capFill").style.width = `calc(${k * 100}% + ${(1 - k) * 44}px)`;
+    $("capHint").hidden = x > 0;
+    handle.setAttribute("aria-valuenow", Math.round(x));
+  };
+  const say = (text, cls) => {
+    msg.textContent = text;
+    msg.className = cls || "";
+  };
+  function newPuzzle() {
+    const id = ++round;
+    let i;
+    do i = rand(0, CAPTCHA_IMAGES.length - 1);
+    while (i === last);
+    last = i;
+    tx = rand(110, MAX - 4);
+    const ty = rand(R + 8, H - L - 8);
+    const img = new Image();
+    done = true;
+    drag = null;
+    move(0);
+    img.onload = () => {
+      if (id !== round) return;
+      const b = bg.getContext("2d");
+      b.drawImage(img, 0, 0, W, H);
+      shape(b, tx, ty);
+      b.fillStyle = "rgba(0,0,0,.62)";
+      b.fill();
+      b.strokeStyle = "#fff";
+      b.lineWidth = 1.5;
+      b.stroke();
+      const p = piece.getContext("2d");
+      p.clearRect(0, 0, PW, H);
+      p.save();
+      shape(p, 2, ty);
+      p.clip();
+      p.drawImage(img, 2 - tx, 0, W, H);
+      p.restore();
+      shape(p, 2, ty);
+      p.strokeStyle = "#fff";
+      p.lineWidth = 2;
+      p.stroke();
+      done = false;
+    };
+    img.onerror = () => {
+      img.onerror = null;
+      img.src = captchaScene();
+    };
+    img.src = CAPTCHA_IMAGES[i];
+  }
+  return new Promise((resolve) => {
+    const close = (ok) => {
+      round++;
+      modal.hidden = true;
+      modal.onkeydown = null;
+      resolve(ok);
+    };
+    const verify = () => {
+      if (done) return;
+      done = true;
+      const id = round;
+      if (Math.abs(x - tx) <= TOL) {
+        say("✓ Xác minh thành công. Đang nộp hồ sơ…", "ok");
+        setTimeout(() => id === round && close(true), 800);
+        return;
+      }
+      fails++;
+      box.classList.add("shake");
+      say(fails >= 3 ? "Sai 3 lần, đã đổi hình khác." : "Chưa khớp, hãy kéo lại.", "no");
+      setTimeout(() => {
+        box.classList.remove("shake");
+        if (id !== round) return;
+        if (fails >= 3) {
+          fails = 0;
+          newPuzzle();
+        } else {
+          move(0);
+          done = false;
+        }
+      }, 600);
+    };
+    [handle, piece].forEach((el) => {
+      el.onpointerdown = (e) => {
+        if (done) return;
+        e.preventDefault();
+        el.setPointerCapture(e.pointerId);
+        const ratio = el === handle ? MAX / (track.clientWidth - 52) : W / bg.clientWidth;
+        drag = { from: e.clientX, x, ratio, t: Date.now(), steps: 0 };
+        say("");
+      };
+      el.onpointermove = (e) => {
+        if (!drag) return;
+        drag.steps++;
+        move(drag.x + (e.clientX - drag.from) * drag.ratio);
+      };
+      el.onpointerup = () => {
+        if (!drag) return;
+        const human = Date.now() - drag.t > 150 && drag.steps >= 3;
+        drag = null;
+        if (human) verify();
+        else {
+          move(0);
+          say("Hãy giữ và kéo từ từ đến chỗ khuyết.", "no");
+        }
+      };
+      el.onpointercancel = () => {
+        drag = null;
+        move(0);
+      };
+    });
+    modal.onkeydown = (e) => {
+      if (e.key === "Escape") return close(false);
+      if (e.target !== handle) return;
+      const step = e.shiftKey ? 10 : 2;
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        e.preventDefault();
+        if (!done) move(x + (e.key === "ArrowRight" ? step : -step));
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        verify();
+      }
+    };
+    $("capRefresh").onclick = () => {
+      say("");
+      newPuzzle();
+    };
+    $("capClose").onclick = () => close(false);
+    handle.setAttribute("aria-valuemax", MAX);
+    say("");
+    modal.hidden = false;
+    newPuzzle();
+    handle.focus();
+  });
+}
+/* Ảnh thiên nhiên, con người: đổi số id hoặc thay bằng link ảnh của bạn */
+const CAPTCHA_IMAGES = [1015, 1018, 1039, 1011, 1025].map(
+  (id) => `https://picsum.photos/id/${id}/480/300`,
+);
+/* Cảnh tự vẽ, dùng khi không tải được ảnh */
+function captchaScene() {
+  const c = document.createElement("canvas");
+  c.width = 320;
+  c.height = 200;
+  const g = c.getContext("2d");
+  const fill = (color, pts) => {
+    g.fillStyle = color;
+    g.beginPath();
+    pts.forEach(([x, y]) => g.lineTo(x, y));
+    g.fill();
+  };
+  fill("#8ec5e8", [[0, 0], [320, 0], [320, 200], [0, 200]]);
+  fill("#5d7f99", [[0, 150], [90, 50], [170, 140], [240, 70], [320, 150], [320, 200], [0, 200]]);
+  fill("#3f8f5f", [[0, 150], [120, 125], [320, 165], [320, 200], [0, 200]]);
+  for (let i = 0; i < 40; i++) {
+    const x = Math.random() * 320, y = Math.random() * 190;
+    fill(`hsl(${Math.random() * 360} 60% 65%)`, [[x, y], [x + 12, y + 4], [x + 5, y + 12]]);
+  }
+  return c.toDataURL();
+}

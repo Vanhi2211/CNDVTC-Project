@@ -1214,3 +1214,22 @@ h2 span {
 .school-menu[hidden] {
   display: none;
 }
+/* ----- Slider CAPTCHA ----- */
+.cap-modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(14,32,46,.65)}
+.cap-box{width:min(352px,100%);background:#fff;border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+.cap-head{display:flex;align-items:center;gap:6px;margin-bottom:12px}
+.cap-head h3{flex:1;margin:0;font-size:16px;color:var(--navy)}
+.cap-head button{width:32px;height:32px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--navy)}
+.cap-stage{position:relative;overflow:hidden;border-radius:10px;line-height:0;user-select:none}
+#capBg{width:100%;height:auto}
+#capPiece{position:absolute;top:0;width:21.25%;height:100%;cursor:grab;touch-action:none;filter:drop-shadow(0 0 4px rgba(0,0,0,.75))}
+.cap-track{position:relative;height:44px;margin-top:12px;border:1px solid var(--line);border-radius:22px;background:var(--bg);user-select:none}
+.cap-fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:22px;background:var(--mint)}
+.cap-track span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-left:40px;font-size:13px;color:var(--muted);pointer-events:none}
+#capHandle{position:absolute;left:0;top:-1px;width:52px;height:44px;border:0;border-radius:22px;background:var(--green-dark);color:#fff;font-size:18px;cursor:grab;touch-action:none}
+#capHandle:focus-visible,.cap-head button:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+#capMsg{min-height:20px;margin:8px 0 0;text-align:center;font-size:14px;font-weight:600}
+#capMsg.ok{color:var(--green-dark)}
+#capMsg.no{color:#c0392b}
+.cap-box.shake{animation:capShake .35s}
+@keyframes capShake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
