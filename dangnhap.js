@@ -4,6 +4,7 @@
    - sessionStorage["unifund_session"]: người đang đăng nhập
 
    Đăng nhập thành công chuyển sang trangcanhan.html (quản trị viên: bảng xét duyệt hiện ngay tại trang này).
+   Khách hàng: đúng email + mật khẩu rồi phải kéo ghép hình CAPTCHA mới được tạo phiên đăng nhập. Quản trị viên không cần CAPTCHA.
 */
 
 const KEY = "unifund";
@@ -267,6 +268,49 @@ async function saveBrowserPassword(email, password, userName) {
 }
 
 
+/* ----- Tạo phiên đăng nhập và chuyển trang ----- */
+
+async function finishLogin(u, em, password, btn, isAdmin) {
+    try {
+        sessionStorage.setItem(
+            SES,
+            JSON.stringify({
+                name: u.name,
+                email: u.email,
+                role: isAdmin ? "admin" : "user"
+            })
+        );
+
+    } catch (err) {
+        btn.disabled = false;
+
+        toast("Trình duyệt đang chặn lưu phiên đăng nhập.");
+
+        return false;
+    }
+
+
+    /* Lưu thông tin đăng nhập vào trình quản lý mật khẩu trình duyệt */
+
+    await saveBrowserPassword(em, password, u.name);
+
+
+    /* Đăng nhập thành công */
+
+    toast("Đăng nhập thành công. Chào " + u.name + "!");
+
+    setTimeout(() => {
+        if (isAdmin) {
+            showAdmin();
+        } else {
+            location.href = nextPage;
+        }
+    }, 700);
+
+    return true;
+}
+
+
 /* ----- Gửi form đăng nhập ----- */
 
 $("loginForm").onsubmit = async (e) => {
@@ -359,43 +403,27 @@ $("loginForm").onsubmit = async (e) => {
     }
 
 
-    /* Tạo phiên đăng nhập */
+    /* Quản trị viên: vào thẳng bảng quản trị, không cần CAPTCHA */
 
-    try {
-        sessionStorage.setItem(
-            SES,
-            JSON.stringify({
-                name: u.name,
-                email: u.email,
-                role: isAdmin ? "admin" : "user"
-            })
-        );
-
-    } catch (err) {
-        btn.disabled = false;
-
-        toast("Trình duyệt đang chặn lưu phiên đăng nhập.");
-
+    if (isAdmin) {
+        await finishLogin(u, em, password, btn, true);
         return;
     }
 
 
-    /* Lưu thông tin đăng nhập vào trình quản lý mật khẩu trình duyệt */
+    /* Khách hàng: đúng mật khẩu nhưng chưa có phiên đăng nhập, phải kéo ghép hình CAPTCHA xác minh không phải robot mới được vào */
 
-    await saveBrowserPassword(em, password, u.name);
+    const human = await sliderCaptcha();
 
+    if (!human) {
+        btn.disabled = false;
 
-    /* Đăng nhập thành công */
+        toast("Bạn chưa hoàn thành xác minh nên chưa được đăng nhập.");
 
-    toast("Đăng nhập thành công. Chào " + u.name + "!");
+        return;
+    }
 
-    setTimeout(() => {
-        if (isAdmin) {
-            showAdmin();
-        } else {
-            location.href = nextPage;
-        }
-    }, 700);
+    await finishLogin(u, em, password, btn, false);
 };
 
 
@@ -751,7 +779,7 @@ async function openApp(id) {
   const d = rec && rec.d;
   const yn = (ok, t, opt) => `<li class="${ok ? "y" : opt ? "o" : "n"}"><i>${ok ? "✓" : opt ? "–" : "✕"}</i>${t}</li>`;
   const check = d
-    ? `<div class="qt-box"><h3>Kiểm tra nhanh</h3><ul class="qt-check">${yn(d.photo, "Ảnh 3×4")}${yn(d.idF, "CCCD – mặt trước")}${yn(d.idB, "CCCD – mặt sau")}${yn(d.sig, "Chữ ký điện tử")}${yn((d.proofs || []).length, "Minh chứng PDF (" + (d.proofs || []).length + " file)")}${yn(d.card, "Thẻ sinh viên" + (d.card ? "" : " – không bắt buộc"), 1)}${yn(d.mssv, "Mã sinh viên" + (d.mssv ? "" : " – không bắt buộc"), 1)}</ul></div>`
+    ? `<div class="qt-box"><h3>Kiểm tra nhanh</h3><ul class="qt-check">${yn(d.photo, "Ảnh 3×4")}${yn(d.idF, "CCCD – mặt trước")}${yn(d.idB, "CCCD – mặt sau")}${yn(d.sig, "Chữ ký điện tử")}${yn((d.proofs || []).length, "Minh chứng PDF (" + (d.proofs || []).length + " file)")}${yn(d.card, "Thẻ sinh viên" + (d.card ? "" : " – không bắt buộc"), 1)}${yn(d.mssv, "Mã sinh viên" + (d.mssv ? "" : " – không bắt buộc"), 1)}${yn(d.face && d.face.score >= 80, "Xác thực khuôn mặt" + (d.face ? " (khớp " + d.face.score + "%)" : " – chưa có"))}</ul>${d.face && d.face.shot ? `<img src="${d.face.shot}" alt="Ảnh chụp lúc xác thực khuôn mặt" style="width:100%;border-radius:10px;margin-top:10px">` : ""}</div>`
     : `<div class="qt-box"><h3>Kiểm tra nhanh</h3><p class="qt-note">Bản hồ sơ gốc (ảnh, minh chứng) không có trong trình duyệt này, chỉ xem được thông tin cơ bản.</p></div>`;
   const log = (a.log || []).slice().reverse().map((x) => `<li>${esc(x.text || "")}<small>${fmtDT(x.t)} · ${x.by === "admin" ? "Quản trị viên" : "Khách hàng"}</small></li>`).join("");
   const kv = [["Người vay", a.name], ["Email", a.email], ["Trường", a.school], ["Số tiền vay", money(a.amount)], ["Hạn mức tối đa", a.max ? money(a.max) : ""], ["Ngày nộp", a.date]].filter((x) => x[1]);
@@ -863,3 +891,190 @@ addEventListener("storage", (e) => { if (e.key === KEY && isAdm()) { render(); i
 
 /* Đã đăng nhập bằng tài khoản admin từ trước thì mở bảng quản trị luôn */
 if (daDangNhap && daDangNhap.role === "admin") showAdmin();
+
+
+/* ===== SLIDER CAPTCHA ===== */
+function sliderCaptcha() {
+  const W = 320, H = 200, L = 42, R = 9, PW = 68, MAX = W - PW, TOL = 5;
+  const modal = $("capModal"), box = modal.firstElementChild, bg = $("capBg"), piece = $("capPiece");
+  const handle = $("capHandle"), track = $("capTrack"), msg = $("capMsg");
+  let tx = 0, x = 0, fails = 0, drag = null, done = false, last = -1, round = 0;
+  const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const shape = (c, px, py) => {
+    c.beginPath();
+    c.moveTo(px, py);
+    c.lineTo(px + L / 2 - R, py);
+    c.arc(px + L / 2, py, R, Math.PI, 0);
+    c.lineTo(px + L, py);
+    c.lineTo(px + L, py + L / 2 - R);
+    c.arc(px + L, py + L / 2, R, -Math.PI / 2, Math.PI / 2);
+    c.lineTo(px + L, py + L);
+    c.lineTo(px, py + L);
+    c.closePath();
+  };
+  const move = (v) => {
+    x = Math.max(0, Math.min(MAX, v));
+    const k = x / MAX;
+    piece.style.left = ((x - 2) / W) * 100 + "%";
+    handle.style.left = `calc(${k * 100}% - ${k * 52}px)`;
+    $("capFill").style.width = `calc(${k * 100}% + ${(1 - k) * 44}px)`;
+    $("capHint").hidden = x > 0;
+    handle.setAttribute("aria-valuenow", Math.round(x));
+  };
+  const say = (text, cls) => {
+    msg.textContent = text;
+    msg.className = cls || "";
+  };
+  function newPuzzle() {
+    const id = ++round;
+    let i;
+    do i = rand(0, CAPTCHA_IMAGES.length - 1);
+    while (i === last);
+    last = i;
+    tx = rand(110, MAX - 4);
+    const ty = rand(R + 8, H - L - 8);
+    const img = new Image();
+    done = true;
+    drag = null;
+    move(0);
+    img.onload = () => {
+      if (id !== round) return;
+      const b = bg.getContext("2d");
+      b.drawImage(img, 0, 0, W, H);
+      shape(b, tx, ty);
+      b.fillStyle = "rgba(0,0,0,.62)";
+      b.fill();
+      b.strokeStyle = "#fff";
+      b.lineWidth = 1.5;
+      b.stroke();
+      const p = piece.getContext("2d");
+      p.clearRect(0, 0, PW, H);
+      p.save();
+      shape(p, 2, ty);
+      p.clip();
+      p.drawImage(img, 2 - tx, 0, W, H);
+      p.restore();
+      shape(p, 2, ty);
+      p.strokeStyle = "#fff";
+      p.lineWidth = 2;
+      p.stroke();
+      done = false;
+    };
+    img.onerror = () => {
+      img.onerror = null;
+      img.src = captchaScene();
+    };
+    img.src = CAPTCHA_IMAGES[i];
+  }
+  return new Promise((resolve) => {
+    const close = (ok) => {
+      round++;
+      modal.hidden = true;
+      modal.onkeydown = null;
+      resolve(ok);
+    };
+    const verify = () => {
+      if (done) return;
+      done = true;
+      const id = round;
+      if (Math.abs(x - tx) <= TOL) {
+        say("✓ Xác minh thành công. Đang đăng nhập…", "ok");
+        setTimeout(() => id === round && close(true), 800);
+        return;
+      }
+      fails++;
+      box.classList.add("shake");
+      say(fails >= 3 ? "Sai 3 lần, đã đổi hình khác." : "Chưa khớp, hãy kéo lại.", "no");
+      setTimeout(() => {
+        box.classList.remove("shake");
+        if (id !== round) return;
+        if (fails >= 3) {
+          fails = 0;
+          newPuzzle();
+        } else {
+          move(0);
+          done = false;
+        }
+      }, 600);
+    };
+    [handle, piece].forEach((el) => {
+      el.onpointerdown = (e) => {
+        if (done) return;
+        e.preventDefault();
+        el.setPointerCapture(e.pointerId);
+        const ratio = el === handle ? MAX / (track.clientWidth - 52) : W / bg.clientWidth;
+        drag = { from: e.clientX, x, ratio, t: Date.now(), steps: 0 };
+        say("");
+      };
+      el.onpointermove = (e) => {
+        if (!drag) return;
+        drag.steps++;
+        move(drag.x + (e.clientX - drag.from) * drag.ratio);
+      };
+      el.onpointerup = () => {
+        if (!drag) return;
+        const human = Date.now() - drag.t > 150 && drag.steps >= 3;
+        drag = null;
+        if (human) verify();
+        else {
+          move(0);
+          say("Hãy giữ và kéo từ từ đến chỗ khuyết.", "no");
+        }
+      };
+      el.onpointercancel = () => {
+        drag = null;
+        move(0);
+      };
+    });
+    modal.onkeydown = (e) => {
+      if (e.key === "Escape") return close(false);
+      if (e.target !== handle) return;
+      const step = e.shiftKey ? 10 : 2;
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        e.preventDefault();
+        if (!done) move(x + (e.key === "ArrowRight" ? step : -step));
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        verify();
+      }
+    };
+    $("capRefresh").onclick = () => {
+      say("");
+      newPuzzle();
+    };
+    $("capClose").onclick = () => close(false);
+    handle.setAttribute("aria-valuemax", MAX);
+    say("");
+    modal.hidden = false;
+    const ttl = $("capTitle");   // giữ tiêu đề trên 1 dòng: nếu chật thì giảm dần cỡ chữ
+    ttl.style.fontSize = "";
+    for (let s = parseFloat(getComputedStyle(ttl).fontSize) || 17; ttl.scrollWidth > ttl.clientWidth && s > 10; ) ttl.style.fontSize = (s -= 0.5) + "px";
+    newPuzzle();
+    handle.focus();
+  });
+}
+/* Ảnh thiên nhiên, con người: đổi số id hoặc thay bằng link ảnh của bạn */
+const CAPTCHA_IMAGES = [1015, 1018, 1039, 1011, 1025].map(
+  (id) => `https://picsum.photos/id/${id}/480/300`,
+);
+/* Cảnh tự vẽ, dùng khi không tải được ảnh */
+function captchaScene() {
+  const c = document.createElement("canvas");
+  c.width = 320;
+  c.height = 200;
+  const g = c.getContext("2d");
+  const fill = (color, pts) => {
+    g.fillStyle = color;
+    g.beginPath();
+    pts.forEach(([x, y]) => g.lineTo(x, y));
+    g.fill();
+  };
+  fill("#8ec5e8", [[0, 0], [320, 0], [320, 200], [0, 200]]);
+  fill("#5d7f99", [[0, 150], [90, 50], [170, 140], [240, 70], [320, 150], [320, 200], [0, 200]]);
+  fill("#3f8f5f", [[0, 150], [120, 125], [320, 165], [320, 200], [0, 200]]);
+  for (let i = 0; i < 40; i++) {
+    const x = Math.random() * 320, y = Math.random() * 190;
+    fill(`hsl(${Math.random() * 360} 60% 65%)`, [[x, y], [x + 12, y + 4], [x + 5, y + 12]]);
+  }
+  return c.toDataURL();
+}
